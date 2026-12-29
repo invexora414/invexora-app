@@ -1,621 +1,619 @@
-<!-- ... existing code ... -->           <button type="button" onclick="submitKyc()" class="w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-bold text-sm transition">Submit KYC &amp; Queue $10.00</button>
-          <div id="kyc-pending-card" class="hidden p-4 rounded-xl bg-[#D6B36A]/10 border border-[#D6B36A]/40 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-[#D6B36A]">KYC Status: Pending Review</span>
-              <span class="px-2 py-0.5 rounded bg-[#D6B36A]/20 text-[#D6B36A] font-bold">Binance 1000095239</span>
-            </div>
-            <div id="kyc-pending-summary" class="text-[#F4F7FA]"></div>
-            <button type="button" onclick="reopenKycForm()" class="text-[#00C58A] font-semibold underline">Update / Resubmit KYC</button>
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INVEXORA Terminal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { background:#060B14; color:#F4F7FA; font-family:system-ui,-apple-system,sans-serif; }
+    .glass-card { background:rgba(16,26,41,.85); border:1px solid rgba(255,255,255,.08); backdrop-filter:blur(12px); }
+    .no-scrollbar::-webkit-scrollbar { display:none; }
+    .tabular-nums { font-variant-numeric:tabular-nums; }
+    .fade-up { animation:fadeUp .22s ease-out; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+  </style>
+</head>
+<body class="min-h-screen">
+  <!-- Top Bar -->
+  <header class="sticky top-0 z-30 bg-[#080E18]/90 border-b border-white/[0.08] backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <span class="font-extrabold tracking-tight text-lg text-[#00C58A]">INVEXORA</span>
+        <span id="header-user-badge" class="text-xs px-2.5 py-1 rounded-full bg-white/10 text-[#8995A5]">Guest</span>
+      </div>
+
+      <nav class="flex flex-wrap items-center gap-1.5 text-xs font-semibold">
+        <button type="button" onclick="openTerminal('dashboard')" class="nav-btn px-3 py-1.5 rounded-lg bg-white/10" data-view="dashboard">Dashboard</button>
+        <button type="button" onclick="openTerminal('kyc')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/10" data-view="kyc">KYC</button>
+        <button type="button" onclick="openTerminal('crash')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/10" data-view="crash">Crash</button>
+        <button type="button" onclick="openTerminal('deposit')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/10" data-view="deposit">Deposit</button>
+        <button type="button" onclick="openTerminal('airdrops')" class="nav-btn px-3 py-1.5 rounded-lg hover:bg-white/10" data-view="airdrops">Airdrops</button>
+        <button type="button" onclick="openAdminTab()" class="nav-btn px-3 py-1.5 rounded-lg bg-[#D6B36A]/20 text-[#D6B36A]" data-view="admin">Admin</button>
+        <button type="button" onclick="openAuthModal()" class="px-3 py-1.5 rounded-lg bg-[#00C58A] text-[#080E18] font-bold">Sign In</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- Dashboard -->
+    <section id="view-dashboard" class="page-view fade-up grid grid-cols-1 sm:grid-cols-4 gap-4">
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-[#8995A5]">Available Balance</div>
+        <div id="stat-avail" class="text-2xl font-extrabold text-[#00C58A] tabular-nums mt-1">$0.00</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-[#8995A5]">Pending Review</div>
+        <div id="stat-pending" class="text-2xl font-extrabold text-[#D6B36A] tabular-nums mt-1">$0.00</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-[#8995A5]">KYC Status</div>
+        <div id="stat-kyc" class="text-lg font-bold mt-1">Not Submitted</div>
+      </div>
+      <div class="glass-card rounded-2xl p-4">
+        <div class="text-xs text-[#8995A5]">Account Status</div>
+        <div id="stat-status" class="text-lg font-bold text-[#00C58A] mt-1">Active</div>
+      </div>
+    </section>
+
+    <!-- KYC -->
+    <section id="view-kyc" class="page-view hidden fade-up glass-card rounded-2xl p-6 max-w-2xl space-y-3">
+      <h2 class="font-bold text-lg">KYC Verification ($10 Queue)</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+        <input id="kyc-name" type="text" placeholder="Full Name" class="rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 outline-none" />
+        <input id="kyc-dob" type="date" class="rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 outline-none" />
+        <input id="kyc-country" type="text" placeholder="Country" class="rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 outline-none" />
+        <input id="kyc-idnum" type="text" placeholder="NID / Passport Number" class="rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 outline-none" />
+      </div>
+      <input id="kyc-ref" type="text" placeholder="Binance TxID (1000095239)" class="w-full rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 text-sm outline-none" />
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <label class="p-2.5 rounded-xl bg-[#080E18] border border-white/[0.08] cursor-pointer">
+          Front ID
+          <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-front-data','kyc-front-img')" class="block w-full mt-1" />
+          <img id="kyc-front-img" class="hidden mt-1 h-16 w-full object-cover rounded" alt="Front ID" />
+          <input id="kyc-front-data" type="hidden" />
+        </label>
+        <label class="p-2.5 rounded-xl bg-[#080E18] border border-white/[0.08] cursor-pointer">
+          Back ID
+          <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-back-data','kyc-back-img')" class="block w-full mt-1" />
+          <img id="kyc-back-img" class="hidden mt-1 h-16 w-full object-cover rounded" alt="Back ID" />
+          <input id="kyc-back-data" type="hidden" />
+        </label>
+        <label class="p-2.5 rounded-xl bg-[#080E18] border border-white/[0.08] cursor-pointer">
+          Selfie
+          <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-selfie-data','kyc-selfie-img')" class="block w-full mt-1" />
+          <img id="kyc-selfie-img" class="hidden mt-1 h-16 w-full object-cover rounded" alt="Selfie" />
+          <input id="kyc-selfie-data" type="hidden" />
+        </label>
+        <label class="p-2.5 rounded-xl bg-[#080E18] border border-white/[0.08] cursor-pointer">
+          Payment Proof
+          <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-proof-data','kyc-proof-img')" class="block w-full mt-1" />
+          <img id="kyc-proof-img" class="hidden mt-1 h-16 w-full object-cover rounded" alt="Proof" />
+          <input id="kyc-proof-data" type="hidden" />
+        </label>
+      </div>
+      <button type="button" onclick="submitKyc()" class="w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-bold text-sm transition">Submit KYC &amp; Queue $10.00</button>
+      <div id="kyc-pending-card" class="hidden p-4 rounded-xl bg-[#D6B36A]/10 border border-[#D6B36A]/40 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-[#D6B36A]">KYC Status: Pending Review</span>
+          <span class="px-2 py-0.5 rounded bg-[#D6B36A]/20 text-[#D6B36A] font-bold">Binance 1000095239</span>
+        </div>
+        <div id="kyc-pending-summary" class="text-[#F4F7FA]"></div>
+        <button type="button" onclick="reopenKycForm()" class="text-[#00C58A] font-semibold underline">Update / Resubmit KYC</button>
+      </div>
+    </section>
+
+    <!-- Crash Terminal (Aviator-Style) -->
+    <section id="view-crash" class="page-view hidden fade-up space-y-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="font-extrabold text-base text-rose-500 tracking-tight">AVIATOR // INVEXORA</span>
+            <span id="crash-phase" class="text-[11px] text-[#8995A5]">Continuous auto-loop rounds</span>
           </div>
-        </section>
-<!-- ... existing code ... -->
-        <!-- Crash Terminal (Aviator-Style) -->
-        <section id="view-crash" class="page-view hidden fade-up space-y-4">
-          <div class="glass-card rounded-2xl p-4 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2.5">
-                <span class="font-display font-extrabold text-base text-rose-500 tracking-tight">AVIATOR // INVEXORA</span>
-                <span id="crash-phase" class="text-[11px] text-[#8995A5]">Continuous auto-loop rounds</span>
+          <div id="crash-history-pills" class="flex flex-wrap gap-1.5 text-[11px] font-bold tabular-nums"></div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 rounded-xl bg-[#080E18] border border-white/[0.08] p-3 space-y-2 text-xs">
+            <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
+              <span class="font-bold text-[#F4F7FA]">Live Bets</span>
+              <span id="crash-live-count" class="text-[11px] text-[#00C58A] tabular-nums">0 bets</span>
+            </div>
+            <div id="crash-live-bets" class="space-y-1.5 max-h-64 overflow-y-auto no-scrollbar"></div>
+          </div>
+
+          <div class="lg:col-span-8 space-y-3">
+            <div class="relative w-full h-72 rounded-xl bg-[#080E18] border border-rose-500/25 overflow-hidden">
+              <canvas id="crash-canvas" class="w-full h-full block"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <div id="crash-mult" class="text-5xl sm:text-6xl font-extrabold text-white tabular-nums drop-shadow-[0_4px_24px_rgba(225,29,72,0.75)]">1.00x</div>
+                <div id="crash-sub" class="text-xs font-semibold text-rose-200/80 mt-1">FLYING</div>
               </div>
-              <div id="crash-history-pills" class="flex flex-wrap gap-1.5 text-[11px] font-bold tabular-nums"></div>
             </div>
 
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div class="lg:col-span-4 rounded-xl bg-[#080E18] border border-white/[0.08] p-3 space-y-2 text-xs">
-                <div class="flex items-center justify-between border-b border-white/[0.06] pb-2">
-                  <span class="font-bold text-[#F4F7FA]">Live Bets</span>
-                  <span id="crash-live-count" class="text-[11px] text-[#00C58A] tabular-nums">0 bets</span>
-                </div>
-                <div id="crash-live-bets" class="space-y-1.5 max-h-64 overflow-y-auto no-scrollbar"></div>
-              </div>
-
-              <div class="lg:col-span-8 space-y-3">
-                <div class="relative w-full h-72 rounded-xl bg-[#080E18] border border-rose-500/25 overflow-hidden">
-                  <canvas id="crash-canvas" class="w-full h-full block"></canvas>
-                  <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <div id="crash-mult" class="text-5xl sm:text-6xl font-extrabold text-white tabular-nums drop-shadow-[0_4px_24px_rgba(225,29,72,0.75)]">1.00x</div>
-                    <div id="crash-sub" class="text-xs font-semibold text-rose-200/80 mt-1">FLYING</div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="rounded-xl bg-[#080E18] border border-white/[0.08] p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-[#F4F7FA]">Bet Panel 1</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setCrashSlotStake(1,5)" class="px-2 py-0.5 rounded bg-white/10">$5</button>
+                    <button type="button" onclick="setCrashSlotStake(1,10)" class="px-2 py-0.5 rounded bg-white/10">$10</button>
+                    <button type="button" onclick="setCrashSlotStake(1,25)" class="px-2 py-0.5 rounded bg-white/10">$25</button>
                   </div>
                 </div>
+                <input id="crash-stake-1" type="number" min="1" value="5" class="w-full rounded-lg bg-[#101A29] border border-white/[0.08] px-3 py-2 text-sm tabular-nums outline-none" />
+                <button id="crash-btn-1" type="button" onclick="handleCrashSlot(1)" class="w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-extrabold text-sm">Bet 1 (Next Round)</button>
+              </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <!-- Bet Slot 1 -->
-                  <div class="rounded-xl bg-[#080E18] border border-white/[0.08] p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="font-bold text-[#F4F7FA]">Bet Panel 1</span>
-                      <div class="flex gap-1">
-                        <button type="button" onclick="setCrashSlotStake(1,5)" class="px-2 py-0.5 rounded bg-white/10">$5</button>
-                        <button type="button" onclick="setCrashSlotStake(1,10)" class="px-2 py-0.5 rounded bg-white/10">$10</button>
-                        <button type="button" onclick="setCrashSlotStake(1,25)" class="px-2 py-0.5 rounded bg-white/10">$25</button>
-                      </div>
-                    </div>
-                    <input id="crash-stake-1" type="number" min="1" value="5" class="w-full rounded-lg bg-[#101A29] border border-white/[0.08] px-3 py-2 text-sm tabular-nums outline-none" />
-                    <button id="crash-btn-1" type="button" onclick="handleCrashSlot(1)" class="w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-extrabold text-sm">Bet 1 (Next Round)</button>
-                  </div>
-
-                  <!-- Bet Slot 2 -->
-                  <div class="rounded-xl bg-[#080E18] border border-white/[0.08] p-3.5 space-y-2.5">
-                    <div class="flex items-center justify-between text-xs">
-                      <span class="font-bold text-[#D6B36A]">Bet Panel 2</span>
-                      <div class="flex gap-1">
-                        <button type="button" onclick="setCrashSlotStake(2,5)" class="px-2 py-0.5 rounded bg-white/10">$5</button>
-                        <button type="button" onclick="setCrashSlotStake(2,10)" class="px-2 py-0.5 rounded bg-white/10">$10</button>
-                        <button type="button" onclick="setCrashSlotStake(2,50)" class="px-2 py-0.5 rounded bg-white/10">$50</button>
-                      </div>
-                    </div>
-                    <input id="crash-stake-2" type="number" min="1" value="10" class="w-full rounded-lg bg-[#101A29] border border-white/[0.08] px-3 py-2 text-sm tabular-nums outline-none" />
-                    <button id="crash-btn-2" type="button" onclick="handleCrashSlot(2)" class="w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-extrabold text-sm">Bet 2 (Next Round)</button>
+              <div class="rounded-xl bg-[#080E18] border border-white/[0.08] p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="font-bold text-[#D6B36A]">Bet Panel 2</span>
+                  <div class="flex gap-1">
+                    <button type="button" onclick="setCrashSlotStake(2,5)" class="px-2 py-0.5 rounded bg-white/10">$5</button>
+                    <button type="button" onclick="setCrashSlotStake(2,10)" class="px-2 py-0.5 rounded bg-white/10">$10</button>
+                    <button type="button" onclick="setCrashSlotStake(2,50)" class="px-2 py-0.5 rounded bg-white/10">$50</button>
                   </div>
                 </div>
+                <input id="crash-stake-2" type="number" min="1" value="10" class="w-full rounded-lg bg-[#101A29] border border-white/[0.08] px-3 py-2 text-sm tabular-nums outline-none" />
+                <button id="crash-btn-2" type="button" onclick="handleCrashSlot(2)" class="w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-extrabold text-sm">Bet 2 (Next Round)</button>
               </div>
             </div>
           </div>
-        </section>
-<!-- ... existing code ... -->
-        <!-- Deposit -->
-        <section id="view-deposit" class="page-view hidden fade-up glass-card rounded-2xl p-6 max-w-xl space-y-4">
-          <h2 class="font-display font-bold text-lg">Deposit to Binance 1000095239</h2>
-          <div class="flex items-center justify-between p-3 rounded-xl bg-[#080E18] border border-white/[0.08] text-xs">
-            <span>Admin Binance ID: <strong class="text-[#D6B36A]">1000095239</strong></span>
-            <button type="button" onclick="copyText('1000095239','Copied 1000095239')" class="px-2.5 py-1 rounded bg-white/10 font-semibold">Copy</button>
-          </div>
-          <div id="dep-form-wrap" class="space-y-3">
-            <input id="dep-amt" type="number" min="10" value="20" placeholder="Amount (USD)" class="w-full rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 text-sm tabular-nums outline-none" />
-            <input id="dep-ref" type="text" placeholder="Binance Txn / Order ID" class="w-full rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 text-sm outline-none" />
-            <input type="file" accept="image/*" onchange="onProofFile(this,'dep-proof-data','dep-proof-img')" class="block w-full text-xs" />
-            <img id="dep-proof-img" class="hidden max-h-40 rounded-lg border border-white/10 object-contain" alt="Deposit proof" />
-            <input id="dep-proof-data" type="hidden" />
-            <button type="button" onclick="submitDeposit()" class="w-full py-3 rounded-xl bg-[#00C58A] text-[#080E18] font-bold text-sm">Submit Deposit Proof</button>
-          </div>
-          <div id="dep-pending-card" class="hidden p-4 rounded-xl bg-[#D6B36A]/10 border border-[#D6B36A]/40 space-y-2 text-xs">
-            <div class="flex items-center justify-between">
-              <span class="font-bold text-[#D6B36A]">Deposit Status: Pending</span>
-              <span class="px-2 py-0.5 rounded bg-[#D6B36A]/20 text-[#D6B36A] font-bold">1000095239</span>
-            </div>
-            <div id="dep-pending-summary" class="text-[#F4F7FA]"></div>
-            <button type="button" onclick="reopenDepositForm()" class="text-[#00C58A] font-semibold underline">Submit Another Deposit</button>
-          </div>
-        </section>
-<!-- ... existing code ... -->
-        <!-- Airdrops -->
-        <section id="view-airdrops" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-3">
-          <h2 class="font-display font-bold text-lg">Airdrops (Welcome Bonus &amp; 10-Affiliate Milestone)</h2>
-          <div id="airdrops-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-        </section>
-<!-- ... existing code ... -->
-        <!-- Admin Panel -->
-        <section id="view-admin" class="page-view hidden fade-up space-y-5">
-          <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="font-display font-bold text-lg text-[#D6B36A]">Admin Control Panel</h2>
-              <p class="text-xs text-[#8995A5]">Full KYC 4-image review, deposit approval, user IP/device telemetry, Block/Ban/Verify, balance overrides, and 20% affiliate commissions.</p>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-[#00C58A]/15 text-[#00C58A]">Unlocked</span>
-          </div>
-          <div class="space-y-2.5 text-xs">
-            <h3 class="font-display font-bold text-sm text-[#F4F7FA]">Pending Approvals Queue</h3>
-            <div id="admin-queue" class="space-y-2.5"></div>
-          </div>
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <h3 class="font-display font-bold text-sm text-[#D6B36A]">User Management (IP, Device, Status, Balance &amp; KYC)</h3>
-            <div id="admin-users-list" class="space-y-3 text-xs"></div>
-          </div>
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <h3 class="font-display font-bold text-sm">Affiliate Members &amp; 20% Commission Credit</h3>
-            <div id="admin-aff-list" class="space-y-2 text-xs"></div>
-          </div>
-        </section>
-<!-- ... existing code ... -->
-      function detectDeviceMeta() {
-        const ua = navigator.userAgent || 'Unknown';
-        const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Linux';
-        const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Firefox/i.test(ua) ? 'Firefox' : /Safari/i.test(ua) ? 'Safari' : 'Browser';
-        const ipOct = () => Math.floor(10 + Math.random() * 230);
-        return { ip: `103.${ipOct()}.${ipOct()}.${ipOct()}`, device: `${os} / ${br}` };
-      }
+        </div>
+      </div>
+    </section>
 
-      function makeUserRecord(email, name) {
-        const meta = detectDeviceMeta();
-        return {
-          email,
-          name: name || email.split('@')[0],
-          available: 0,
-          pending: 0,
-          kyc: 'Not Submitted',
-          accountStatus: 'Active',
-          ip: meta.ip,
-          device: meta.device,
-          createdAt: new Date().toLocaleString(),
-          portfolio: [],
-          otcQty: { NVX: 0, AERO: 0, QNTX: 0 },
-          tx: [],
-          pendingPayments: [],
-          affMembers: [],
-          affDepComm: 0,
-          affPlanComm: 0,
-          affClaimed: 0,
-          affLogs: [],
-          airdrops: {},
-          dailySpinUsed: false,
-          missionsClaimed: {},
-          tickets: []
-        };
-      }
+    <!-- Deposit -->
+    <section id="view-deposit" class="page-view hidden fade-up glass-card rounded-2xl p-6 max-w-xl space-y-4">
+      <h2 class="font-bold text-lg">Deposit to Binance 1000095239</h2>
+      <div class="flex items-center justify-between p-3 rounded-xl bg-[#080E18] border border-white/[0.08] text-xs">
+        <span>Admin Binance ID: <strong class="text-[#D6B36A]">1000095239</strong></span>
+        <button type="button" onclick="copyText('1000095239','Copied 1000095239')" class="px-2.5 py-1 rounded bg-white/10 font-semibold">Copy</button>
+      </div>
+      <div id="dep-form-wrap" class="space-y-3">
+        <input id="dep-amt" type="number" min="10" value="20" placeholder="Amount (USD)" class="w-full rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 text-sm tabular-nums outline-none" />
+        <input id="dep-ref" type="text" placeholder="Binance Txn / Order ID" class="w-full rounded-xl bg-[#080E18] border border-white/[0.08] px-3.5 py-2.5 text-sm outline-none" />
+        <input type="file" accept="image/*" onchange="onProofFile(this,'dep-proof-data','dep-proof-img')" class="block w-full text-xs" />
+        <img id="dep-proof-img" class="hidden max-h-40 rounded-lg border border-white/10 object-contain" alt="Deposit proof" />
+        <input id="dep-proof-data" type="hidden" />
+        <button type="button" onclick="submitDeposit()" class="w-full py-3 rounded-xl bg-[#00C58A] text-[#080E18] font-bold text-sm">Submit Deposit Proof</button>
+      </div>
+      <div id="dep-pending-card" class="hidden p-4 rounded-xl bg-[#D6B36A]/10 border border-[#D6B36A]/40 space-y-2 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="font-bold text-[#D6B36A]">Deposit Status: Pending</span>
+          <span class="px-2 py-0.5 rounded bg-[#D6B36A]/20 text-[#D6B36A] font-bold">1000095239</span>
+        </div>
+        <div id="dep-pending-summary" class="text-[#F4F7FA]"></div>
+        <button type="button" onclick="reopenDepositForm()" class="text-[#00C58A] font-semibold underline">Submit Another Deposit</button>
+      </div>
+    </section>
 
-      function defaultState() {
-        return {
-          session: null,
-          activeEmail: 'user@invexora.local',
-          users: {
-            'user@invexora.local': makeUserRecord('user@invexora.local', 'Real User')
-          },
-          otcSym: 'NVX',
-          otcSeries: { NVX: makeSeries(142.5), AERO: makeSeries(88.2), QNTX: makeSeries(214.0) }
-        };
-      }
-// ... existing code ...
-      function curUser() {
-        const st = getState();
-        if (!st.users[st.activeEmail]) {
-          st.users[st.activeEmail] = makeUserRecord(st.activeEmail, st.activeEmail.split('@')[0]);
+    <!-- Airdrops -->
+    <section id="view-airdrops" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-3">
+      <h2 class="font-bold text-lg">Airdrops (Welcome Bonus &amp; 10-Affiliate Milestone)</h2>
+      <div id="airdrops-list" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
+    </section>
+
+    <!-- Admin Panel -->
+    <section id="view-admin" class="page-view hidden fade-up space-y-5">
+      <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="font-bold text-lg text-[#D6B36A]">Admin Control Panel</h2>
+          <p class="text-xs text-[#8995A5]">Full KYC 4-image review, deposit approval, user IP/device telemetry, Block/Ban/Verify, balance overrides, and 20% affiliate commissions.</p>
+        </div>
+        <span id="admin-lock-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-[#00C58A]/15 text-[#00C58A]">Unlocked</span>
+      </div>
+      <div class="space-y-2.5 text-xs">
+        <h3 class="font-bold text-sm text-[#F4F7FA]">Pending Approvals Queue</h3>
+        <div id="admin-queue" class="space-y-2.5"></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="font-bold text-sm text-[#D6B36A]">User Management (IP, Device, Status, Balance &amp; KYC)</h3>
+        <div id="admin-users-list" class="space-y-3 text-xs"></div>
+      </div>
+      <div class="glass-card rounded-2xl p-5 space-y-3">
+        <h3 class="font-bold text-sm">Affiliate Members &amp; 20% Commission Credit</h3>
+        <div id="admin-aff-list" class="space-y-2 text-xs"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Auth Modal -->
+  <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl p-6 w-full max-w-sm space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-base">Sign In / Register</h3>
+        <button type="button" onclick="closeAuthModal()" class="text-[#8995A5]">✕</button>
+      </div>
+      <input id="auth-email" type="email" placeholder="Email" class="w-full rounded-xl bg-[#080E18] border border-white/10 px-3.5 py-2.5 outline-none" />
+      <input id="auth-name" type="text" placeholder="Display Name" class="w-full rounded-xl bg-[#080E18] border border-white/10 px-3.5 py-2.5 outline-none" />
+      <button type="button" onclick="signInUser()" class="w-full py-2.5 rounded-xl bg-[#00C58A] text-[#080E18] font-bold">Continue</button>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
+
+  <script>
+    const STORAGE_KEY = 'invexora_state_v1';
+    let adminToken = '';
+
+    function toast(msg, type = 'info') {
+      const box = document.getElementById('toast-box');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-[#00C58A] text-[#080E18]' : 'bg-[#101A29] text-white border border-white/10';
+      el.className = `px-4 py-2.5 rounded-xl text-xs font-bold shadow-lg ${cls}`;
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2800);
+    }
+
+    function fmt(n) { return '$' + (Number(n) || 0).toFixed(2); }
+    function copyText(txt, msg) { navigator.clipboard?.writeText(txt).catch(() => {}); toast(msg || 'Copied', 'success'); }
+
+    function onProofFile(input, dataId, imgId) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById(dataId).value = reader.result;
+        const img = document.getElementById(imgId);
+        if (img) { img.src = reader.result; img.classList.remove('hidden'); }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function detectDeviceMeta() {
+      const ua = navigator.userAgent || 'Unknown';
+      const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Linux';
+      const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Firefox/i.test(ua) ? 'Firefox' : /Safari/i.test(ua) ? 'Safari' : 'Browser';
+      const ipOct = () => Math.floor(10 + Math.random() * 230);
+      return { ip: `103.${ipOct()}.${ipOct()}.${ipOct()}`, device: `${os} / ${br}` };
+    }
+
+    function makeUserRecord(email, name) {
+      const meta = detectDeviceMeta();
+      return {
+        email,
+        name: name || email.split('@')[0],
+        available: 0,
+        pending: 0,
+        kyc: 'Not Submitted',
+        accountStatus: 'Active',
+        ip: meta.ip,
+        device: meta.device,
+        createdAt: new Date().toLocaleString(),
+        tx: [],
+        pendingPayments: [],
+        affMembers: [],
+        airdrops: {}
+      };
+    }
+
+    function defaultState() {
+      return {
+        session: null,
+        activeEmail: 'user@invexora.local',
+        users: { 'user@invexora.local': makeUserRecord('user@invexora.local', 'Real User') }
+      };
+    }
+
+    function getState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : defaultState();
+      } catch { return defaultState(); }
+    }
+    function saveState(st) { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }
+
+    function curUser() {
+      const st = getState();
+      if (!st.users[st.activeEmail]) st.users[st.activeEmail] = makeUserRecord(st.activeEmail);
+      return st.users[st.activeEmail];
+    }
+
+    function logTx(u, label, amount, status) {
+      u.tx = u.tx || [];
+      u.tx.unshift({ label, amount, status, at: new Date().toLocaleTimeString() });
+    }
+
+    function openTerminal(view) {
+      document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
+      document.getElementById('view-' + view)?.classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('bg-white/10', btn.dataset.view === view);
+      });
+      if (view === 'crash') drawCrash();
+      if (view === 'admin') renderAdmin();
+      renderAll();
+    }
+
+    async function openAdminTab() {
+      if (!adminToken) {
+        const pass = prompt('Admin Password:');
+        if (!pass) return;
+        try {
+          const r = await fetch('/api/admin/login', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ password: pass })
+          });
+          const data = await r.json();
+          if (!r.ok || !data.token) return toast('Invalid admin password', 'error');
+          adminToken = data.token;
+        } catch {
+          if (pass !== 'raktim') return toast('Invalid admin password', 'error');
+          adminToken = 'local-admin';
         }
-        const u = st.users[st.activeEmail];
-        if (!u.ip || !u.device || !u.createdAt) {
-          const meta = detectDeviceMeta();
-          u.ip = u.ip || meta.ip;
-          u.device = u.device || meta.device;
-          u.createdAt = u.createdAt || new Date().toLocaleString();
-          u.accountStatus = u.accountStatus || 'Active';
-        }
-        return u;
       }
-// ... existing code ...
-        const name = (document.getElementById('auth-name').value || '').trim() || email.split('@')[0];
-        if (!st.users[email]) {
-          st.users[email] = makeUserRecord(email, name);
-        }
-        const u = st.users[email];
-        if (u.accountStatus === 'Banned') return toast('This account is Banned by Admin.', 'error');
-        if (u.accountStatus === 'Blocked') return toast('This account is Blocked by Admin.', 'error');
-        st.activeEmail = email;
-        st.session = { role: 'user', email };
-        saveState(st);
-        window.closeAuthModal();
-        openTerminal('dashboard');
-        toast('Signed in.', 'success');
-      };
-// ... existing code ...
-      window.reopenKycForm = function () {
-        document.getElementById('kyc-pending-card')?.classList.add('hidden');
-      };
+      openTerminal('admin');
+    }
 
-      window.reopenDepositForm = function () {
-        document.getElementById('dep-pending-card')?.classList.add('hidden');
-        document.getElementById('dep-form-wrap')?.classList.remove('hidden');
-      };
+    function openAuthModal() { document.getElementById('auth-modal')?.classList.remove('hidden'); }
+    function closeAuthModal() { document.getElementById('auth-modal')?.classList.add('hidden'); }
 
-      window.submitKyc = function () {
-        const st = getState();
-        const u = curUser();
-        if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
-        const fullName = (document.getElementById('kyc-name').value || '').trim() || u.name;
-        const dob = (document.getElementById('kyc-dob').value || '').trim() || 'N/A';
-        const country = (document.getElementById('kyc-country').value || '').trim() || 'N/A';
-        const idNumber = (document.getElementById('kyc-idnum').value || '').trim() || 'N/A';
-        const ref = (document.getElementById('kyc-ref').value || '').trim();
-        const proof = document.getElementById('kyc-proof-data').value;
-        const front = document.getElementById('kyc-front-data').value;
-        const back = document.getElementById('kyc-back-data').value;
-        const selfie = document.getElementById('kyc-selfie-data').value;
-        if (!ref || !proof || !front || !back || !selfie) {
-          return toast('Upload Front ID, Back ID, Selfie, Binance TxID, and payment proof.', 'error');
-        }
-        u.kyc = 'Pending Review';
-        u.pending = +(u.pending + 10).toFixed(2);
-        u.pendingPayments.unshift({
-          id: 'KYC-' + Date.now().toString().slice(-5),
-          email: u.email,
-          kind: 'KYC_10',
-          amount: 10,
-          ref,
-          fullName,
-          dob,
-          country,
-          idNumber,
-          proof,
-          front,
-          back,
-          selfie,
-          status: 'Pending'
-        });
-        logTx(u, 'KYC $10 (Binance 1000095239)', 10, 'Pending');
-        saveState(st); renderAll();
-        document.getElementById('kyc-pending-summary').textContent = `Name: ${fullName} • ID: ${idNumber} • TxID: ${ref} • Status: Pending`;
-        document.getElementById('kyc-pending-card')?.classList.remove('hidden');
-        toast('KYC submitted & closed to Pending Review (1000095239).', 'success');
-      };
+    async function signInUser() {
+      const st = getState();
+      const email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
+      if (!email) return toast('Enter email', 'error');
+      const name = (document.getElementById('auth-name').value || '').trim() || email.split('@')[0];
+      if (!st.users[email]) st.users[email] = makeUserRecord(email, name);
+      const u = st.users[email];
+      if (u.accountStatus === 'Banned' || u.accountStatus === 'Blocked') return toast(`Account is ${u.accountStatus}`, 'error');
+      st.activeEmail = email;
+      st.session = { role: 'user', email };
+      saveState(st);
+      fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, name })
+      }).catch(() => {});
+      closeAuthModal();
+      openTerminal('dashboard');
+      toast('Signed in.', 'success');
+    }
 
-      window.submitDeposit = function () {
-        const st = getState();
-        const u = curUser();
-        if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
-        const amt = parseFloat(document.getElementById('dep-amt').value) || 0;
-        const ref = (document.getElementById('dep-ref').value || '').trim();
-        const proof = document.getElementById('dep-proof-data').value;
-        if (amt < 10 || !ref || !proof) return toast('Min $10, ref, and screenshot proof required.', 'error');
-        u.pending = +(u.pending + amt).toFixed(2);
-        u.pendingPayments.unshift({ id: 'DEP-' + Date.now().toString().slice(-5), email: u.email, kind: 'DEPOSIT', amount: amt, ref, proof, status: 'Pending' });
-        logTx(u, 'Deposit -> Binance 1000095239', amt, 'Pending');
-        saveState(st); renderAll();
-        document.getElementById('dep-form-wrap')?.classList.add('hidden');
-        document.getElementById('dep-pending-summary').textContent = `Amount: ${fmt(amt)} • TxID: ${ref} • Status: Pending`;
-        document.getElementById('dep-pending-card')?.classList.remove('hidden');
-        toast('Deposit submitted — showing Pending (1000095239).', 'success');
-      };
-// ... existing code ...
-      // Aviator-Style Crash Terminal (Dual Slots + Live Bets + Radial Rays)
-      let crashState = 'FLYING', crashCountdown = 3, crashMult = 1.0, crashPoint = 1.35;
-      let crashQueued = { 1: 0, 2: 0 }, crashLive = { 1: 0, 2: 0 }, crashCashed = { 1: false, 2: false };
-      let crashTrail = [], crashHistory = [2.16, 1.31, 2.19, 1.02, 1.29, 1.19, 2.41, 2.97, 4.78, 11.50];
-      let crashRayAngle = 0;
-      const LIVE_BOTS = ['a***4', '2***1', 'f***4', 't***1', '9***6', 's***4', '8***1', '6***1'];
-      let liveBetsRows = [];
+    function reopenKycForm() { document.getElementById('kyc-pending-card')?.classList.add('hidden'); }
+    function reopenDepositForm() {
+      document.getElementById('dep-pending-card')?.classList.add('hidden');
+      document.getElementById('dep-form-wrap')?.classList.remove('hidden');
+    }
 
-      function seedLiveBets() {
-        liveBetsRows = LIVE_BOTS.map((player, i) => ({
-          player,
-          bet: [40, 25, 20, 20, 20, 20, 20, 15][i] || 20,
-          targetX: +(1.2 + Math.random() * 2.8).toFixed(2),
-          cashed: false,
-          win: 0
-        }));
-      }
-      seedLiveBets();
+    function submitKyc() {
+      const st = getState();
+      const u = curUser();
+      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
+      const fullName = (document.getElementById('kyc-name').value || '').trim() || u.name;
+      const dob = (document.getElementById('kyc-dob').value || '').trim() || 'N/A';
+      const country = (document.getElementById('kyc-country').value || '').trim() || 'N/A';
+      const idNumber = (document.getElementById('kyc-idnum').value || '').trim() || 'N/A';
+      const ref = (document.getElementById('kyc-ref').value || '').trim();
+      const proof = document.getElementById('kyc-proof-data').value;
+      const front = document.getElementById('kyc-front-data').value;
+      const back = document.getElementById('kyc-back-data').value;
+      const selfie = document.getElementById('kyc-selfie-data').value;
+      if (!ref || !proof || !front || !back || !selfie) return toast('Upload Front ID, Back ID, Selfie, TxID, and proof.', 'error');
+      const item = { id: 'KYC-' + Date.now().toString().slice(-5), email: u.email, kind: 'KYC_10', amount: 10, ref, fullName, dob, country, idNumber, proof, front, back, selfie, status: 'Pending' };
+      u.kyc = 'Pending Review';
+      u.pending = +(u.pending + 10).toFixed(2);
+      u.pendingPayments.unshift(item);
+      logTx(u, 'KYC $10 (Binance 1000095239)', 10, 'Pending');
+      saveState(st);
+      fetch('/api/payments/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: u.email, kind: 'KYC_10', amount: 10, ref, proof, front, back, selfie, kycMeta: { fullName, dob, country, idNumber } })
+      }).catch(() => {});
+      document.getElementById('kyc-pending-summary').textContent = `Name: ${fullName} • ID: ${idNumber} • TxID: ${ref} • Status: Pending`;
+      document.getElementById('kyc-pending-card')?.classList.remove('hidden');
+      renderAll();
+      toast('KYC submitted.', 'success');
+    }
 
-      function rollHouseEdgeCrash() {
-        const r = Math.random();
-        if (r < 0.58) return +(1.02 + Math.random() * 0.58).toFixed(2);
-        if (r < 0.86) return +(1.61 + Math.random() * 1.6).toFixed(2);
-        return +(3.25 + Math.random() * 8.5).toFixed(2);
-      }
+    function submitDeposit() {
+      const st = getState();
+      const u = curUser();
+      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
+      const amt = parseFloat(document.getElementById('dep-amt').value) || 0;
+      const ref = (document.getElementById('dep-ref').value || '').trim();
+      const proof = document.getElementById('dep-proof-data').value;
+      if (amt < 10 || !ref || !proof) return toast('Min $10, ref, and proof required.', 'error');
+      u.pending = +(u.pending + amt).toFixed(2);
+      u.pendingPayments.unshift({ id: 'DEP-' + Date.now().toString().slice(-5), email: u.email, kind: 'DEPOSIT', amount: amt, ref, proof, status: 'Pending' });
+      logTx(u, 'Deposit -> Binance 1000095239', amt, 'Pending');
+      saveState(st);
+      fetch('/api/payments/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: u.email, kind: 'DEPOSIT', amount: amt, ref, proof })
+      }).catch(() => {});
+      document.getElementById('dep-form-wrap')?.classList.add('hidden');
+      document.getElementById('dep-pending-summary').textContent = `Amount: ${fmt(amt)} • TxID: ${ref} • Status: Pending`;
+      document.getElementById('dep-pending-card')?.classList.remove('hidden');
+      renderAll();
+      toast('Deposit submitted.', 'success');
+    }
 
-      window.setCrashSlotStake = (slot, v) => {
-        const el = document.getElementById('crash-stake-' + slot);
-        if (el) el.value = String(v);
-      };
+    function claimAirdrop(id, reward, need) {
+      const st = getState();
+      const u = curUser();
+      if (u.airdrops[id]) return;
+      if ((u.affMembers?.length || 0) < need) return toast(`Need ${need} verified affiliates.`, 'error');
+      u.airdrops[id] = true;
+      u.available = +(u.available + reward).toFixed(2);
+      logTx(u, `Airdrop ${id}`, reward, 'Confirmed');
+      saveState(st);
+      renderAll();
+      toast(`Claimed ${fmt(reward)}!`, 'success');
+    }
 
-      window.handleCrashSlot = function (slot) {
-        const st = getState();
-        const u = curUser();
-        if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
-        if (crashState === 'FLYING' && crashLive[slot] > 0 && !crashCashed[slot]) {
-          crashCashed[slot] = true;
-          const win = +(crashLive[slot] * crashMult).toFixed(2);
-          u.available = +(u.available + win).toFixed(2);
-          logTx(u, `Aviator Slot ${slot} Cashout ${crashMult.toFixed(2)}x`, win, 'Confirmed');
-          saveState(st); renderAll(); renderCrashControls();
-          toast(`Slot ${slot} cashed out ${fmt(win)} at ${crashMult.toFixed(2)}x.`, 'success');
-          return;
-        }
-        const stake = parseFloat(document.getElementById('crash-stake-' + slot)?.value) || 0;
-        if (stake <= 0 || stake > u.available) return toast('Insufficient available balance.', 'error');
-        if (crashQueued[slot] > 0) return toast(`Slot ${slot} already queued.`, 'info');
-        u.available = +(u.available - stake).toFixed(2);
-        crashQueued[slot] = stake;
-        logTx(u, `Aviator Slot ${slot} Queued`, -stake, 'Queued');
+    // Aviator Crash Loop
+    let crashState = 'FLYING', crashCountdown = 3, crashMult = 1.0, crashPoint = 1.85;
+    let crashQueued = { 1: 0, 2: 0 }, crashLive = { 1: 0, 2: 0 }, crashCashed = { 1: false, 2: false };
+    let crashTrail = [], crashHistory = [2.16, 1.31, 2.19, 1.02, 1.29, 1.19, 2.41, 2.97, 4.78, 11.50];
+    let crashRayAngle = 0;
+    const LIVE_BOTS = ['a***4', '2***1', 'f***4', 't***1', '9***6', 's***4', '8***1', '6***1'];
+    let liveBetsRows = [];
+    function seedLiveBets() {
+      liveBetsRows = LIVE_BOTS.map((player, i) => ({ player, bet: [40,25,20,20,20,20,20,15][i] || 20, targetX: +(1.2 + Math.random()*2.8).toFixed(2), cashed: false, win: 0 }));
+    }
+    seedLiveBets();
+    function rollHouseEdgeCrash() {
+      const r = Math.random();
+      if (r < 0.58) return +(1.02 + Math.random()*0.58).toFixed(2);
+      if (r < 0.86) return +(1.61 + Math.random()*1.6).toFixed(2);
+      return +(3.25 + Math.random()*8.5).toFixed(2);
+    }
+    function setCrashSlotStake(slot, v) { const el = document.getElementById('crash-stake-' + slot); if (el) el.value = String(v); }
+    function handleCrashSlot(slot) {
+      const st = getState(), u = curUser();
+      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
+      if (crashState === 'FLYING' && crashLive[slot] > 0 && !crashCashed[slot]) {
+        crashCashed[slot] = true;
+        const win = +(crashLive[slot] * crashMult).toFixed(2);
+        u.available = +(u.available + win).toFixed(2);
+        logTx(u, `Aviator Slot ${slot} Cashout ${crashMult.toFixed(2)}x`, win, 'Confirmed');
         saveState(st); renderAll(); renderCrashControls();
-        toast(`Slot ${slot} queued ${fmt(stake)}.`, 'success');
-      };
-
-      function renderCrashControls() {
-        [1, 2].forEach((slot) => {
-          const btn = document.getElementById('crash-btn-' + slot);
-          if (!btn) return;
-          if (crashState === 'FLYING' && crashLive[slot] > 0 && !crashCashed[slot]) {
-            btn.textContent = `Cash Out ${fmt(crashLive[slot] * crashMult)}`;
-            btn.className = 'w-full py-3 rounded-xl bg-[#D6B36A] text-[#080E18] font-extrabold text-sm';
-          } else if (crashQueued[slot] > 0) {
-            btn.textContent = `Queued (${fmt(crashQueued[slot])})`;
-            btn.className = 'w-full py-3 rounded-xl bg-white/15 text-[#00C58A] font-extrabold text-sm';
-          } else {
-            btn.textContent = `Bet ${slot} (Next Round)`;
-            btn.className = 'w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-extrabold text-sm';
-          }
-        });
-
-        const u = curUser();
-        const rows = [];
-        [1, 2].forEach((slot) => {
-          if (crashLive[slot] > 0) {
-            rows.unshift({
-              player: u.name + ` #${slot}`,
-              bet: crashLive[slot],
-              mult: crashCashed[slot] ? crashMult.toFixed(2) + 'x' : '-',
-              win: crashCashed[slot] ? (crashLive[slot] * crashMult).toFixed(2) : '0.00',
-              mine: true
-            });
-          }
-        });
-        liveBetsRows.forEach((b) => {
-          rows.push({
-            player: b.player,
-            bet: b.bet,
-            mult: b.cashed ? b.targetX.toFixed(2) + 'x' : '-',
-            win: b.cashed ? b.win.toFixed(2) : '0.00',
-            mine: false
-          });
-        });
-
-        const cnt = document.getElementById('crash-live-count');
-        if (cnt) cnt.textContent = `${rows.length} bets`;
-        const box = document.getElementById('crash-live-bets');
-        if (box) {
-          box.innerHTML = rows.map((r) => `
-            <div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg ${r.mine ? 'bg-[#00C58A]/15 border border-[#00C58A]/35' : 'bg-[#101A29]/80'} tabular-nums">
-              <span class="font-semibold truncate max-w-[82px]">${r.player}</span>
-              <span class="text-[#8995A5]">$${r.bet.toFixed(2)}</span>
-              <span class="${r.mult === '-' ? 'text-[#8995A5]' : 'text-[#00C58A] font-bold'}">${r.mult}</span>
-              <span class="font-bold">$${r.win}</span>
-            </div>
-          `).join('');
-        }
+        return toast(`Slot ${slot} cashed out ${fmt(win)}.`, 'success');
       }
-
-      function drawCrash() {
-        const c = document.getElementById('crash-canvas');
-        if (!c) return;
-        const rect = c.getBoundingClientRect();
-        const w = Math.max(240, rect.width || 600), h = Math.max(200, rect.height || 288);
-        const dpr = Math.min(window.devicePixelRatio || 1, 2);
-        c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
-        const ctx = c.getContext('2d');
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-        ctx.clearRect(0, 0, w, h);
-
-        // Rotating radial rays background
-        ctx.save();
-        ctx.translate(w * 0.12, h * 0.92);
-        ctx.rotate(crashRayAngle);
-        const rays = 18;
-        for (let i = 0; i < rays; i++) {
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.arc(0, 0, Math.max(w, h) * 1.4, (i * Math.PI * 2) / rays, ((i + 0.45) * Math.PI * 2) / rays);
-          ctx.closePath();
-          ctx.fillStyle = i % 2 === 0 ? 'rgba(225, 29, 72, 0.08)' : 'rgba(139, 92, 246, 0.04)';
-          ctx.fill();
+      const stake = parseFloat(document.getElementById('crash-stake-' + slot)?.value) || 0;
+      if (stake <= 0 || stake > u.available) return toast('Insufficient balance.', 'error');
+      if (crashQueued[slot] > 0) return toast('Already queued.', 'info');
+      u.available = +(u.available - stake).toFixed(2);
+      crashQueued[slot] = stake;
+      saveState(st); renderAll(); renderCrashControls();
+      toast(`Slot ${slot} queued ${fmt(stake)}.`, 'success');
+    }
+    function renderCrashControls() {
+      [1,2].forEach(slot => {
+        const btn = document.getElementById('crash-btn-' + slot);
+        if (!btn) return;
+        if (crashState === 'FLYING' && crashLive[slot] > 0 && !crashCashed[slot]) {
+          btn.textContent = `Cash Out ${fmt(crashLive[slot] * crashMult)}`;
+          btn.className = 'w-full py-3 rounded-xl bg-[#D6B36A] text-[#080E18] font-extrabold text-sm';
+        } else if (crashQueued[slot] > 0) {
+          btn.textContent = `Queued (${fmt(crashQueued[slot])})`;
+          btn.className = 'w-full py-3 rounded-xl bg-white/15 text-[#00C58A] font-extrabold text-sm';
+        } else {
+          btn.textContent = `Bet ${slot} (Next Round)`;
+          btn.className = 'w-full py-3 rounded-xl bg-[#00C58A] hover:bg-[#00d696] text-[#080E18] font-extrabold text-sm';
         }
-        ctx.restore();
+      });
+      const u = curUser(), rows = [];
+      [1,2].forEach(slot => {
+        if (crashLive[slot] > 0) rows.unshift({ player: `${u.name} #${slot}`, bet: crashLive[slot], mult: crashCashed[slot] ? crashMult.toFixed(2)+'x' : '-', win: crashCashed[slot] ? (crashLive[slot]*crashMult).toFixed(2) : '0.00', mine: true });
+      });
+      liveBetsRows.forEach(b => rows.push({ player: b.player, bet: b.bet, mult: b.cashed ? b.targetX.toFixed(2)+'x' : '-', win: b.cashed ? b.win.toFixed(2) : '0.00', mine: false }));
+      document.getElementById('crash-live-count').textContent = `${rows.length} bets`;
+      document.getElementById('crash-live-bets').innerHTML = rows.map(r => `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg ${r.mine ? 'bg-[#00C58A]/15 border border-[#00C58A]/35' : 'bg-[#101A29]/80'} tabular-nums"><span class="truncate max-w-[82px]">${r.player}</span><span class="text-[#8995A5]">$${r.bet.toFixed(2)}</span><span class="${r.mult==='-'?'text-[#8995A5]':'text-[#00C58A] font-bold'}">${r.mult}</span><span class="font-bold">$${r.win}</span></div>`).join('');
+    }
+    function drawCrash() {
+      const c = document.getElementById('crash-canvas');
+      if (!c) return;
+      const rect = c.getBoundingClientRect();
+      const w = Math.max(240, rect.width || 600), h = Math.max(200, rect.height || 288);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      c.width = Math.floor(w*dpr); c.height = Math.floor(h*dpr);
+      const ctx = c.getContext('2d');
+      ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h);
+      const pts = crashTrail.length ? crashTrail : [{ t:0, m:1 }];
+      const toX = t => 28 + Math.min(1,t)*(w-86);
+      const toY = m => h - 28 - Math.min(h-72, (m-1)*54);
+      ctx.strokeStyle = '#e11d48'; ctx.lineWidth = 3.5; ctx.beginPath();
+      pts.forEach((p,i) => i ? ctx.lineTo(toX(p.t), toY(p.m)) : ctx.moveTo(toX(p.t), toY(p.m)));
+      ctx.stroke();
+      const tip = pts[pts.length-1];
+      ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.arc(toX(tip.t), toY(tip.m), 6, 0, Math.PI*2); ctx.fill();
+      const crashed = crashState === 'CRASHED';
+      const mEl = document.getElementById('crash-mult');
+      mEl.textContent = crashState === 'COUNTDOWN' ? `${crashCountdown}s` : crashMult.toFixed(2) + 'x';
+      mEl.className = crashed ? 'text-5xl sm:text-6xl font-extrabold text-rose-400 tabular-nums' : 'text-5xl sm:text-6xl font-extrabold text-white tabular-nums';
+      document.getElementById('crash-sub').textContent = crashState === 'FLYING' ? 'FLYING — CASH OUT' : crashed ? `FLEW AWAY @ ${crashPoint.toFixed(2)}x` : 'NEXT ROUND';
+      document.getElementById('crash-history-pills').innerHTML = crashHistory.slice(0,10).map(x => `<span class="px-2.5 py-1 rounded-full ${x<1.5?'bg-rose-500/20 text-rose-300':'bg-purple-500/20 text-purple-200'}">${x.toFixed(2)}x</span>`).join('');
+      renderCrashControls();
+    }
+    setInterval(() => {
+      crashRayAngle = (crashRayAngle + 0.08) % (Math.PI*2);
+      if (crashState === 'COUNTDOWN') {
+        if (--crashCountdown <= 0) { crashState='FLYING'; crashMult=1; crashPoint=rollHouseEdgeCrash(); crashLive={...crashQueued}; crashQueued={1:0,2:0}; crashCashed={1:false,2:false}; crashTrail=[{t:0,m:1}]; seedLiveBets(); }
+      } else if (crashState === 'FLYING') {
+        crashMult = +(crashMult + 0.05 + (crashMult-1)*0.03).toFixed(2);
+        crashTrail.push({ t: Math.min(1, crashTrail.length/42), m: crashMult });
+        liveBetsRows.forEach(b => { if (!b.cashed && crashMult >= b.targetX) { b.cashed=true; b.win=+(b.bet*b.targetX).toFixed(2); } });
+        if (crashMult >= crashPoint) { crashState='CRASHED'; crashHistory.unshift(crashPoint); crashHistory=crashHistory.slice(0,20); crashLive={1:0,2:0}; crashCountdown=4; }
+      } else if (--crashCountdown <= 0) { crashState='COUNTDOWN'; crashCountdown=3; crashTrail=[]; crashMult=1; }
+      if (!document.getElementById('view-crash').classList.contains('hidden')) drawCrash();
+    }, 180);
 
-        const crashed = crashState === 'CRASHED';
-        const pts = crashTrail.length ? crashTrail : [{ t: 0, m: 1 }];
-        const toX = (t) => 28 + Math.min(1, t) * (w - 86);
-        const toY = (m) => h - 28 - Math.min(h - 72, (m - 1) * 54);
-
-        // Red/crimson area fill under curve
-        const grad = ctx.createLinearGradient(0, 0, 0, h);
-        grad.addColorStop(0, crashed ? 'rgba(244, 63, 94, 0.42)' : 'rgba(225, 29, 72, 0.55)');
-        grad.addColorStop(1, 'rgba(225, 29, 72, 0.02)');
-        ctx.beginPath();
-        ctx.moveTo(toX(pts[0].t), h - 28);
-        pts.forEach((p) => ctx.lineTo(toX(p.t), toY(p.m)));
-        ctx.lineTo(toX(pts[pts.length - 1].t), h - 28);
-        ctx.closePath();
-        ctx.fillStyle = grad;
-        ctx.fill();
-
-        // Crimson curved trajectory
-        ctx.strokeStyle = '#e11d48';
-        ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        pts.forEach((p, i) => (i === 0 ? ctx.moveTo(toX(p.t), toY(p.m)) : ctx.lineTo(toX(p.t), toY(p.m))));
-        ctx.stroke();
-
-        // Aviator airplane sprite with spinning propeller
-        const tip = pts[pts.length - 1];
-        const px = toX(tip.t), py = toY(tip.m);
-        ctx.save();
-        ctx.translate(px, py);
-        ctx.rotate(crashed ? 0.45 : -0.22);
-        ctx.fillStyle = '#e11d48';
-        ctx.beginPath();
-        ctx.moveTo(22, 0); ctx.lineTo(-14, -7); ctx.lineTo(-10, 0); ctx.lineTo(-14, 7);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = '#fb7185';
-        ctx.beginPath(); ctx.moveTo(4, 0); ctx.lineTo(-12, -16); ctx.lineTo(-16, -2); ctx.closePath(); ctx.fill();
-        // Propeller blur
-        const propH = 8 + Math.sin(crashRayAngle * 14) * 6;
-        ctx.strokeStyle = '#fda4af'; ctx.lineWidth = 2.5;
-        ctx.beginPath(); ctx.moveTo(23, -propH); ctx.lineTo(23, propH); ctx.stroke();
-        ctx.restore();
-
-        const mEl = document.getElementById('crash-mult');
-        const subEl = document.getElementById('crash-sub');
-        if (mEl) {
-          mEl.textContent = crashState === 'COUNTDOWN' ? `${crashCountdown}s` : crashMult.toFixed(2) + 'x';
-          mEl.className = crashed
-            ? 'text-5xl sm:text-6xl font-extrabold text-rose-400 tabular-nums'
-            : 'text-5xl sm:text-6xl font-extrabold text-white tabular-nums';
-        }
-        if (subEl) subEl.textContent = crashState === 'FLYING' ? 'FLYING — CASH OUT' : crashed ? `FLEW AWAY @ ${crashPoint.toFixed(2)}x` : 'NEXT ROUND';
-
-        const pills = document.getElementById('crash-history-pills');
-        if (pills) {
-          pills.innerHTML = crashHistory.slice(0, 10).map((x) => `<span class="px-2.5 py-1 rounded-full ${x < 1.5 ? 'bg-rose-500/20 text-rose-300' : 'bg-purple-500/20 text-purple-200'}">${x.toFixed(2)}x</span>`).join('');
-        }
-        renderCrashControls();
+    // Admin actions
+    function adminDecidePayment(email, id, approve) {
+      const st = getState(), u = st.users[email]; if (!u) return;
+      const p = u.pendingPayments.find(x => x.id === id); if (!p || p.status !== 'Pending') return;
+      p.status = approve ? 'Approved' : 'Rejected';
+      u.pending = Math.max(0, +(u.pending - p.amount).toFixed(2));
+      if (p.kind === 'KYC_10') { u.kyc = approve ? 'Approved' : 'Rejected'; if (approve) u.available = +(u.available + p.amount).toFixed(2); }
+      else if (p.kind === 'DEPOSIT' && approve) u.available = +(u.available + p.amount).toFixed(2);
+      saveState(st); renderAll(); renderAdmin();
+      if (adminToken && adminToken !== 'local-admin') {
+        fetch('/api/admin/payment-decision', { method:'POST', headers:{'Content-Type':'application/json',Authorization:`Bearer ${adminToken}`}, body:JSON.stringify({id,approve}) }).catch(()=>{});
       }
+    }
+    function adminSetUserStatus(email, status) {
+      const st = getState(), u = st.users[email]; if (!u) return;
+      u.accountStatus = status; saveState(st); renderAll(); renderAdmin();
+      if (adminToken && adminToken !== 'local-admin') {
+        fetch('/api/admin/user-control', { method:'POST', headers:{'Content-Type':'application/json',Authorization:`Bearer ${adminToken}`}, body:JSON.stringify({email,account_status:status}) }).catch(()=>{});
+      }
+    }
+    function adminToggleKyc(email) {
+      const st = getState(), u = st.users[email]; if (!u) return;
+      u.kyc = u.kyc === 'Approved' ? 'Not Submitted' : 'Approved'; saveState(st); renderAll(); renderAdmin();
+    }
+    function adminSetBalance(email) {
+      const st = getState(), u = st.users[email]; if (!u) return;
+      const key = btoa(email).replace(/=/g,'');
+      const nextBal = parseFloat(document.getElementById('adm-bal-' + key)?.value);
+      if (Number.isNaN(nextBal) || nextBal < 0) return toast('Invalid balance', 'error');
+      u.available = +nextBal.toFixed(2); saveState(st); renderAll(); renderAdmin();
+      if (adminToken && adminToken !== 'local-admin') {
+        fetch('/api/admin/user-control', { method:'POST', headers:{'Content-Type':'application/json',Authorization:`Bearer ${adminToken}`}, body:JSON.stringify({email,available:u.available}) }).catch(()=>{});
+      }
+    }
 
-      setInterval(() => {
-        crashRayAngle = (crashRayAngle + 0.08) % (Math.PI * 2);
-        if (crashState === 'COUNTDOWN') {
-          crashCountdown -= 1;
-          if (crashCountdown <= 0) {
-            crashState = 'FLYING'; crashMult = 1.0; crashPoint = rollHouseEdgeCrash();
-            crashLive = { ...crashQueued }; crashQueued = { 1: 0, 2: 0 }; crashCashed = { 1: false, 2: false };
-            crashTrail = [{ t: 0, m: 1.0 }];
-            seedLiveBets();
-          }
-        } else if (crashState === 'FLYING') {
-          crashMult = +(crashMult + 0.05 + (crashMult - 1) * 0.03).toFixed(2);
-          const t = Math.min(1, crashTrail.length / 42);
-          crashTrail.push({ t, m: crashMult });
-          liveBetsRows.forEach((b) => {
-            if (!b.cashed && crashMult >= b.targetX) {
-              b.cashed = true;
-              b.win = +(b.bet * b.targetX).toFixed(2);
-            }
-          });
-          if (crashMult >= crashPoint) {
-            crashState = 'CRASHED';
-            crashHistory.unshift(crashPoint);
-            crashHistory = crashHistory.slice(0, 20);
-            crashLive = { 1: 0, 2: 0 }; crashCountdown = 4;
-          }
-        } else if (crashState === 'CRASHED') {
-          crashCountdown -= 1;
-          if (crashCountdown <= 0) { crashState = 'COUNTDOWN'; crashCountdown = 3; crashTrail = []; crashMult = 1.0; }
-        }
-        if (!document.getElementById('view-crash').classList.contains('hidden')) drawCrash();
-      }, 180);
-// ... existing code ...
-      // Admin actions
-      window.adminDecidePayment = function (email, id, approve) {
-        const st = getState();
-        const u = st.users[email]; if (!u) return;
-        const p = u.pendingPayments.find((x) => x.id === id);
-        if (!p || p.status !== 'Pending') return;
-        p.status = approve ? 'Approved' : 'Rejected';
-        u.pending = Math.max(0, +(u.pending - p.amount).toFixed(2));
-        if (p.kind === 'KYC_10') {
-          u.kyc = approve ? 'Approved' : 'Rejected';
-          if (approve) u.available = +(u.available + p.amount).toFixed(2);
-        } else if (p.kind === 'DEPOSIT' && approve) {
-          u.available = +(u.available + p.amount).toFixed(2);
-        } else if (p.kind === 'WITHDRAW' && !approve) {
-          u.available = +(u.available + p.amount).toFixed(2);
-        }
-        saveState(st); renderAll(); renderAdmin();
-        toast(`${id} ${approve ? 'approved' : 'rejected'}.`, 'success');
-      };
+    function renderAdmin() {
+      const st = getState(), users = Object.values(st.users);
+      const pend = users.flatMap(u => (u.pendingPayments || []).filter(p => p.status === 'Pending'));
+      document.getElementById('admin-queue').innerHTML = pend.length ? pend.map(p => {
+        const imgs = [p.front, p.back, p.selfie, p.proof].filter(Boolean).map(src => `<img src="${src}" class="h-24 rounded-lg border border-white/10 object-cover" />`).join('');
+        return `<div class="glass-card rounded-xl p-4 space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><strong>${p.email}</strong> • ${p.kind} ${fmt(p.amount)} <span class="text-[#D6B36A]">Ref: ${p.ref}</span></div><div class="flex gap-2"><button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',true)" class="px-2.5 py-1 rounded bg-[#00C58A] text-[#080E18] font-bold">Approve</button><button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',false)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 font-bold">Reject</button></div></div>${imgs ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${imgs}</div>` : ''}</div>`;
+      }).join('') : '<div class="text-[#8995A5]">No pending approvals.</div>';
 
-      window.adminSetUserStatus = function (email, status) {
-        const st = getState();
-        const u = st.users[email]; if (!u) return;
-        u.accountStatus = status;
-        saveState(st); renderAll(); renderAdmin();
-        toast(`${email} -> ${status}`, 'info');
-      };
+      document.getElementById('admin-users-list').innerHTML = users.map(u => {
+        const key = btoa(u.email).replace(/=/g,'');
+        return `<div class="p-3.5 rounded-xl bg-[#080E18] border border-white/[0.08] space-y-2"><div class="flex flex-wrap justify-between gap-2"><div><strong>${u.email}</strong> [${u.accountStatus}] • KYC: ${u.kyc}</div><div class="text-[#00C58A] font-bold tabular-nums">Avail: ${fmt(u.available)}</div></div><div class="text-[11px] text-[#8995A5]">IP: ${u.ip} • Device: ${u.device} • Created: ${u.createdAt}</div><div class="flex flex-wrap gap-2"><button type="button" onclick="adminToggleKyc('${u.email}')" class="px-2.5 py-1 rounded bg-[#00C58A]/20 text-[#00C58A] font-bold">Verify/Unverify KYC</button><button type="button" onclick="adminSetUserStatus('${u.email}','Active')" class="px-2.5 py-1 rounded bg-white/10 font-bold">Unblock</button><button type="button" onclick="adminSetUserStatus('${u.email}','Blocked')" class="px-2.5 py-1 rounded bg-[#D6B36A]/20 text-[#D6B36A] font-bold">Block</button><button type="button" onclick="adminSetUserStatus('${u.email}','Banned')" class="px-2.5 py-1 rounded bg-rose-500/25 text-rose-300 font-bold">Ban</button></div><div class="flex flex-wrap gap-2"><input id="adm-bal-${key}" type="number" step="0.01" value="${u.available}" class="w-28 rounded-lg bg-[#101A29] border border-white/10 px-2.5 py-1 text-xs tabular-nums" /><button type="button" onclick="adminSetBalance('${u.email}')" class="px-3 py-1 rounded-lg bg-[#D6B36A] text-[#080E18] font-bold">Set Balance</button></div></div>`;
+      }).join('');
+    }
 
-      window.adminToggleKyc = function (email) {
-        const st = getState();
-        const u = st.users[email]; if (!u) return;
-        u.kyc = u.kyc === 'Approved' ? 'Not Submitted' : 'Approved';
-        saveState(st); renderAll(); renderAdmin();
-        toast(`${email} KYC: ${u.kyc}`, 'success');
-      };
+    function renderAll() {
+      const u = curUser();
+      document.getElementById('header-user-badge').textContent = u.email;
+      document.getElementById('stat-avail').textContent = fmt(u.available);
+      document.getElementById('stat-pending').textContent = fmt(u.pending);
+      document.getElementById('stat-kyc').textContent = u.kyc;
+      document.getElementById('stat-status').textContent = u.accountStatus;
 
-      window.adminSetBalance = function (email) {
-        const st = getState();
-        const u = st.users[email]; if (!u) return;
-        const inp = document.getElementById('adm-bal-' + btoa(email).replace(/=/g, ''));
-        const reasonEl = document.getElementById('adm-reason-' + btoa(email).replace(/=/g, ''));
-        const nextBal = parseFloat(inp?.value);
-        if (Number.isNaN(nextBal) || nextBal < 0) return toast('Enter a valid balance >= 0.', 'error');
-        const diff = +(nextBal - u.available).toFixed(2);
-        const reason = (reasonEl?.value || '').trim() || 'Admin Override';
-        u.available = +nextBal.toFixed(2);
-        logTx(u, `Admin Balance Override (${reason})`, diff, 'Confirmed');
-        saveState(st); renderAll(); renderAdmin();
-        toast(`Set ${email} balance to ${fmt(u.available)}.`, 'success');
-      };
+      const drops = [
+        { id: 'welcome5', title: 'Welcome Bonus', reward: 5, need: 0 },
+        { id: 'aff10', title: '10-Affiliate Milestone', reward: 50, need: 10 }
+      ];
+      document.getElementById('airdrops-list').innerHTML = drops.map(d => {
+        const done = !!u.airdrops[d.id];
+        return `<div class="p-4 rounded-xl bg-[#080E18] border border-white/[0.08] flex items-center justify-between gap-2"><div><div class="font-bold">${d.title} (+${fmt(d.reward)})</div><div class="text-[#8995A5]">Requires ${d.need} verified affiliates</div></div><button type="button" onclick="claimAirdrop('${d.id}',${d.reward},${d.need})" ${done?'disabled':''} class="px-3 py-1.5 rounded-lg font-bold ${done?'bg-white/10 text-[#8995A5]':'bg-[#00C58A] text-[#080E18]'}">${done?'Claimed':'Claim'}</button></div>`;
+      }).join('');
+    }
 
-      function renderAdmin() {
-        const st = getState();
-        const users = Object.values(st.users);
-        const pend = users.flatMap((u) => u.pendingPayments.filter((p) => p.status === 'Pending'));
-        document.getElementById('admin-queue').innerHTML = pend.length ? pend.map((p) => {
-          const imgs = [
-            p.front ? `<img src="${p.front}" class="h-24 rounded-lg border border-white/10 object-cover" alt="Front ID" />` : '',
-            p.back ? `<img src="${p.back}" class="h-24 rounded-lg border border-white/10 object-cover" alt="Back ID" />` : '',
-            p.selfie ? `<img src="${p.selfie}" class="h-24 rounded-lg border border-white/10 object-cover" alt="Selfie" />` : '',
-            p.proof ? `<img src="${p.proof}" class="h-24 rounded-lg border border-white/10 object-cover" alt="Payment Proof" />` : ''
-          ].filter(Boolean).join('');
-          return `
-            <div class="glass-card rounded-xl p-4 space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div><strong>${p.email}</strong> &bull; ${p.kind} ${fmt(p.amount)} <span class="text-[#D6B36A]">Ref: ${p.ref}</span></div>
-                <div class="flex gap-2">
-                  <button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',true)" class="px-2.5 py-1 rounded bg-[#00C58A] text-[#080E18] font-bold">Approve</button>
-                  <button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',false)" class="px-2.5 py-1 rounded bg-rose-500/20 text-rose-300 font-bold">Reject</button>
-                </div>
-              </div>
-              ${p.kind === 'KYC_10' ? `<div class="text-[11px] text-[#8995A5]">Name: <strong class="text-[#F4F7FA]">${p.fullName || '-'}</strong> &bull; DOB: ${p.dob || '-'} &bull; Country: ${p.country || '-'} &bull; ID#: ${p.idNumber || '-'}</div>` : ''}
-              ${imgs ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${imgs}</div>` : ''}
-            </div>
-          `;
-        }).join('') : '<div class="text-[#8995A5]">No pending approvals.</div>';
-
-        document.getElementById('admin-users-list').innerHTML = users.map((u) => {
-          const key = btoa(u.email).replace(/=/g, '');
-          const stCls = u.accountStatus === 'Banned' ? 'text-rose-400' : u.accountStatus === 'Blocked' ? 'text-[#D6B36A]' : 'text-[#00C58A]';
-          return `
-            <div class="p-3.5 rounded-xl bg-[#080E18] border border-white/[0.08] space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <strong class="text-[#F4F7FA]">${u.email}</strong>
-                  <span class="ml-2 font-bold ${stCls}">[${u.accountStatus || 'Active'}]</span>
-                  <span class="ml-2 text-[#D6B36A]">KYC: ${u.kyc}</span>
-                </div>
-                <div class="font-bold text-[#00C58A] tabular-nums">Avail: ${fmt(u.available)}</div>
-              </div>
-              <div class="text-[11px] text-[#8995A5] flex flex-wrap gap-3">
-                <span>IP: <strong class="text-[#F4F7FA]">${u.ip || '-'}</strong></span>
-                <span>Device: <strong class="text-[#F4F7FA]">${u.device || '-'}</strong></span>
-                <span>Created: <strong class="text-[#F4F7FA]">${u.createdAt || '-'}</strong></span>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="adminToggleKyc('${u.email}')" class="px-2.5 py-1 rounded bg-[#00C58A]/20 text-[#00C58A] font-bold">Verify/Unverify KYC</button>
-                <button type="button" onclick="adminSetUserStatus('${u.email}','Active')" class="px-2.5 py-1 rounded bg-white/10 font-bold">Unblock</button>
-                <button type="button" onclick="adminSetUserStatus('${u.email}','Blocked')" class="px-2.5 py-1 rounded bg-[#D6B36A]/20 text-[#D6B36A] font-bold">Block</button>
-                <button type="button" onclick="adminSetUserStatus('${u.email}','Banned')" class="px-2.5 py-1 rounded bg-rose-500/25 text-rose-300 font-bold">Ban</button>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <input id="adm-bal-${key}" type="number" step="0.01" value="${u.available}" class="w-28 rounded-lg bg-[#101A29] border border-white/[0.1] px-2.5 py-1 text-xs tabular-nums" />
-                <input id="adm-reason-${key}" type="text" placeholder="Reason (e.g. Bonus / Audit)" class="flex-1 min-w-[140px] rounded-lg bg-[#101A29] border border-white/[0.1] px-2.5 py-1 text-xs" />
-                <button type="button" onclick="adminSetBalance('${u.email}')" class="px-3 py-1 rounded-lg bg-[#D6B36A] text-[#080E18] font-bold">Set Balance</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-// ... existing code ...
-        const drops = [
-          { id: 'welcome5', title: 'Welcome Bonus', reward: 5, need: 0 },
-          { id: 'aff10', title: '10-Affiliate Milestone', reward: 50, need: 10 }
-        ];
-        document.getElementById('airdrops-list').innerHTML = drops.map((d) => {
-          const done = !!u.airdrops[d.id];
-          return `<div class="p-4 rounded-xl bg-[#080E18] border border-white/[0.08] flex items-center justify-between gap-2"><div><div class="font-bold">${d.title} (+${fmt(d.reward)})</div><div class="text-[#8995A5]">Requires ${d.need} verified affiliates</div></div><button type="button" onclick="claimAirdrop('${d.id}',${d.reward},${d.need})" ${done ? 'disabled' : ''} class="px-3 py-1.5 rounded-lg font-bold ${done ? 'bg-white/10 text-[#8995A5]' : 'bg-[#00C58A] text-[#080E18]'}">${done ? 'Claimed' : 'Claim'}</button></div>`;
-        }).join('');
-// ... existing code ...
-```
+    openTerminal('dashboard');
+  </script>
+</body>
+</html>
