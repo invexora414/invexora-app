@@ -1,23 +1,12 @@
-const express = require('express');
-const cors = require('cors');
-const path = require('path');
+const fs = require('fs');
 
-const app = express();
-const PORT = process.env.PORT || 3000;
+const publicIndex = path.join(__dirname, 'public', 'index.html');
+const rootIndex = path.join(__dirname, 'index.html');
+const indexFile = fs.existsSync(publicIndex) ? publicIndex : rootIndex;
 
-app.set('trust proxy', true);
-app.use(cors());
-app.use(express.json({ limit: '15mb' }));
 app.use(express.static(path.join(__dirname, 'public')));
-
-app.get('/api/health', (_req, res) => {
-  res.json({ ok: true, service: 'INVEXORA' });
-});
+app.use(express.static(__dirname));
 
 app.get('*', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'index.html'));
-});
-
-app.listen(PORT, () => {
-  console.log(`INVEXORA running on ${PORT}`);
+  res.sendFile(indexFile);
 });
