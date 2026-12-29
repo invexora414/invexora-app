@@ -163,7 +163,7 @@
       <div id="otc-trades" class="text-xs text-slate-400 space-y-1.5">No OTC trades yet.</div>
     </section>
 
-    <!-- Aviator Crash (2nd Reference Image Style) -->
+    <!-- Aviator Crash -->
     <section id="view-crash" class="page hidden surface rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-3">
@@ -277,7 +277,7 @@
     </section>
   </main>
 
-  <!-- Sign In / Create Account + Gmail OTP Modal -->
+  <!-- Sign In / Create Account + Strictly OTP-Gated Modal -->
   <div id="auth-modal" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4">
     <div class="surface rounded-2xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
@@ -288,16 +288,29 @@
         <button type="button" id="tab-signin" class="py-2 rounded-lg bg-[#16a374] text-white">Sign In</button>
         <button type="button" id="tab-signup" class="py-2 rounded-lg text-slate-300">Create Account</button>
       </div>
-      <div id="signup-name-wrap" class="hidden"><input id="auth-name" class="field" placeholder="Full Name" /></div>
-      <input id="auth-email" class="field" placeholder="name@gmail.com" />
-      <input id="auth-pass" type="password" class="field" placeholder="Password" />
-      <div class="flex gap-2">
-        <button type="button" id="auth-send-otp" class="flex-1 py-2.5 rounded-xl bg-white/10 text-white text-xs font-bold">Send Gmail OTP</button>
-        <button type="button" id="auth-submit-btn" class="flex-1 py-2.5 rounded-xl bg-[#16a374] text-white text-xs font-extrabold">Continue</button>
+
+      <!-- Step 1: Details + Send OTP -->
+      <div id="auth-step-1" class="space-y-3">
+        <div id="signup-name-wrap" class="hidden">
+          <input id="auth-name" class="field" placeholder="Full Name" />
+        </div>
+        <input id="auth-email" type="email" class="field" placeholder="name@gmail.com" />
+        <input id="auth-pass" type="password" class="field" placeholder="Password" />
+        <button type="button" id="auth-send-otp" class="w-full py-3 rounded-xl bg-[#16a374] hover:bg-[#22c58b] text-white text-xs font-extrabold">
+          Send Real Gmail OTP
+        </button>
       </div>
-      <div id="otp-wrap" class="hidden space-y-2">
-        <input id="auth-otp" class="field mono" placeholder="Enter 6-digit Gmail code" />
-        <button type="button" id="auth-verify-otp" class="w-full py-2.5 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Verify Code &amp; Login</button>
+
+      <!-- Step 2: Mandatory 6-Digit OTP Box -->
+      <div id="otp-wrap" class="hidden space-y-3 pt-2 border-t border-white/10">
+        <p id="otp-status-msg" class="text-xs text-emerald-400 text-center">Check your Gmail Inbox or Spam for the 6-digit code.</p>
+        <input id="auth-otp" maxlength="6" inputmode="numeric" class="field mono text-center tracking-widest text-lg" placeholder="000000" />
+        <button type="button" id="auth-verify-otp" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#090a0c] text-xs font-extrabold">
+          Verify Code &amp; Sign In
+        </button>
+        <button type="button" id="auth-resend-otp" class="w-full py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-semibold">
+          Resend OTP
+        </button>
       </div>
     </div>
   </div>
@@ -397,31 +410,115 @@
     document.getElementById("drawer-admin-btn").onclick = () => { if (prompt("Admin password:") === "raktim") go("admin"); else toast("Invalid password"); };
 
     let isSignUp = false;
-    document.getElementById("top-auth-btn").onclick = () => document.getElementById("auth-modal").classList.remove("hidden");
+    function resetAuthModal() {
+      document.getElementById("otp-wrap").classList.add("hidden");
+      document.getElementById("auth-otp").value = "";
+      document.getElementById("auth-send-otp").disabled = false;
+      document.getElementById("auth-send-otp").textContent = "Send Real Gmail OTP";
+      document.getElementById("auth-verify-otp").disabled = false;
+    }
+
+    document.getElementById("top-auth-btn").onclick = () => {
+      resetAuthModal();
+      document.getElementById("auth-modal").classList.remove("hidden");
+    };
     document.getElementById("auth-close-btn").onclick = () => document.getElementById("auth-modal").classList.add("hidden");
-    document.getElementById("tab-signin").onclick = () => { isSignUp = false; document.getElementById("signup-name-wrap").classList.add("hidden"); document.getElementById("tab-signin").className = "py-2 rounded-lg bg-[#16a374] text-white"; document.getElementById("tab-signup").className = "py-2 rounded-lg text-slate-300"; };
-    document.getElementById("tab-signup").onclick = () => { isSignUp = true; document.getElementById("signup-name-wrap").classList.remove("hidden"); document.getElementById("tab-signup").className = "py-2 rounded-lg bg-[#16a374] text-white"; document.getElementById("tab-signin").className = "py-2 rounded-lg text-slate-300"; };
-    document.getElementById("auth-submit-btn").onclick = () => {
-      const email = (document.getElementById("auth-email").value || "").trim().toLowerCase();
-      if (!email.includes("@")) return toast("Valid email দাও");
-      const name = (document.getElementById("auth-name").value || "").trim() || email.split("@")[0];
-      if (!db.users[email]) db.users[email] = newUser(email, name);
-      else if (isSignUp) db.users[email].name = name;
-      db.activeEmail = email; save();
-      document.getElementById("auth-modal").classList.add("hidden"); go("dashboard"); toast("Welcome " + db.users[email].name);
+
+    document.getElementById("tab-signin").onclick = () => {
+      isSignUp = false;
+      resetAuthModal();
+      document.getElementById("signup-name-wrap").classList.add("hidden");
+      document.getElementById("tab-signin").className = "py-2 rounded-lg bg-[#16a374] text-white";
+      document.getElementById("tab-signup").className = "py-2 rounded-lg text-slate-300";
+      document.getElementById("auth-verify-otp").textContent = "Verify Code & Sign In";
     };
-    document.getElementById("auth-send-otp").onclick = async () => {
-      const email = (document.getElementById("auth-email").value || "").trim().toLowerCase();
-      if (!email.includes("@")) return toast("Valid Gmail দাও");
-      try { await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }); } catch {}
-      document.getElementById("otp-wrap").classList.remove("hidden"); toast("OTP পাঠানো হয়েছে");
+
+    document.getElementById("tab-signup").onclick = () => {
+      isSignUp = true;
+      resetAuthModal();
+      document.getElementById("signup-name-wrap").classList.remove("hidden");
+      document.getElementById("tab-signup").className = "py-2 rounded-lg bg-[#16a374] text-white";
+      document.getElementById("tab-signin").className = "py-2 rounded-lg text-slate-300";
+      document.getElementById("auth-verify-otp").textContent = "Verify Code & Create Account";
     };
+
+    async function requestGmailOtp() {
+      const email = (document.getElementById("auth-email").value || "").trim().toLowerCase();
+      const pass = (document.getElementById("auth-pass").value || "").trim();
+      const name = (document.getElementById("auth-name").value || "").trim();
+
+      if (!email.includes("@")) return toast("সঠিক Gmail ঠিকানা দাও");
+      if (pass.length < 6) return toast("পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের দাও");
+      if (isSignUp && !name) return toast("তোমার পুরো নাম লেখো");
+
+      const btn = document.getElementById("auth-send-otp");
+      btn.disabled = true;
+      btn.textContent = "Sending OTP...";
+
+      try {
+        const res = await fetch("/api/auth/request-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password: pass, name, mode: isSignUp ? "signup" : "signin" })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          btn.disabled = false;
+          btn.textContent = "Send Real Gmail OTP";
+          return toast(data.error || "OTP পাঠানো যায়নি, সার্ভার চেক করো");
+        }
+        document.getElementById("otp-wrap").classList.remove("hidden");
+        document.getElementById("otp-status-msg").textContent = `6-digit code sent to ${email}`;
+        btn.textContent = "OTP Sent ✓";
+        toast("Gmail-এ OTP পাঠানো হয়েছে (Inbox/Spam চেক করো)");
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = "Send Real Gmail OTP";
+        toast("সার্ভারের সাথে কানেক্ট করা যায়নি");
+      }
+    }
+
+    document.getElementById("auth-send-otp").onclick = requestGmailOtp;
+    document.getElementById("auth-resend-otp").onclick = requestGmailOtp;
+
     document.getElementById("auth-verify-otp").onclick = async () => {
       const email = (document.getElementById("auth-email").value || "").trim().toLowerCase();
+      const pass = (document.getElementById("auth-pass").value || "").trim();
       const code = (document.getElementById("auth-otp").value || "").trim();
-      try { const r = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, code }) }); if (!r.ok) return toast("Invalid OTP"); } catch {}
-      if (!db.users[email]) db.users[email] = newUser(email, email.split("@")[0]);
-      db.activeEmail = email; save(); document.getElementById("auth-modal").classList.add("hidden"); go("dashboard");
+      const name = (document.getElementById("auth-name").value || "").trim() || email.split("@")[0];
+
+      if (!/^\d{6}$/.test(code)) return toast("সঠিক ৬ সংখ্যার OTP কোড বসাও");
+
+      const vBtn = document.getElementById("auth-verify-otp");
+      vBtn.disabled = true;
+      vBtn.textContent = "Verifying...";
+
+      try {
+        const res = await fetch("/api/auth/verify-otp", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password: pass, code, name, mode: isSignUp ? "signup" : "signin" })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          vBtn.disabled = false;
+          vBtn.textContent = isSignUp ? "Verify Code & Create Account" : "Verify Code & Sign In";
+          return toast(data.error || "ভুল বা মেয়াদোত্তীর্ণ OTP");
+        }
+
+        if (!db.users[email]) db.users[email] = newUser(email, name);
+        else if (isSignUp) db.users[email].name = name;
+
+        db.activeEmail = email;
+        save();
+        document.getElementById("auth-modal").classList.add("hidden");
+        go("dashboard");
+        toast("Welcome " + db.users[email].name);
+      } catch (err) {
+        vBtn.disabled = false;
+        vBtn.textContent = isSignUp ? "Verify Code & Create Account" : "Verify Code & Sign In";
+        toast("ভেরিফিকেশন এরর, আবার চেষ্টা করো");
+      }
     };
 
     // Actions
@@ -479,7 +576,7 @@
       });
     }, 900);
 
-    // Aviator (2nd image style + plane + sound + 3s cooldown)
+    // Aviator
     let soundOn = true, actx = null, mult = 2.16, crashAt = 3.1, phase = "FLY", cd = 3, ray = 0;
     let slots = { 1: { bet: 0, cashed: false }, 2: { bet: 0, cashed: false } };
     let hist = [1.31, 2.19, 1.02, 1.29, 1.19, 2.41, 2.97, 4.78, 11.50, 1.82];
