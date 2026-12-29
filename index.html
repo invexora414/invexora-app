@@ -9,37 +9,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
-    :root {
-      --bg: #070908;
-      --panel: #0d1210;
-      --card: #111815;
-      --line: rgba(255, 255, 255, 0.10);
-      --mint: #10b981;
-      --mint-bright: #34d399;
-    }
-    html, body {
-      font-family: "Inter", system-ui, -apple-system, sans-serif;
-      background:
-        radial-gradient(circle at 50% -10%, rgba(16, 185, 129, 0.22), transparent 52%),
-        var(--bg);
-      color: #f3f7f5;
-      overflow-x: hidden;
-    }
-    .mono { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
-    .panel { background: var(--panel); border: 1px solid var(--line); }
-    .card { background: var(--card); border: 1px solid var(--line); transition: .18s ease; }
-    .card:hover { border-color: rgba(52, 211, 153, 0.45); transform: translateY(-1px); }
-    .field {
-      width: 100%; background: #080b0a; border: 1px solid var(--line);
-      border-radius: 14px; padding: 12px 14px; font-size: 14px; color: #fff; outline: none;
-    }
-    .field:focus { border-color: var(--mint-bright); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15); }
-    .backdrop { background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(6px); }
-    #wheel-canvas { transition: transform 4.2s cubic-bezier(0.14, 0.82, 0.18, 1); }
+    :root { --bg:#070908; --panel:#0d1210; --card:#111815; --line:rgba(255,255,255,0.10); --mint:#10b981; --mint-bright:#34d399; }
+    html,body { font-family:"Inter",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 50% -10%, rgba(16,185,129,.22), transparent 52%), var(--bg); color:#f3f7f5; overflow-x:hidden; }
+    .mono { font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums; }
+    .panel { background:var(--panel); border:1px solid var(--line); }
+    .card { background:var(--card); border:1px solid var(--line); transition:.18s ease; }
+    .card:hover { border-color:rgba(52,211,153,.45); transform:translateY(-1px); }
+    .field { width:100%; background:#080b0a; border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; color:#fff; outline:none; }
+    .field:focus { border-color:var(--mint-bright); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
+    .backdrop { background:rgba(0,0,0,.8); backdrop-filter:blur(6px); }
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <!-- Header -->
   <header class="sticky top-0 z-30 h-16 bg-[#070908]/90 border-b border-white/10 backdrop-blur">
     <div class="max-w-6xl mx-auto h-full px-4 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -50,10 +31,7 @@
         </button>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-slate-300 text-[11px] mono">SYNC</span>
-        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-emerald-400/25 bg-emerald-500/10 text-emerald-300 text-xs font-semibold">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> OTC LIVE
-        </span>
+        <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-slate-300 text-[11px] mono">LOCAL</span>
         <button type="button" id="top-auth-btn" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#04110b] text-xs font-extrabold">Sign in</button>
         <button type="button" id="top-user-chip" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
           <span id="top-user-bal" class="mono">$0.00</span>
@@ -61,273 +39,55 @@
         <select id="lang-select" aria-label="Language" class="px-2.5 py-1.5 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-slate-200 outline-none">
           <option value="en">EN</option>
           <option value="bn">BN</option>
-          <option value="es">ES</option>
-          <option value="ar">AR</option>
-          <option value="fr">FR</option>
-          <option value="de">DE</option>
-          <option value="pt">PT</option>
-          <option value="hi">HI</option>
-          <option value="ja">JA</option>
-          <option value="ko">KO</option>
         </select>
         <button type="button" id="top-avatar-btn" class="w-9 h-9 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-white flex items-center justify-center">MB</button>
       </div>
     </div>
   </header>
 
-  <!-- Drawer -->
   <div id="drawer-wrap" class="hidden fixed inset-0 z-50 flex">
     <div id="drawer-backdrop" class="backdrop flex-1"></div>
     <aside class="w-80 max-w-[85vw] bg-[#090c0b] border-r border-white/10 h-full p-4 flex flex-col justify-between overflow-y-auto order-first">
       <div class="space-y-4">
         <div class="flex items-center justify-between">
-          <div class="font-extrabold text-white flex items-center gap-2">
-            <span class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 flex items-center justify-center text-xs mono">IX</span>
-            <span>INVEXORA</span>
-          </div>
+          <div class="font-extrabold text-white">INVEXORA</div>
           <button type="button" id="menu-close-btn" class="w-9 h-9 rounded-full border border-white/15 text-slate-300">✕</button>
         </div>
-        <button type="button" data-go="profile" class="nav-item w-full p-3.5 rounded-2xl card flex items-center justify-between text-left">
-          <div class="flex items-center gap-3 min-w-0">
-            <div id="drawer-avatar" class="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-xs font-bold">MB</div>
-            <div class="min-w-0"><div id="drawer-name" class="text-sm font-bold text-white truncate">Member</div><div id="drawer-sub" class="text-xs text-slate-400 truncate">Profile &amp; UID →</div></div>
-          </div>
-          <span id="drawer-kyc-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-semibold">KYC</span>
-        </button>
         <nav class="space-y-1 text-sm">
-          <button type="button" data-go="landing" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Overview</span><span class="text-xs text-emerald-400">HOME</span></button>
-          <button type="button" data-go="dashboard" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Dashboard</span><span class="text-xs text-slate-400">LEDGER</span></button>
-          <button type="button" data-go="otc" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>INVEXORA OTC Chart</span><span class="text-xs text-emerald-400 font-bold">NO KYC</span></button>
-          <button type="button" data-go="crash" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Aviator Crash</span><span class="text-xs text-rose-400 font-bold">10s CD</span></button>
-          <button type="button" data-go="plans" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Lifetime &amp; 30-Day Plans</span><span class="text-xs text-amber-300 font-semibold">5%/d</span></button>
-          <button type="button" data-go="kyc" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>$10 KYC Verification</span><span class="text-xs text-amber-300 font-semibold">REFUND</span></button>
-          <button type="button" data-go="deposit" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Deposit &amp; USDT</span><span class="text-xs text-slate-400">BINANCE</span></button>
-          <button type="button" data-go="missions" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Daily Missions &amp; Bonus</span><span class="text-xs text-emerald-300">REWARD</span></button>
-          <button type="button" data-go="spin" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Free Spin Wheel</span><span class="text-xs text-amber-300">DAILY</span></button>
-          <button type="button" data-go="affiliate" class="nav-item w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Affiliate Program</span><span class="text-xs text-emerald-300 font-bold">20%</span></button>
-          <button type="button" id="drawer-admin-btn" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-amber-300 hover:bg-amber-500/10 font-semibold"><span>Admin Control</span><span class="text-xs">PRO</span></button>
+          <button type="button" data-go="landing" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Overview</span><span class="text-xs text-emerald-400">HOME</span></button>
+          <button type="button" data-go="dashboard" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Dashboard</span><span class="text-xs text-slate-400">LEDGER</span></button>
+          <button type="button" data-go="plans" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Lifetime &amp; 30-Day Plans</span><span class="text-xs text-amber-300 font-semibold">5%/d</span></button>
+          <button type="button" data-go="kyc" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>$10 KYC Verification</span><span class="text-xs text-amber-300 font-semibold">REFUND</span></button>
+          <button type="button" data-go="affiliate" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/5"><span>Affiliate (20%)</span><span class="text-xs text-emerald-300 font-bold">20%</span></button>
+          <button type="button" id="drawer-admin-btn" class="w-full flex justify-between px-3.5 py-2.5 rounded-xl text-amber-300 hover:bg-amber-500/10 font-semibold"><span>Admin Control</span><span class="text-xs">PRO</span></button>
         </nav>
       </div>
-      <div class="pt-4 mt-4 border-t border-white/10 space-y-2">
-        <button type="button" id="drawer-signout-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-400 hover:bg-rose-500/10">Sign out</button>
-      </div>
+      <button type="button" id="drawer-signout-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-400 hover:bg-rose-500/10">Sign out</button>
     </aside>
   </div>
 
-  <!-- Main -->
   <main class="max-w-5xl mx-auto px-4 py-8 space-y-8">
-    <!-- Landing -->
-    <section id="view-landing" class="page space-y-8">
-      <div class="text-center max-w-3xl mx-auto space-y-5 pt-2">
-        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-emerald-400/30 bg-emerald-500/10 text-emerald-300 text-xs font-semibold tracking-wide uppercase">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Lifetime Investing • OTC Trading • Aviator • 20% Referral
-        </div>
-        <h1 class="text-4xl sm:text-6xl font-black tracking-tight leading-[1.06]">
-          Lifetime Income, Trading &amp; <span class="text-emerald-400">Aviator Suite</span>
-        </h1>
-        <p class="text-sm sm:text-base text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          Welcome, <span id="hero-name" class="text-white font-semibold">Member.</span> Activate <strong class="text-emerald-300">Lifetime Investing Plans</strong> for ongoing passive yield, alongside <strong class="text-white">INVEXORA OTC Trading</strong>, <strong class="text-rose-400">Aviator Crash Game</strong>, Daily Spin &amp; Bonuses, and <strong class="text-amber-300">20% Referral Commission</strong>. Plans require <strong class="text-amber-300">$10 KYC</strong> (credited back to your profile after approval).
-        </p>
-        <div class="flex flex-col sm:flex-row gap-3 justify-center pt-1">
-          <button type="button" id="hero-auth-btn" class="px-8 py-4 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#04110b] font-extrabold text-sm shadow-lg shadow-emerald-500/20">
-            Get started →
-          </button>
-          <button type="button" data-go="plans" class="nav-item px-8 py-4 rounded-full bg-amber-400 hover:bg-amber-300 text-[#090a0c] font-extrabold text-sm">
-            Explore Lifetime Plans
-          </button>
-          <button type="button" data-go="crash" class="nav-item px-8 py-4 rounded-full panel hover:border-emerald-400/40 text-white font-bold text-sm">
-            Play Aviator
-          </button>
-        </div>
-        <div class="text-xs text-slate-500 mono">Binance Settlement ID: 1000095239 • 20% Referral Commission • Server Synced</div>
-      </div>
-
-      <!-- 4 Value Pillars -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-        <button type="button" data-go="plans" class="nav-item card rounded-2xl p-4 text-left space-y-1.5 border-emerald-400/30">
-          <div class="text-[11px] font-bold text-emerald-400 uppercase">Lifetime Income</div>
-          <div class="text-base font-extrabold text-white">Investing Plans</div>
-          <p class="text-xs text-slate-400">Lifetime passive yield plus 30-Day 5% daily plans.</p>
-        </button>
-        <button type="button" data-go="otc" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-          <div class="text-[11px] font-bold text-sky-400 uppercase">Live Market</div>
-          <div class="text-base font-extrabold text-white">OTC Trading</div>
-          <p class="text-xs text-slate-400">EUR/USD, GBP/USD and USD/BDT CALL/PUT charts.</p>
-        </button>
-        <button type="button" data-go="crash" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-          <div class="text-[11px] font-bold text-rose-400 uppercase">10s Cooldown</div>
-          <div class="text-base font-extrabold text-white">Aviator Crash</div>
-          <p class="text-xs text-slate-400">Smart crash curve, dual bet panels and instant cashout.</p>
-        </button>
-        <button type="button" data-go="affiliate" class="nav-item card rounded-2xl p-4 text-left space-y-1.5 border-amber-400/30">
-          <div class="text-[11px] font-bold text-amber-300 uppercase">Upgraded 20%</div>
-          <div class="text-base font-extrabold text-white">Referral Program</div>
-          <p class="text-xs text-slate-400">20% referral commission instead of 5% plus milestones.</p>
-        </button>
-      </div>
-
-      <!-- Live Chart + Signal Log Card -->
-      <div class="panel rounded-3xl overflow-hidden">
-        <div class="px-5 py-3.5 border-b border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs mono">
-          <div class="flex items-center gap-3">
-            <span class="text-white font-bold">EUR/USD OTC</span>
-            <span class="px-2 py-0.5 rounded bg-white/10 text-slate-300">M1</span>
-            <span id="hero-price" class="text-emerald-400 font-bold">1.08420</span>
-          </div>
-          <span class="text-emerald-400 font-semibold">● live</span>
-        </div>
-        <div class="p-4">
-          <canvas id="hero-canvas" width="960" height="220" class="w-full h-48 rounded-2xl bg-[#070a09] border border-white/5"></canvas>
-        </div>
-        <div class="px-5 pb-5">
-          <div class="grid grid-cols-5 text-[11px] uppercase tracking-wider text-slate-500 pb-2 border-b border-white/10 mono">
-            <span>Time</span><span>Asset</span><span>TF</span><span>Dir.</span><span class="text-right">Res.</span>
-          </div>
-          <div class="divide-y divide-white/5 text-xs mono">
-            <div class="grid grid-cols-5 py-2.5"><span class="text-slate-400">14:30</span><span class="text-white">EUR/USD</span><span class="text-slate-400">M1</span><span class="text-emerald-400 font-bold">CALL</span><span class="text-right text-emerald-400 font-bold">WIN</span></div>
-            <div class="grid grid-cols-5 py-2.5"><span class="text-slate-400">14:35</span><span class="text-white">GBP/JPY</span><span class="text-slate-400">M1</span><span class="text-rose-400 font-bold">PUT</span><span class="text-right text-emerald-400 font-bold">WIN</span></div>
-            <div class="grid grid-cols-5 py-2.5"><span class="text-slate-400">14:40</span><span class="text-white">EUR/USD</span><span class="text-slate-400">M5</span><span class="text-emerald-400 font-bold">CALL</span><span class="text-right text-rose-400 font-bold">LOSS</span></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Highlighted Modules -->
-      <div class="space-y-3">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-extrabold text-white">INVEXORA Core Modules</h2>
-          <button type="button" data-go="dashboard" class="nav-item text-xs font-bold text-emerald-400 hover:underline">Open Dashboard →</button>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-          <button type="button" data-go="plans" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-            <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">Lifetime &amp; 30-Day Plans</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold">LIFETIME</span></div>
-            <p class="text-xs text-slate-400">Lifetime VIP Plan and 30-Day 5% daily yield plans.</p>
-          </button>
-          <button type="button" data-go="otc" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-            <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">INVEXORA OTC Chart</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">NO KYC</span></div>
-            <p class="text-xs text-slate-400">Live candles, CALL/PUT execution and payout history.</p>
-          </button>
-          <button type="button" data-go="crash" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-            <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">Aviator Crash</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-rose-500/15 text-rose-300 font-bold">10s CD</span></div>
-            <p class="text-xs text-slate-400">Dual bet panels, smart crash curve, 10s cooldown and cashout.</p>
-          </button>
-          <button type="button" data-go="deposit" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-            <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">Deposit &amp; Settlement</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-white/10 text-slate-300 font-bold">BINANCE</span></div>
-            <p class="text-xs text-slate-400">Binance UID 1000095239 instructions, TxID/Order ID and proof queue.</p>
-          </button>
-          <button type="button" data-go="spin" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-            <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">Spin Wheel &amp; Bonus</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">DAILY</span></div>
-            <p class="text-xs text-slate-400">Rotating spinner, welcome/referral bonuses and missions.</p>
-          </button>
-          <button type="button" data-go="affiliate" class="nav-item card rounded-2xl p-4 text-left space-y-1.5">
-            <div class="flex items-center justify-between"><span class="text-sm font-bold text-white">Affiliate &amp; Admin</span><span class="text-[11px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 font-bold">20%</span></div>
-            <p class="text-xs text-slate-400">20% referral commission and full Admin panel with IP/ban controls.</p>
-          </button>
-        </div>
+    <section id="view-landing" class="page space-y-6 text-center pt-4">
+      <h1 class="text-4xl sm:text-5xl font-black">Lifetime Income &amp; <span class="text-emerald-400">30-Day Plans</span></h1>
+      <p class="text-sm text-slate-400 max-w-xl mx-auto">$10 KYC is NOT deducted as a fee — after approval it is credited back to your profile balance.</p>
+      <div class="flex flex-wrap gap-3 justify-center">
+        <button type="button" data-go="plans" class="nav-item px-7 py-3.5 rounded-full bg-amber-400 text-[#090a0c] font-extrabold text-sm">View Lifetime &amp; 30-Day Plans</button>
+        <button type="button" data-go="kyc" class="nav-item px-7 py-3.5 rounded-full bg-emerald-500 text-[#04110b] font-extrabold text-sm">Verify $10 KYC</button>
       </div>
     </section>
 
-    <!-- Dashboard -->
     <section id="view-dashboard" class="page hidden space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h2 class="text-2xl font-extrabold">Dashboard</h2>
-        <div class="flex gap-2">
-          <button type="button" data-go="deposit" class="nav-item px-4 py-2 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-extrabold">Deposit</button>
-          <button type="button" data-go="plans" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-sm font-extrabold">Lifetime Plans</button>
-          <button type="button" data-go="crash" class="nav-item px-4 py-2 rounded-xl panel text-sm font-semibold">Aviator</button>
-        </div>
-      </div>
+      <h2 class="text-2xl font-extrabold">Dashboard</h2>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Available</div><div id="d-avail" class="text-2xl font-extrabold text-emerald-400 mono mt-1">$0.00</div></div>
         <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Pending</div><div id="d-pend" class="text-2xl font-extrabold text-amber-300 mono mt-1">$0.00</div></div>
-        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">KYC (Plans)</div><div id="d-kyc" class="text-base font-bold text-white mt-2">Not Verified</div></div>
+        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">KYC</div><div id="d-kyc" class="text-base font-bold text-white mt-2">Not Verified</div></div>
         <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Referrals (20%)</div><div id="d-refs" class="text-2xl font-extrabold text-white mono mt-1">0</div></div>
       </div>
-      <div class="panel rounded-2xl p-5 space-y-3"><div class="font-bold text-white">Ledger Activity</div><div id="d-tx" class="text-sm text-slate-400 space-y-2">No transactions yet.</div></div>
+      <div class="panel rounded-2xl p-5 space-y-2"><div class="font-bold">Ledger</div><div id="d-tx" class="text-sm text-slate-400 space-y-1.5">No transactions yet.</div></div>
     </section>
 
-    <!-- INVEXORA OTC -->
-    <section id="view-otc" class="page hidden panel rounded-2xl p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div class="flex flex-wrap items-center gap-2">
-          <select id="otc-pair" class="field !w-auto !py-2 text-sm font-bold mono">
-            <option value="EUR/USD OTC">EUR/USD OTC • 87%</option>
-            <option value="GBP/USD OTC">GBP/USD OTC • 85%</option>
-            <option value="USD/BDT OTC">USD/BDT OTC • 90%</option>
-          </select>
-          <select id="otc-tf" class="field !w-auto !py-2 text-xs font-bold mono">
-            <option value="1M">1M Candle</option>
-            <option value="5M">5M Candle</option>
-          </select>
-          <select id="otc-exp" class="field !w-auto !py-2 text-xs font-bold mono">
-            <option value="60">Expiry: 1 Min (60s)</option>
-            <option value="300">Expiry: 5 Min (300s)</option>
-          </select>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold">INVEXORA OTC</span>
-        </div>
-        <div class="flex items-center gap-3 mono">
-          <span id="otc-candle-timer" class="text-xs text-slate-400">60s</span>
-          <span id="otc-price" class="text-xl font-extrabold text-emerald-400">1.08420</span>
-        </div>
-      </div>
-      <canvas id="otc-canvas" width="920" height="300" class="w-full h-64 rounded-2xl bg-[#070a09] border border-white/10"></canvas>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
-        <div><label class="text-xs text-slate-400">Trade Amount ($)</label><input id="otc-amt" type="number" min="1" value="10" class="field mono mt-1" /></div>
-        <button type="button" id="otc-call-btn" class="py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04110b] font-extrabold text-sm">CALL / HIGHER ↑</button>
-        <button type="button" id="otc-put-btn" class="py-3.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-sm">PUT / LOWER ↓</button>
-      </div>
-      <div id="otc-active-trades" class="text-xs text-amber-300 mono space-y-1"></div>
-      <div id="otc-trades" class="text-xs text-slate-400 space-y-1.5">No OTC trades yet.</div>
-    </section>
-
-    <!-- Aviator -->
-    <section id="view-crash" class="page hidden panel rounded-2xl p-4 sm:p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-3">
-          <span class="text-xl font-extrabold text-rose-500 tracking-tight">Aviator</span>
-          <span id="crash-history-strip" class="flex flex-wrap gap-1.5 text-xs mono font-bold"></span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="crash-bal" class="text-sm font-bold text-emerald-400 mono">$0.00</span>
-          <button type="button" id="sound-btn" class="px-3 py-1.5 rounded-xl border border-white/15 text-xs font-bold">🔊 Sound ON</button>
-        </div>
-      </div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-4 rounded-2xl bg-[#080b0a] border border-white/10 p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between text-xs border-b border-white/10 pb-2">
-            <span class="font-bold text-white">Live Round Bets</span>
-            <span id="crash-bets-total" class="text-slate-400 mono">0 bets</span>
-          </div>
-          <div id="crash-live-list" class="space-y-1.5 max-h-72 overflow-y-auto text-xs mono"></div>
-        </div>
-        <div class="lg:col-span-8 space-y-3">
-          <div class="relative rounded-2xl bg-[#070a09] border border-white/10 overflow-hidden">
-            <canvas id="crash-canvas" width="760" height="310" class="w-full h-72 block"></canvas>
-            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <div id="crash-mult-txt" class="text-5xl sm:text-6xl font-extrabold text-white mono">1.00x</div>
-              <div id="crash-state-txt" class="text-xs font-bold text-rose-300 mt-1">READY</div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between text-xs text-slate-400"><span>Panel 1</span><span class="mono">Cooldown Bet Only</span></div>
-              <div class="flex gap-2">
-                <input id="c-stake-1" type="number" min="1" value="5" class="field !w-28 mono" />
-                <button type="button" id="c-btn-1" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 1</button>
-              </div>
-            </div>
-            <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between text-xs text-slate-400"><span>Panel 2</span><span class="mono">Cooldown Bet Only</span></div>
-              <div class="flex gap-2">
-                <input id="c-stake-2" type="number" min="1" value="10" class="field !w-28 mono" />
-                <button type="button" id="c-btn-2" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 2</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Plans -->
+    <!-- Plans: Always Visible Cards, Locked Only to Buy -->
     <section id="view-plans" class="page hidden space-y-5">
       <div class="panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div class="space-y-1">
@@ -338,305 +98,127 @@
         </div>
         <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Verify $10 KYC</button>
       </div>
-      <div id="plans-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      <div id="plans-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between"><span class="font-bold">Lifetime VIP Plan</span><span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">LOCKED TO BUY</span></div>
+          <div class="text-2xl font-extrabold text-amber-300 mono">$150.00</div>
+          <div class="text-xs text-slate-400">Lifetime passive profit + 20% referral boost</div>
+          <button type="button" onclick="buyPlan('life_vip')" class="w-full py-2.5 rounded-xl bg-white/10 border border-amber-400/40 text-amber-200 text-xs font-extrabold">🔒 Verify $10 KYC to Buy</button>
+        </div>
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between"><span class="font-bold">Starter Plan</span><span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">LOCKED TO BUY</span></div>
+          <div class="text-2xl font-extrabold text-amber-300 mono">$20.00</div>
+          <div class="text-xs text-slate-400">5% daily ($1.00/day) × 30 days</div>
+          <button type="button" onclick="buyPlan('p20')" class="w-full py-2.5 rounded-xl bg-white/10 border border-amber-400/40 text-amber-200 text-xs font-extrabold">🔒 Verify $10 KYC to Buy</button>
+        </div>
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between"><span class="font-bold">Growth Plan</span><span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">LOCKED TO BUY</span></div>
+          <div class="text-2xl font-extrabold text-amber-300 mono">$50.00</div>
+          <div class="text-xs text-slate-400">5% daily ($2.50/day) × 30 days</div>
+          <button type="button" onclick="buyPlan('p50')" class="w-full py-2.5 rounded-xl bg-white/10 border border-amber-400/40 text-amber-200 text-xs font-extrabold">🔒 Verify $10 KYC to Buy</button>
+        </div>
+        <div class="card rounded-2xl p-5 space-y-3">
+          <div class="flex items-center justify-between"><span class="font-bold">Institutional Plan</span><span class="text-[10px] px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 font-bold">LOCKED TO BUY</span></div>
+          <div class="text-2xl font-extrabold text-amber-300 mono">$100.00</div>
+          <div class="text-xs text-slate-400">5% daily ($5.00/day) × 30 days</div>
+          <button type="button" onclick="buyPlan('p100')" class="w-full py-2.5 rounded-xl bg-white/10 border border-amber-400/40 text-amber-200 text-xs font-extrabold">🔒 Verify $10 KYC to Buy</button>
+        </div>
+      </div>
     </section>
 
-    <!-- KYC -->
     <section id="view-kyc" class="page hidden max-w-xl panel rounded-2xl p-6 space-y-4">
       <h2 class="text-xl font-extrabold">$10 KYC Verification (For Plans)</h2>
-      <p id="kyc-note-text" class="text-xs text-slate-400 leading-relaxed">
-        Send $10 USDT via Binance Pay / Transfer to <strong class="text-white">UID: 1000095239</strong>, then submit your full name and TxID/Order ID.
-        <strong class="text-emerald-300">This $10 is NOT deducted as a fee — once KYC is approved, it is credited back to your profile/account balance.</strong>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Send $10 USDT to <strong class="text-white">UID: 1000095239</strong>.
+        <strong class="text-emerald-300">This $10 is NOT deducted as a fee — after approval it is credited back to your profile/account balance.</strong>
       </p>
       <input id="kyc-name" class="field" placeholder="Full Name" />
-      <input id="kyc-ref" class="field" placeholder="Binance TxID / Order ID (1000095239)" />
+      <input id="kyc-ref" class="field" placeholder="Binance TxID / Order ID" />
       <button type="button" id="kyc-submit-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Submit $10 KYC</button>
     </section>
 
-    <!-- Deposit -->
-    <section id="view-deposit" class="page hidden max-w-xl panel rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <h2 class="text-xl font-extrabold">Deposit (Binance ID: 1000095239)</h2>
-        <button type="button" id="copy-uid-btn" class="px-3 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-emerald-300">Copy UID</button>
-      </div>
-      <div class="rounded-2xl bg-[#080b0a] border border-emerald-400/25 p-4 space-y-2 text-xs text-slate-300 leading-relaxed">
-        <div class="font-bold text-emerald-300 text-sm">How to Pay &amp; What Proof Is Accepted:</div>
-        <ol class="list-decimal list-inside space-y-1 text-slate-300">
-          <li>Open Binance &rarr; Send / Pay and enter Recipient UID <strong>1000095239</strong>.</li>
-          <li>Select <strong>USDT</strong> and send your amount (Minimum $10).</li>
-          <li>Copy the <strong>TxID / Order ID / Pay ID</strong> from Binance history.</li>
-          <li>Submit the amount and exact TxID/Order ID via <strong>Queue Deposit Proof</strong>.</li>
-        </ol>
-      </div>
-      <input id="dep-amt" type="number" min="10" value="20" class="field mono" />
-      <input id="dep-ref" class="field" placeholder="Binance TxID / Order ID / Screenshot Ref" />
-      <button type="button" id="dep-submit-btn" class="w-full py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Queue Deposit Proof</button>
-    </section>
-
-    <!-- Missions & Bonus -->
-    <section id="view-missions" class="page hidden panel rounded-2xl p-6 space-y-4">
-      <h2 class="text-xl font-extrabold">Daily Missions &amp; Bonus Vault</h2>
-      <div id="missions-box" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-        <div class="card rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div><div class="font-bold text-white text-sm">Welcome Bonus</div><div class="text-xs text-slate-400">One-time bonus for new accounts.</div></div>
-          <button type="button" id="bonus-welcome-btn" class="px-4 py-2 rounded-xl bg-emerald-500 text-[#04110b] text-xs font-extrabold">+$2.00</button>
-        </div>
-        <div class="card rounded-2xl p-4 flex items-center justify-between gap-3">
-          <div><div class="font-bold text-white text-sm">Referral Booster</div><div class="text-xs text-slate-400">20% commission promo bonus claim.</div></div>
-          <button type="button" id="bonus-ref-btn" class="px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">+$3.00</button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Free Spin Wheel -->
-    <section id="view-spin" class="page hidden max-w-lg panel rounded-2xl p-6 text-center space-y-4">
-      <h2 class="text-xl font-extrabold">Daily Free Spin Wheel</h2>
-      <div class="relative mx-auto w-64 h-64 flex items-center justify-center">
-        <div class="absolute -top-2 z-10 text-2xl text-amber-300">▼</div>
-        <canvas id="wheel-canvas" width="256" height="256" class="rounded-full border-4 border-emerald-400/40 shadow-2xl"></canvas>
-      </div>
-      <div id="spin-out" class="text-2xl font-extrabold text-amber-300 mono">READY</div>
-      <button type="button" id="spin-btn" class="px-6 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Spin Now</button>
-    </section>
-
-    <!-- Affiliate -->
-    <section id="view-affiliate" class="page hidden panel rounded-2xl p-6 space-y-3">
+    <section id="view-affiliate" class="page hidden panel rounded-2xl p-6 space-y-4">
       <h2 class="text-xl font-extrabold">Affiliate Program (20% Commission)</h2>
-      <p class="text-xs text-slate-400">Upgraded from 5% to <strong class="text-emerald-300">20% commission</strong> on every verified referral and plan activation.</p>
       <div class="flex gap-2"><input id="aff-input" readonly class="field mono" /><button type="button" id="aff-copy-btn" class="px-4 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-bold">Copy</button></div>
-      <div id="aff-stats" class="text-sm text-slate-300">Verified Referrals: 0 • Milestone (10): Locked</div>
+      <div class="flex gap-2">
+        <input id="aff-apply-input" class="field mono" placeholder="Enter friend's referral code (e.g. INVX-123456)" />
+        <button type="button" id="aff-apply-btn" class="px-4 rounded-xl bg-amber-400 text-[#090a0c] text-sm font-extrabold">Apply</button>
+      </div>
+      <div id="aff-stats" class="text-sm text-slate-300">Verified Referrals: 0</div>
     </section>
 
-    <!-- Profile -->
-    <section id="view-profile" class="page hidden max-w-2xl panel rounded-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-white/10 pb-4">
-        <div class="flex items-center gap-3">
-          <div id="p-avatar" class="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-300 font-extrabold flex items-center justify-center">MB</div>
-          <div><div id="p-title" class="text-lg font-extrabold">Member</div><div id="p-email" class="text-xs text-slate-400">-</div></div>
-        </div>
-        <span id="p-uid" class="text-xs px-2.5 py-1 rounded-lg bg-white/10 mono">UID: -</span>
-      </div>
-      <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-        <div class="p-3.5 rounded-xl bg-[#080b0a] border border-white/10"><div class="text-slate-400">KYC (Plans)</div><div id="p-kyc" class="font-bold text-amber-300 mt-1">Not Verified</div></div>
-        <div class="p-3.5 rounded-xl bg-[#080b0a] border border-white/10"><div class="text-slate-400">Total Trades</div><div id="p-trades" class="font-bold text-white mono mt-1">0</div></div>
-        <div class="p-3.5 rounded-xl bg-[#080b0a] border border-white/10"><div class="text-slate-400">Active Plans</div><div id="p-plans" class="font-bold text-emerald-400 mono mt-1">0</div></div>
-      </div>
-      <input id="prof-name" class="field" placeholder="Update Display Name" />
-      <button type="button" id="prof-save-btn" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-[#04110b] font-bold text-sm">Save Profile</button>
-    </section>
-
-    <!-- Full Admin Control -->
     <section id="view-admin" class="page hidden panel rounded-2xl p-6 space-y-5">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-xl font-extrabold text-amber-300">Admin Control Center (Server Synced)</h2>
-        <button type="button" id="adm-refresh-btn" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-xs font-bold text-white">Refresh Users</button>
+      <div class="flex items-center justify-between">
+        <h2 class="text-xl font-extrabold text-amber-300">Admin Control Center</h2>
+        <button type="button" id="adm-refresh-btn" class="px-3.5 py-1.5 rounded-xl bg-white/10 text-xs font-bold">Refresh</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
         <select id="adm-user-select" class="field text-xs mono"></select>
-        <input id="adm-bal" type="number" step="0.01" value="100" class="field mono" placeholder="New Balance" />
-        <button type="button" id="adm-set-bal" class="py-2.5 px-4 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Update Balance</button>
+        <input id="adm-bal" type="number" step="0.01" value="100" class="field mono" />
         <button type="button" id="adm-approve-kyc" class="py-2.5 px-4 rounded-xl bg-emerald-500 text-[#04110b] text-xs font-bold">Approve KYC (+$10)</button>
       </div>
-      <div class="flex flex-wrap gap-2">
-        <button type="button" id="adm-ban-btn" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Ban / Unban User</button>
-        <button type="button" id="adm-block-btn" class="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold">Block / Unblock</button>
-        <button type="button" id="adm-add-ref" class="px-4 py-2 rounded-xl bg-white/10 text-white text-xs font-bold">+1 Referral (20%)</button>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs mono border-collapse">
+          <thead><tr class="border-b border-white/10 text-slate-400"><th class="py-2 pr-3">UID</th><th class="py-2 pr-3">Email</th><th class="py-2 pr-3">Balance</th><th class="py-2 pr-3">KYC</th><th class="py-2 pr-3">KYC Proof</th><th class="py-2 pr-3">Refs</th><th class="py-2">Last IP</th></tr></thead>
+          <tbody id="adm-users-tbody" class="divide-y divide-white/5"></tbody>
+        </table>
       </div>
-      <div class="space-y-2">
-        <div class="text-sm font-bold text-white">All Users, IP Logs &amp; Status</div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs mono border-collapse">
-            <thead>
-              <tr class="border-b border-white/10 text-slate-400">
-                <th class="py-2 pr-3">UID</th>
-                <th class="py-2 pr-3">Email</th>
-                <th class="py-2 pr-3">Balance</th>
-                <th class="py-2 pr-3">KYC</th>
-                <th class="py-2 pr-3">Status</th>
-                <th class="py-2 pr-3">Last IP</th>
-                <th class="py-2">Last Login</th>
-              </tr>
-            </thead>
-            <tbody id="adm-users-tbody" class="divide-y divide-white/5"></tbody>
-          </table>
-        </div>
-      </div>
-      <div class="space-y-2">
-        <div class="text-sm font-bold text-white">Recent Login IP Audit</div>
-        <div id="adm-ip-logs" class="space-y-1.5 text-xs mono text-slate-300 max-h-48 overflow-y-auto"></div>
-      </div>
+      <div id="adm-ip-logs" class="space-y-1.5 text-xs mono text-slate-300"></div>
     </section>
   </main>
 
-  <!-- Auth Modal -->
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4">
-    <div class="panel rounded-3xl p-6 w-full max-w-md space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-extrabold">INVEXORA Account</h3>
-        <button type="button" id="auth-close-btn" class="text-slate-400 hover:text-white">✕</button>
-      </div>
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#070a09] text-xs font-bold">
-        <button type="button" id="tab-signin" class="py-2.5 rounded-xl bg-emerald-500 text-[#04110b]">Sign In</button>
-        <button type="button" id="tab-signup" class="py-2.5 rounded-xl text-slate-300">Create Account</button>
-      </div>
-      <div id="auth-feedback" class="hidden text-xs px-3 py-2 rounded-xl border border-amber-400/30 bg-amber-500/10 text-amber-200"></div>
-      <div id="auth-step-1" class="space-y-3">
-        <div id="signup-name-wrap" class="hidden"><input id="auth-name" class="field" placeholder="Full Name" /></div>
-        <input id="auth-email" type="email" class="field" placeholder="name@gmail.com" />
-        <input id="auth-pass" type="password" class="field" placeholder="Password (min 6 chars)" />
-        <button type="button" id="auth-send-otp" class="w-full py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04110b] text-xs font-extrabold">Send Real Gmail OTP</button>
-      </div>
-      <div id="otp-wrap" class="hidden space-y-3 pt-3 border-t border-white/10">
-        <p id="otp-status-msg" class="text-xs text-emerald-300 text-center">6-digit code box — check Inbox/Spam.</p>
-        <input id="auth-otp" maxlength="6" inputmode="numeric" class="field mono text-center tracking-[0.35em] text-lg" placeholder="000000" />
-        <button type="button" id="auth-verify-otp" class="w-full py-3.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#090a0c] text-xs font-extrabold">Verify Code &amp; Sign In</button>
-        <button type="button" id="auth-resend-otp" class="w-full py-2 rounded-xl bg-white/5 text-slate-300 text-xs font-semibold">Resend OTP</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-extrabold shadow-xl"></div>
+  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-extrabold"></div>
 
   <script>
-    const I18N = {
-      en: {
-        dir: "ltr", signin: "Sign in",
-        heroBadge: "Lifetime Investing • OTC Trading • Aviator • 20% Referral",
-        heroTitle: 'Lifetime Income, Trading & <span class="text-emerald-400">Aviator Suite</span>',
-        heroDesc: 'Activate <strong>Lifetime Investing Plans</strong> for ongoing passive yield, alongside <strong>INVEXORA OTC Trading</strong>, <strong>Aviator Crash Game</strong>, Daily Spin & Bonuses, and <strong>20% Referral Commission</strong>. Plans require <strong>$10 KYC</strong> (credited back to your profile after approval).',
-        getStarted: "Get started →", explorePlans: "Explore Lifetime Plans", playAviator: "Play Aviator",
-        kycNote: 'Send $10 USDT via Binance Pay / Transfer to <strong>UID: 1000095239</strong>, then submit your full name and TxID/Order ID. <strong class="text-emerald-300">This $10 is NOT deducted as a fee — once KYC is approved, it is credited back to your profile/account balance.</strong>'
-      },
-      bn: {
-        dir: "ltr", signin: "সাইন ইন",
-        heroBadge: "লাইফটাইম ইনভেস্টিং • ওটিসি ট্রেডিং • এভিয়েটর • ২০% রেফারাল",
-        heroTitle: 'লাইফটাইম ইনকাম, ট্রেডিং ও <span class="text-emerald-400">এভিয়েটর স্যুট</span>',
-        heroDesc: '<strong>Lifetime Investing Plan</strong> দিয়ে আজীবন প্যাসিভ ইনকাম, পাশাপাশি <strong>INVEXORA OTC Trading</strong>, <strong>Aviator Crash Game</strong>, Daily Spin ও বোনাস এবং <strong>২০% রেফারাল কমিশন</strong>। Plans কিনতে <strong>$10 KYC</strong> লাগবে (ভেরিফিকেশনের পর টাকাটা কেটে নেওয়া হবে না, অ্যাকাউন্টে যোগ হবে)।',
-        getStarted: "শুরু করুন →", explorePlans: "লাইফটাইম প্ল্যান দেখুন", playAviator: "এভিয়েটর খেলুন",
-        kycNote: 'Binance Pay / Transfer-এ <strong>UID: 1000095239</strong>-এ $10 USDT পাঠিয়ে নাম ও TxID/Order ID দিন। <strong class="text-emerald-300">এই $10 কেটে নেওয়া হবে না — KYC অনুমোদনের পর আপনার প্রোফাইল/অ্যাকাউন্ট ব্যালেন্সে যোগ হয়ে যাবে।</strong>'
-      },
-      es: { dir: "ltr", signin: "Iniciar sesión", heroBadge: "Inversión Vitalicia • OTC • Aviator • 20%", heroTitle: 'Ingresos Vitalicios & <span class="text-emerald-400">Suite Aviator</span>', heroDesc: 'Planes vitalicios, <strong>INVEXORA OTC</strong> y <strong>20%</strong>. El KYC de $10 se acredita de vuelta a tu saldo.', getStarted: "Comenzar →", explorePlans: "Ver Planes", playAviator: "Jugar Aviator", kycNote: 'Envía $10 USDT a <strong>UID: 1000095239</strong>. <strong class="text-emerald-300">No se descuenta: al aprobarse el KYC vuelve a tu saldo.</strong>' },
-      ar: { dir: "rtl", signin: "تسجيل الدخول", heroBadge: "استثمار مدى الحياة • OTC • أفياتور • 20%", heroTitle: 'دخل مدى الحياة مع <span class="text-emerald-400">أفياتور</span>', heroDesc: 'خطط مدى الحياة و<strong>INVEXORA OTC</strong>. مبلغ 10$ للتوثيق يُعاد إلى رصيدك بعد القبول.', getStarted: "ابدأ الآن ←", explorePlans: "استكشف الخطط", playAviator: "العب أفياتور", kycNote: 'أرسل 10$ USDT إلى <strong>UID: 1000095239</strong>. <strong class="text-emerald-300">لا يُخصم المبلغ بل يُضاف إلى رصيدك بعد الموافقة.</strong>' },
-      fr: { dir: "ltr", signin: "Connexion", heroBadge: "Plan À Vie • OTC • Aviator • 20%", heroTitle: 'Revenus À Vie & <span class="text-emerald-400">Aviator</span>', heroDesc: 'Plans à vie, <strong>INVEXORA OTC</strong> et <strong>20%</strong>. KYC de 10$ crédité sur votre solde.', getStarted: "Commencer →", explorePlans: "Voir les Plans", playAviator: "Jouer à Aviator", kycNote: 'Envoyez 10$ USDT vers <strong>UID: 1000095239</strong>. <strong class="text-emerald-300">Non déduit : re crédité après validation.</strong>' },
-      de: { dir: "ltr", signin: "Anmelden", heroBadge: "Lifetime • OTC • Aviator • 20%", heroTitle: 'Lifetime-Einkommen & <span class="text-emerald-400">Aviator</span>', heroDesc: 'Pläne, <strong>INVEXORA OTC</strong> und <strong>20%</strong>. $10 KYC wird nach Freigabe gutgeschrieben.', getStarted: "Loslegen →", explorePlans: "Pläne ansehen", playAviator: "Aviator spielen", kycNote: 'Sende 10$ USDT an <strong>UID: 1000095239</strong>. <strong class="text-emerald-300">Keine Gebühr: wird nach Freigabe gutgeschrieben.</strong>' },
-      pt: { dir: "ltr", signin: "Entrar", heroBadge: "Vitalício • OTC • Aviator • 20%", heroTitle: 'Renda Vitalícia & <span class="text-emerald-400">Aviator</span>', heroDesc: 'Planos, <strong>INVEXORA OTC</strong> e <strong>20%</strong>. KYC de $10 volta para seu saldo.', getStarted: "Começar →", explorePlans: "Ver Planos", playAviator: "Jogar Aviator", kycNote: 'Envie $10 USDT para <strong>UID: 1000095239</strong>. <strong class="text-emerald-300">Não é descontado: retorna ao seu saldo após aprovação.</strong>' },
-      hi: { dir: "ltr", signin: "साइन इन", heroBadge: "लाइफटाइम • OTC • एविएटर • 20%", heroTitle: 'लाइफटाइम इनकम & <span class="text-emerald-400">एविएटर</span>', heroDesc: '<strong>INVEXORA OTC</strong> और <strong>20%</strong>। $10 KYC अप्रूवल के बाद खाते में वापस जुड़ता है।', getStarted: "शुरू करें →", explorePlans: "प्लान देखें", playAviator: "एविएटर खेलें", kycNote: '<strong>UID: 1000095239</strong> पर $10 USDT भेजें। <strong class="text-emerald-300">यह कटता नहीं है, अप्रूवल के बाद बैलेंस में जुड़ जाता है।</strong>' },
-      ja: { dir: "ltr", signin: "サインイン", heroBadge: "永久 • OTC • アビエイター • 20%", heroTitle: '永久収益＆<span class="text-emerald-400">Aviator</span>', heroDesc: '<strong>INVEXORA OTC</strong>と<strong>20%</strong>。$10 KYCは承認後に残高へ反映されます。', getStarted: "始める →", explorePlans: "プランを見る", playAviator: "Aviatorをプレイ", kycNote: '<strong>UID: 1000095239</strong>へ$10 USDTを送金。<strong class="text-emerald-300">手数料として差し引かれず承認後に残高へ戻ります。</strong>' },
-      ko: { dir: "ltr", signin: "로그인", heroBadge: "평생 • OTC • 에비에이터 • 20%", heroTitle: '평생 수익 & <span class="text-emerald-400">Aviator</span>', heroDesc: '<strong>INVEXORA OTC</strong> 및 <strong>20%</strong>. $10 KYC는 승인 후 잔액에 환급됩니다.', getStarted: "시작하기 →", explorePlans: "플랜 보기", playAviator: "Aviator 플레이", kycNote: '<strong>UID: 1000095239</strong>로 $10 USDT 전송. <strong class="text-emerald-300">차감되지 않고 승인 후 잔액에 추가됩니다.</strong>' }
-    };
-    function detectLangByTimezone() {
-      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-      if (tz === "Asia/Dhaka" || tz === "Asia/Kolkata") return "bn";
-      if (/^(America\/(Mexico|Bogota|Lima|Buenos_Aires|Santiago|Caracas)|Europe\/Madrid)/.test(tz)) return "es";
-      if (/^(Asia\/(Riyadh|Dubai|Qatar|Kuwait|Baghdad|Amman|Beirut)|Africa\/Cairo)/.test(tz)) return "ar";
-      if (/^(Europe\/(Paris|Brussels|Luxembourg)|Africa\/(Abidjan|Dakar|Douala))/.test(tz)) return "fr";
-      if (/^Europe\/(Berlin|Vienna|Zurich)/.test(tz)) return "de";
-      if (/^(America\/Sao_Paulo|Europe\/Lisbon)/.test(tz)) return "pt";
-      if (tz === "Asia/Tokyo") return "ja";
-      if (tz === "Asia/Seoul") return "ko";
-      return "en";
-    }
-    function applyLang(lang) {
-      const code = I18N[lang] ? lang : "en", t = I18N[code];
-      document.documentElement.lang = code; document.documentElement.dir = t.dir || "ltr";
-      const sel = document.getElementById("lang-select"); if (sel) sel.value = code;
-      const authBtn = document.getElementById("top-auth-btn"); if (authBtn) authBtn.textContent = t.signin;
-      const hero = document.getElementById("view-landing");
-      if (hero) {
-        hero.querySelector(".uppercase").innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> ${t.heroBadge}`;
-        hero.querySelector("h1").innerHTML = t.heroTitle;
-        hero.querySelector("p").innerHTML = t.heroDesc;
-        document.getElementById("hero-auth-btn").textContent = t.getStarted;
-        hero.querySelector('[data-go="plans"]').textContent = t.explorePlans;
-        hero.querySelector('[data-go="crash"]').textContent = t.playAviator;
-      }
-      const kycNote = document.getElementById("kyc-note-text");
-      if (kycNote && t.kycNote) kycNote.innerHTML = t.kycNote;
-    }
-
-    const KEY = "invexora_clean_v4";
+    const KEY = "invexora_clean_v5";
     const PLANS = [
-      { id: "life_vip", name: "Lifetime VIP Plan", price: 150, daily: 7.5, tag: "LIFETIME", desc: "Lifetime passive profit + 20% referral boost" },
-      { id: "p20", name: "Starter Plan", price: 20, daily: 1, tag: "30-DAY", desc: "5% daily ($1.00/day) × 30 days" },
-      { id: "p50", name: "Growth Plan", price: 50, daily: 2.5, tag: "30-DAY", desc: "5% daily ($2.50/day) × 30 days" },
-      { id: "p100", name: "Institutional Plan", price: 100, daily: 5, tag: "30-DAY", desc: "5% daily ($5.00/day) × 30 days" }
+      { id:"life_vip", name:"Lifetime VIP Plan", price:150, tag:"LIFETIME", desc:"Lifetime passive profit + 20% referral boost" },
+      { id:"p20", name:"Starter Plan", price:20, tag:"30-DAY", desc:"5% daily ($1.00/day) × 30 days" },
+      { id:"p50", name:"Growth Plan", price:50, tag:"30-DAY", desc:"5% daily ($2.50/day) × 30 days" },
+      { id:"p100", name:"Institutional Plan", price:100, tag:"30-DAY", desc:"5% daily ($5.00/day) × 30 days" }
     ];
-    function newUser(email, name) {
-      const clean = (email || "guest@invexora.local").toLowerCase();
-      return {
-        uid: "IX-" + Math.abs([...clean].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)).toString().slice(0, 6),
-        name: name || "Member", email: clean, available: 0, pending: 0, kycRefundable: 0, kyc: "Not Verified",
-        status: "Active", lastIp: "local", lastLogin: new Date().toISOString(), loginHistory: [],
-        referrals: 0, tradesCount: 0, plans: [], tx: [], otcTrades: [],
-        visitedCrash: false, visitedKyc: false, copiedRef: false, claimedMissions: {},
-        welcomeBonusClaimed: false, refBonusClaimed: false, spinDone: false
-      };
-    }
-    let db = { view: "landing", activeEmail: "guest@invexora.local", users: {}, ipLogs: [] };
+    let db = { view:"plans", activeEmail:"mraktim616@gmail.com", users:{} };
     try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
-    if (!db.users[db.activeEmail]) db.users[db.activeEmail] = newUser(db.activeEmail, "Member");
-    const isLoggedIn = () => db.activeEmail && db.activeEmail !== "guest@invexora.local";
-    const u = () => db.users[db.activeEmail] || (db.users[db.activeEmail] = newUser(db.activeEmail, "Member"));
+    function ensureUser(email, name="Member") {
+      const k = (email || "guest@invexora.local").toLowerCase();
+      if (!db.users[k]) {
+        db.users[k] = { uid:"IX-"+Math.abs([...k].reduce((a,c)=>((a*31)+c.charCodeAt(0))|0,7)).toString().slice(0,6), name, email:k, available:33.3, pending:0, kycRefundable:0, kyc:"Not Verified", kycProof:"", referrals:0, referredBy:"", plans:[], tx:[], lastIp:"browser-local", loginHistory:[] };
+      }
+      return db.users[k];
+    }
+    const u = () => ensureUser(db.activeEmail);
+    const fmt = n => "$" + Number(n || 0).toFixed(2);
+    const toast = m => { const t=document.getElementById("toast"); t.textContent=m; t.classList.remove("hidden"); clearTimeout(toast.id); toast.id=setTimeout(()=>t.classList.add("hidden"),2600); };
     const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(db));
 
-    async function syncToServer() {
-      if (!isLoggedIn()) return;
+    async function syncServer() {
       try {
-        const res = await fetch("/api/state/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: db.activeEmail, user: u() }) });
-        if (res.ok) document.getElementById("sync-badge").textContent = "SERVER OK";
-      } catch { document.getElementById("sync-badge").textContent = "OFFLINE"; }
+        const r = await fetch("/api/state/sync", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ email:db.activeEmail, user:u() }) });
+        if (r.ok) document.getElementById("sync-badge").textContent = "SERVER OK";
+      } catch { document.getElementById("sync-badge").textContent = "LOCAL ONLY"; }
     }
-    async function loadFromServer(email) {
-      try {
-        const res = await fetch("/api/state/user?email=" + encodeURIComponent(email));
-        if (!res.ok) return;
-        const data = await res.json();
-        if (data?.user) { db.users[email] = Object.assign(newUser(email, data.user.name), data.user); saveLocal(); render(); }
-      } catch {}
-    }
-    const save = () => { saveLocal(); syncToServer(); };
-    const fmt = (n) => "$" + Number(n || 0).toFixed(2);
-    const toast = (m) => { const t = document.getElementById("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.add("hidden"), 2800); };
 
     function go(view) {
-      db.view = view;
-      const usr = u();
-      if (view === "crash") usr.visitedCrash = true;
-      if (view === "kyc") usr.visitedKyc = true;
-      saveLocal();
+      db.view = view; saveLocal();
       document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
-      (document.getElementById("view-" + view) || document.getElementById("view-landing")).classList.remove("hidden");
+      (document.getElementById("view-"+view) || document.getElementById("view-plans")).classList.remove("hidden");
       document.getElementById("drawer-wrap").classList.add("hidden");
-      if (view === "admin") loadAdminData();
+      if (view === "admin") loadAdmin();
       render();
     }
 
     function render() {
-      const usr = u(), logged = isLoggedIn();
-      const initials = (usr.name || "MB").split(" ").map(s => s[0]).join("").slice(0, 2).toUpperCase();
-      ["top-avatar-btn", "drawer-avatar", "p-avatar"].forEach(id => document.getElementById(id).textContent = initials);
-      document.getElementById("top-auth-btn").classList.toggle("hidden", logged);
-      const chip = document.getElementById("top-user-chip");
-      chip.classList.toggle("hidden", !logged); chip.classList.toggle("flex", logged);
+      const usr = u(), ok = usr.kyc === "Approved";
+      document.getElementById("top-user-chip").classList.remove("hidden");
+      document.getElementById("top-user-chip").classList.add("flex");
       document.getElementById("top-user-bal").textContent = fmt(usr.available);
-      document.getElementById("drawer-name").textContent = logged ? usr.name : "Guest Member";
-      document.getElementById("drawer-sub").textContent = logged ? `${usr.email} • ${usr.uid}` : "Sign in to sync";
-      document.getElementById("hero-name").textContent = (usr.name.split(" ")[0] || "Member") + ".";
-      document.getElementById("drawer-kyc-badge").textContent = usr.kyc === "Approved" ? "KYC ✓" : "KYC";
       document.getElementById("d-avail").textContent = fmt(usr.available);
       document.getElementById("d-pend").textContent = fmt(usr.pending);
       document.getElementById("d-kyc").textContent = usr.kyc;
       document.getElementById("d-refs").textContent = String(usr.referrals);
-      document.getElementById("crash-bal").textContent = fmt(usr.available);
-      document.getElementById("d-tx").innerHTML = usr.tx.length ? usr.tx.slice(0, 8).map(x => `<div class="flex justify-between border-b border-white/10 pb-1.5"><span>${x.label}</span><span class="mono text-white">${fmt(x.amt)}</span></div>`).join("") : "No transactions yet.";
+      document.getElementById("d-tx").innerHTML = usr.tx.length ? usr.tx.slice(0,8).map(x=>`<div class="flex justify-between border-b border-white/10 pb-1"><span>${x.label}</span><span class="mono">${fmt(x.amt)}</span></div>`).join("") : "No transactions yet.";
       document.getElementById("aff-input").value = "INVX-" + usr.uid;
-      document.getElementById("aff-stats").textContent = `Verified Referrals: ${usr.referrals} • Commission: 20% • Milestone (10): ${usr.referrals >= 10 ? "Unlocked" : "Locked"}`;
-      document.getElementById("p-title").textContent = usr.name; document.getElementById("p-email").textContent = usr.email; document.getElementById("p-uid").textContent = "UID: " + usr.uid;
-      document.getElementById("p-kyc").textContent = usr.kyc; document.getElementById("p-trades").textContent = String(usr.tradesCount); document.getElementById("p-plans").textContent = String(usr.plans.length);
-      if (document.activeElement !== document.getElementById("prof-name")) document.getElementById("prof-name").value = usr.name;
-
-      const ok = usr.kyc === "Approved";
+      document.getElementById("aff-stats").textContent = `Verified Referrals: ${usr.referrals} • Commission: 20%${usr.referredBy ? " • Referred by: "+usr.referredBy : ""}`;
       document.getElementById("plans-gate-note").textContent = ok
         ? "KYC Approved — You can buy any Lifetime or 30-Day Plan now."
         : "Browse all plans below. Purchasing requires $10 KYC Approved — the $10 is added back to your profile balance after verification (not deducted).";
@@ -644,418 +226,74 @@
         <div class="card rounded-2xl p-5 space-y-3">
           <div class="flex items-center justify-between">
             <span class="font-bold text-white">${p.name}</span>
-            <span class="text-[10px] px-2 py-0.5 rounded ${ok ? "bg-emerald-500/15 text-emerald-300" : "bg-amber-500/15 text-amber-300"} font-bold">${ok ? p.tag : "LOCKED TO BUY"}</span>
+            <span class="text-[10px] px-2 py-0.5 rounded ${ok?"bg-emerald-500/15 text-emerald-300":"bg-amber-500/15 text-amber-300"} font-bold">${ok?p.tag:"LOCKED TO BUY"}</span>
           </div>
           <div class="text-2xl font-extrabold text-amber-300 mono">${fmt(p.price)}</div>
           <div class="text-xs text-slate-400">${p.desc}</div>
-          <button type="button" onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl ${ok ? "bg-emerald-500 text-[#04110b]" : "bg-white/10 border border-amber-400/40 text-amber-200"} text-xs font-extrabold">${ok ? "Buy Plan" : "🔒 Verify $10 KYC to Buy"}</button>
+          <button type="button" onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl ${ok?"bg-emerald-500 text-[#04110b]":"bg-white/10 border border-amber-400/40 text-amber-200"} text-xs font-extrabold">${ok?"Buy Plan":"🔒 Verify $10 KYC to Buy"}</button>
         </div>
       `).join("");
-
-      const missions = [
-        { id: "m_crash", title: "Play Aviator Round", req: usr.visitedCrash, reward: 1.5 },
-        { id: "m_kyc", title: "Submit $10 KYC Form", req: usr.visitedKyc, reward: 2 },
-        { id: "m_ref", title: "Copy Referral Code", req: usr.copiedRef, reward: 2.5 }
-      ];
-      document.getElementById("missions-box").innerHTML = missions.map(m => {
-        const done = !!usr.claimedMissions[m.id];
-        return `<div class="card rounded-2xl p-4 space-y-2"><div class="font-bold text-white text-sm">${m.title}</div><div class="text-xs text-amber-300 mono">+${fmt(m.reward)}</div><button type="button" onclick="claimMission('${m.id}',${m.reward})" ${done || !m.req ? "disabled" : ""} class="w-full py-2 rounded-xl text-xs font-bold ${done ? "bg-white/10 text-slate-400" : m.req ? "bg-emerald-500 text-[#04110b]" : "bg-white/5 text-slate-500"}">${done ? "Claimed" : m.req ? "Claim Now" : "Locked"}</button></div>`;
-      }).join("");
     }
+
+    window.buyPlan = (id) => {
+      const usr = u(), p = PLANS.find(x=>x.id===id);
+      if (usr.kyc !== "Approved") { toast("$10 KYC Approved required (refunded to balance)"); return go("kyc"); }
+      if (usr.available < p.price) return toast("Insufficient balance");
+      usr.available -= p.price; usr.plans.push(p.id); usr.tx.unshift({ label:"Buy "+p.name, amt:-p.price });
+      saveLocal(); syncServer(); render(); toast(p.name + " activated");
+    };
+
+    document.getElementById("kyc-submit-btn").onclick = () => {
+      const usr = u(), name = (document.getElementById("kyc-name").value||"").trim(), ref = (document.getElementById("kyc-ref").value||"").trim();
+      if (!name || !ref) return toast("Enter Name and TxID");
+      usr.kyc = "Pending Review"; usr.kycProof = `${name} / ${ref}`; usr.kycRefundable = 10; usr.pending += 10;
+      usr.tx.unshift({ label:"$10 KYC Submitted (Refunded on approval)", amt:10 });
+      saveLocal(); syncServer(); render(); toast("$10 KYC submitted");
+    };
+
+    document.getElementById("aff-apply-btn").onclick = () => {
+      const usr = u(), code = (document.getElementById("aff-apply-input").value||"").trim().toUpperCase();
+      if (!code.startsWith("INVX-")) return toast("Invalid referral code");
+      if (usr.referredBy) return toast("Referral already applied");
+      usr.referredBy = code;
+      const referrer = Object.values(db.users).find(x => "INVX-"+x.uid === code);
+      if (referrer) { referrer.referrals += 1; referrer.available = +(referrer.available + 2).toFixed(2); referrer.tx.unshift({ label:"20% Referral Bonus from "+usr.uid, amt:2 }); }
+      saveLocal(); syncServer(); render(); toast("Referral applied");
+    };
+
+    async function loadAdmin() {
+      let list = Object.values(db.users);
+      try {
+        const r = await fetch("/api/admin/users", { headers:{ "x-admin-pass": window.__adminPass || "raktim" } });
+        if (r.ok) { const d = await r.json(); if (Array.isArray(d.users) && d.users.length) list = d.users; }
+      } catch {}
+      document.getElementById("adm-user-select").innerHTML = list.map(x=>`<option value="${x.email}">${x.email} (${x.uid})</option>`).join("");
+      document.getElementById("adm-users-tbody").innerHTML = list.map(x=>`<tr><td class="py-2 pr-3">${x.uid}</td><td class="py-2 pr-3">${x.email}</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.kycProof||"-"}</td><td class="py-2 pr-3">${x.referrals||0}</td><td class="py-2">${x.lastIp||"-"}</td></tr>`).join("");
+      const logs = list.flatMap(x=>(x.loginHistory||[]).map(h=>`${x.email} • ${h.ip} • ${h.at}`));
+      document.getElementById("adm-ip-logs").innerHTML = logs.length ? logs.slice(0,15).map(l=>`<div class="px-3 py-1.5 rounded bg-[#080b0a] border border-white/10">${l}</div>`).join("") : "No server IP history yet (connect backend /api/auth/verify-otp).";
+    }
+
+    document.getElementById("adm-refresh-btn").onclick = loadAdmin;
+    document.getElementById("adm-approve-kyc").onclick = async () => {
+      const email = document.getElementById("adm-user-select").value || db.activeEmail;
+      const t = ensureUser(email);
+      const refund = Number(t.kycRefundable || 10);
+      t.kyc = "Approved"; t.pending = Math.max(0, Number(t.pending||0) - refund); t.available = +(Number(t.available||0) + refund).toFixed(2); t.kycRefundable = 0;
+      t.tx.unshift({ label:"KYC Approved ($10 Credited Back)", amt:refund });
+      saveLocal();
+      try { await fetch("/api/admin/mutate",{ method:"POST", headers:{"Content-Type":"application/json","x-admin-pass":window.__adminPass||"raktim"}, body:JSON.stringify({ email, action:"approve_kyc" }) }); } catch {}
+      loadAdmin(); render(); toast("KYC Approved +$10 credited back");
+    };
 
     document.getElementById("menu-open-btn").onclick = () => document.getElementById("drawer-wrap").classList.remove("hidden");
     document.getElementById("menu-close-btn").onclick = () => document.getElementById("drawer-wrap").classList.add("hidden");
     document.getElementById("drawer-backdrop").onclick = () => document.getElementById("drawer-wrap").classList.add("hidden");
     document.getElementById("brand-home-btn").onclick = () => go("landing");
-    document.getElementById("top-avatar-btn").onclick = () => go("profile");
-    document.getElementById("top-user-chip").onclick = () => go("dashboard");
     document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => go(b.dataset.go));
-    document.getElementById("drawer-signout-btn").onclick = () => { db.activeEmail = "guest@invexora.local"; saveLocal(); go("landing"); toast("Signed out"); };
-    document.getElementById("drawer-admin-btn").onclick = async () => {
-      const pass = prompt("Admin password:"); if (!pass) return;
-      try { const r = await fetch("/api/admin/users", { headers: { "x-admin-pass": pass } }); if (r.ok) { window.__adminPass = pass; go("admin"); return; } } catch {}
-      if (pass === "raktim") { window.__adminPass = pass; go("admin"); } else toast("Invalid password");
-    };
+    document.getElementById("drawer-admin-btn").onclick = () => { const p = prompt("Admin password:"); if (p==="raktim") { window.__adminPass=p; go("admin"); } else toast("Invalid"); };
+    document.getElementById("aff-copy-btn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("aff-input").value).catch(()=>{}); toast("Copied"); };
 
-    // Auth Modal
-    let isSignUp = false;
-    function setFeedback(msg) { const el = document.getElementById("auth-feedback"); if (!msg) { el.classList.add("hidden"); el.textContent = ""; return; } el.textContent = msg; el.classList.remove("hidden"); }
-    function openAuth(signup = false) {
-      isSignUp = signup; setFeedback(""); document.getElementById("otp-wrap").classList.add("hidden"); document.getElementById("auth-otp").value = "";
-      document.getElementById("signup-name-wrap").classList.toggle("hidden", !signup);
-      document.getElementById("tab-signin").className = signup ? "py-2.5 rounded-xl text-slate-300" : "py-2.5 rounded-xl bg-emerald-500 text-[#04110b]";
-      document.getElementById("tab-signup").className = signup ? "py-2.5 rounded-xl bg-emerald-500 text-[#04110b]" : "py-2.5 rounded-xl text-slate-300";
-      document.getElementById("auth-verify-otp").textContent = signup ? "Verify Code & Create Account" : "Verify Code & Sign In";
-      document.getElementById("auth-send-otp").disabled = false; document.getElementById("auth-send-otp").textContent = "Send Real Gmail OTP";
-      document.getElementById("auth-verify-otp").disabled = false; document.getElementById("auth-modal").classList.remove("hidden");
-    }
-    document.getElementById("top-auth-btn").onclick = () => openAuth(false);
-    document.getElementById("hero-auth-btn").onclick = () => openAuth(true);
-    document.getElementById("auth-close-btn").onclick = () => document.getElementById("auth-modal").classList.add("hidden");
-    document.getElementById("tab-signin").onclick = () => openAuth(false);
-    document.getElementById("tab-signup").onclick = () => openAuth(true);
-
-    async function requestGmailOtp() {
-      const email = (document.getElementById("auth-email").value || "").trim().toLowerCase(), pass = (document.getElementById("auth-pass").value || "").trim(), name = (document.getElementById("auth-name").value || "").trim();
-      setFeedback("");
-      if (!email.includes("@")) return setFeedback("Enter a valid Gmail address.");
-      if (pass.length < 6) return setFeedback("Password must be at least 6 characters.");
-      if (isSignUp && !name) return setFeedback("Enter your full name.");
-      const btn = document.getElementById("auth-send-otp"); btn.disabled = true; btn.textContent = "Sending OTP...";
-      try {
-        const res = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: pass, name, mode: isSignUp ? "signup" : "signin" }) });
-        const data = await res.json().catch(() => ({})); btn.disabled = false;
-        if (!res.ok) { btn.textContent = "Send Real Gmail OTP"; return setFeedback(data.error || "SMTP/Server error"); }
-        document.getElementById("otp-wrap").classList.remove("hidden");
-        document.getElementById("otp-status-msg").textContent = `6-digit code sent to ${email} (check Inbox/Spam)`;
-        btn.textContent = "OTP Sent ✓"; toast("OTP sent to Gmail");
-      } catch { btn.disabled = false; btn.textContent = "Send Real Gmail OTP"; setFeedback("Unable to connect to server."); }
-    }
-    document.getElementById("auth-send-otp").onclick = requestGmailOtp;
-    document.getElementById("auth-resend-otp").onclick = requestGmailOtp;
-
-    document.getElementById("auth-verify-otp").onclick = async () => {
-      const email = (document.getElementById("auth-email").value || "").trim().toLowerCase(), pass = (document.getElementById("auth-pass").value || "").trim(), code = (document.getElementById("auth-otp").value || "").trim(), name = (document.getElementById("auth-name").value || "").trim() || email.split("@")[0];
-      setFeedback(""); if (!/^\d{6}$/.test(code)) return setFeedback("Enter a valid 6-digit OTP code.");
-      const vBtn = document.getElementById("auth-verify-otp"); vBtn.disabled = true; vBtn.textContent = "Verifying...";
-      try {
-        const res = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: pass, code, name, mode: isSignUp ? "signup" : "signin" }) });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok) { vBtn.disabled = false; vBtn.textContent = isSignUp ? "Verify Code & Create Account" : "Verify Code & Sign In"; return setFeedback(data.error || "Invalid or expired OTP."); }
-        if (!db.users[email]) db.users[email] = newUser(email, name); else if (isSignUp) db.users[email].name = name;
-        db.activeEmail = email;
-        if (data.ip) { db.users[email].lastIp = data.ip; db.users[email].lastLogin = new Date().toISOString(); db.users[email].loginHistory.unshift({ ip: data.ip, at: new Date().toLocaleString() }); }
-        saveLocal(); await loadFromServer(email); await syncToServer();
-        document.getElementById("auth-modal").classList.add("hidden"); go("dashboard"); toast("Welcome " + db.users[email].name);
-      } catch { vBtn.disabled = false; vBtn.textContent = isSignUp ? "Verify Code & Create Account" : "Verify Code & Sign In"; setFeedback("Verification error, please try again."); }
-    };
-
-    // Actions
-    window.buyPlan = (id) => {
-      const usr = u(), p = PLANS.find(x => x.id === id);
-      if (usr.status !== "Active") return toast("Account banned/blocked");
-      if (usr.kyc !== "Approved") { toast("$10 KYC Approved required (refunded to balance)"); return go("kyc"); }
-      if (usr.available < p.price) { toast("Insufficient balance, deposit first"); return go("deposit"); }
-      usr.available -= p.price; usr.plans.push(p); usr.tx.unshift({ label: "Buy " + p.name, amt: -p.price });
-      save(); render(); toast(p.name + " activated");
-    };
-    window.claimMission = (id, reward) => { const usr = u(); if (usr.claimedMissions[id]) return; usr.claimedMissions[id] = true; usr.available += reward; usr.tx.unshift({ label: "Mission Claim", amt: reward }); save(); render(); toast("+" + fmt(reward)); };
-    document.getElementById("bonus-welcome-btn").onclick = () => { const usr = u(); if (usr.welcomeBonusClaimed) return toast("Already claimed"); usr.welcomeBonusClaimed = true; usr.available += 2; usr.tx.unshift({ label: "Welcome Bonus", amt: 2 }); save(); render(); toast("+$2.00 Welcome Bonus"); };
-    document.getElementById("bonus-ref-btn").onclick = () => { const usr = u(); if (usr.refBonusClaimed) return toast("Already claimed"); usr.refBonusClaimed = true; usr.available += 3; usr.tx.unshift({ label: "20% Referral Booster", amt: 3 }); save(); render(); toast("+$3.00 Referral Bonus"); };
-    document.getElementById("copy-uid-btn").onclick = () => { navigator.clipboard?.writeText("1000095239").catch(() => {}); toast("Binance UID 1000095239 copied"); };
-    document.getElementById("aff-copy-btn").onclick = () => { const usr = u(); usr.copiedRef = true; navigator.clipboard?.writeText(document.getElementById("aff-input").value).catch(() => {}); save(); render(); toast("Referral copied"); };
-    document.getElementById("kyc-submit-btn").onclick = () => {
-      const usr = u();
-      usr.kyc = "Pending Review";
-      usr.visitedKyc = true;
-      usr.kycRefundable = 10;
-      usr.pending += 10;
-      usr.tx.unshift({ label: "$10 KYC Queue (Credited back on approval)", amt: 10 });
-      save(); render(); toast("$10 KYC submitted — credited back on approval");
-    };
-    document.getElementById("dep-submit-btn").onclick = () => { const usr = u(), a = parseFloat(document.getElementById("dep-amt").value) || 0, ref = (document.getElementById("dep-ref").value || "").trim(); if (a < 10) return toast("Min $10"); if (!ref) return toast("Enter TxID / Order ID"); usr.pending += a; usr.tx.unshift({ label: `Deposit 1000095239 (${ref})`, amt: a }); save(); render(); toast("Deposit proof queued"); };
-    document.getElementById("prof-save-btn").onclick = () => { const usr = u(); usr.name = (document.getElementById("prof-name").value || usr.name).trim(); save(); render(); toast("Profile saved"); };
-
-    // Spin Wheel
-    const wheelRewards = [{ label: "$0.50", amt: 0.5, color: "#0f766e" }, { label: "$1.00", amt: 1.0, color: "#15803d" }, { label: "$2.00", amt: 2.0, color: "#b45309" }, { label: "20% Boost", amt: 0.25, color: "#0369a1" }, { label: "$5.00", amt: 5.0, color: "#be123c" }, { label: "$0.25", amt: 0.25, color: "#334155" }];
-    let wheelAngle = 0, spinning = false;
-    function drawWheel() {
-      const wc = document.getElementById("wheel-canvas"); if (!wc) return;
-      const ctx = wc.getContext("2d"), cx = 128, cy = 128, r = 124, step = (Math.PI * 2) / wheelRewards.length;
-      wheelRewards.forEach((seg, i) => { ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, i * step, (i + 1) * step); ctx.fillStyle = seg.color; ctx.fill(); ctx.save(); ctx.translate(cx, cy); ctx.rotate(i * step + step / 2); ctx.fillStyle = "#fff"; ctx.font = "bold 13px Inter, sans-serif"; ctx.fillText(seg.label, 52, 5); ctx.restore(); });
-    }
-    drawWheel();
-    document.getElementById("spin-btn").onclick = () => {
-      const usr = u(); if (spinning) return; if (usr.spinDone) return toast("Daily Free Spin already used"); spinning = true;
-      const idx = Math.floor(Math.random() * wheelRewards.length), seg = wheelRewards[idx];
-      wheelAngle += 360 * 5 + (360 - (idx * 60 + 30)); document.getElementById("wheel-canvas").style.transform = `rotate(${wheelAngle}deg)`;
-      document.getElementById("spin-out").textContent = "SPINNING...";
-      setTimeout(() => { usr.spinDone = true; usr.available = +(usr.available + seg.amt).toFixed(2); usr.tx.unshift({ label: `Spin Wheel (${seg.label})`, amt: seg.amt }); document.getElementById("spin-out").textContent = `+${fmt(seg.amt)}`; spinning = false; save(); render(); toast(`Won ${fmt(seg.amt)}`); }, 4300);
-    };
-
-    // Admin
-    let adminUsersList = [];
-    async function loadAdminData() {
-      try { const res = await fetch("/api/admin/users", { headers: { "x-admin-pass": window.__adminPass || "raktim" } }); if (!res.ok) throw new Error(); const data = await res.json(); adminUsersList = data.users || []; }
-      catch { adminUsersList = Object.values(db.users || {}); }
-      const sel = document.getElementById("adm-user-select");
-      sel.innerHTML = adminUsersList.map(x => `<option value="${x.email}">${x.email} (${x.uid})</option>`).join("");
-      document.getElementById("adm-users-tbody").innerHTML = adminUsersList.map(x => `<tr><td class="py-2 pr-3 text-slate-300">${x.uid}</td><td class="py-2 pr-3 text-white">${x.email}</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3 ${x.status === "Active" ? "text-emerald-400" : "text-rose-400"}">${x.status || "Active"}</td><td class="py-2 pr-3 text-slate-300">${x.lastIp || "-"}</td><td class="py-2 text-slate-400">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td></tr>`).join("");
-      const logs = adminUsersList.flatMap(x => (x.loginHistory || []).map(h => ({ email: x.email, ...h }))).slice(0, 20);
-      document.getElementById("adm-ip-logs").innerHTML = logs.length ? logs.map(l => `<div class="px-3 py-1.5 rounded-lg bg-[#080b0a] border border-white/10 flex justify-between"><span>${l.email}</span><span class="text-emerald-300">${l.ip}</span><span class="text-slate-500">${l.at}</span></div>`).join("") : "No IP history yet.";
-    }
-    async function adminMutate(action) {
-      const targetEmail = document.getElementById("adm-user-select").value || db.activeEmail;
-      if (!db.users[targetEmail]) db.users[targetEmail] = newUser(targetEmail, targetEmail.split("@")[0]);
-      const target = db.users[targetEmail];
-      if (action === "approve_kyc") {
-        target.kyc = "Approved";
-        const refund = Number(target.kycRefundable || 10);
-        target.pending = Math.max(0, Number(target.pending || 0) - refund);
-        target.available = +(Number(target.available || 0) + refund).toFixed(2);
-        target.kycRefundable = 0;
-        target.tx.unshift({ label: "KYC Approved ($10 Credited Back)", amt: refund });
-      }
-      if (action === "set_balance") target.available = Math.max(0, parseFloat(document.getElementById("adm-bal").value) || 0);
-      if (action === "add_ref") { target.referrals += 1; target.available = +(target.available + 2).toFixed(2); }
-      if (action === "toggle_ban") target.status = target.status === "Banned" ? "Active" : "Banned";
-      if (action === "toggle_block") target.status = target.status === "Blocked" ? "Active" : "Blocked";
-      saveLocal();
-      try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email: targetEmail, action, balance: target.available, status: target.status, kyc: target.kyc, referrals: target.referrals }) }); } catch {}
-      await loadAdminData(); render(); toast("Admin updated: " + action);
-    }
-    document.getElementById("adm-refresh-btn").onclick = loadAdminData;
-    document.getElementById("adm-approve-kyc").onclick = () => adminMutate("approve_kyc");
-    document.getElementById("adm-set-bal").onclick = () => adminMutate("set_balance");
-    document.getElementById("adm-add-ref").onclick = () => adminMutate("add_ref");
-    document.getElementById("adm-ban-btn").onclick = () => adminMutate("toggle_ban");
-    document.getElementById("adm-block-btn").onclick = () => adminMutate("toggle_block");
-
-    // INVEXORA OTC Candles (1M / 5M + Timed Expiry Settlement)
-    function makeCandles(base = 1.0842) {
-      return Array.from({ length: 34 }, (_, i) => {
-        const o = +(base + Math.sin(i * 0.35) * 0.0018).toFixed(5);
-        const c = +(o + (Math.random() - 0.49) * 0.0011).toFixed(5);
-        return { o, c, h: Math.max(o, c) + 0.0005, l: Math.min(o, c) - 0.0005 };
-      });
-    }
-    const candleSeries = { "1M": makeCandles(1.0842), "5M": makeCandles(1.0835) };
-    let candleSecLeft = 60, activeOtcTrades = [];
-
-    function renderOtcTrades() {
-      const usr = u();
-      document.getElementById("otc-active-trades").innerHTML = activeOtcTrades.length
-        ? activeOtcTrades.map(t => `<div class="px-2.5 py-1 rounded bg-amber-500/10 border border-amber-400/20 flex justify-between"><span>${t.pair} • ${t.dir} • $${t.amt}</span><span>${t.left}s left</span></div>`).join("")
-        : "";
-      document.getElementById("otc-trades").innerHTML = usr.otcTrades.length
-        ? usr.otcTrades.slice(0, 6).map(x => `<div class="py-1 border-b border-white/5 text-slate-200">${x}</div>`).join("")
-        : "No OTC trades yet.";
-    }
-
-    function placeOtc(dir) {
-      const usr = u(), amt = parseFloat(document.getElementById("otc-amt").value) || 0;
-      const expSec = parseInt(document.getElementById("otc-exp").value, 10) || 60;
-      const pair = document.getElementById("otc-pair").value;
-      if (usr.status !== "Active") return toast("Account banned/blocked");
-      if (amt <= 0 || usr.available < amt) return toast("Insufficient balance, deposit first");
-      const tf = document.getElementById("otc-tf").value || "1M";
-      const list = candleSeries[tf];
-      const entry = list[list.length - 1].c;
-      usr.available = +(usr.available - amt).toFixed(2);
-      usr.tradesCount += 1;
-      activeOtcTrades.push({ id: Date.now() + Math.random(), pair, tf, dir, amt, entry, left: expSec, payoutRate: pair.includes("BDT") ? 1.90 : 1.87 });
-      save(); render(); renderOtcTrades();
-      toast(`${dir} trade placed (${expSec}s)`);
-    }
-    document.getElementById("otc-call-btn").onclick = () => placeOtc("CALL");
-    document.getElementById("otc-put-btn").onclick = () => placeOtc("PUT");
-    document.getElementById("otc-tf").onchange = () => { drawCandles("otc-canvas", candleSeries[document.getElementById("otc-tf").value]); };
-
-    function drawCandles(canvasId, series) {
-      const oc = document.getElementById(canvasId); if (!oc) return;
-      const ctx = oc.getContext("2d"); ctx.clearRect(0, 0, oc.width, oc.height);
-      const vals = series.flatMap(x => [x.h, x.l]), min = Math.min(...vals), max = Math.max(...vals) || 1;
-      const yOf = v => oc.height - 22 - ((v - min) / (max - min || 1)) * (oc.height - 44);
-      series.forEach((k, i) => {
-        const x = 20 + i * ((oc.width - 40) / series.length), up = k.c >= k.o;
-        ctx.strokeStyle = up ? "#34d399" : "#fb7185"; ctx.fillStyle = up ? "#34d399" : "#fb7185";
-        ctx.beginPath(); ctx.moveTo(x + 7, yOf(k.h)); ctx.lineTo(x + 7, yOf(k.l)); ctx.stroke();
-        ctx.fillRect(x, Math.min(yOf(k.o), yOf(k.c)), 14, Math.max(3, Math.abs(yOf(k.c) - yOf(k.o))));
-      });
-    }
-
-    setInterval(() => {
-      const tf = document.getElementById("otc-tf")?.value || "1M";
-      const s1 = candleSeries["1M"], last1 = s1[s1.length - 1];
-      const next1 = +(last1.c + (Math.random() - 0.495) * 0.00045).toFixed(5);
-      last1.c = next1; last1.h = Math.max(last1.h, next1); last1.l = Math.min(last1.l, next1);
-
-      const s5 = candleSeries["5M"], last5 = s5[s5.length - 1];
-      const next5 = +(last5.c + (Math.random() - 0.495) * 0.00025).toFixed(5);
-      last5.c = next5; last5.h = Math.max(last5.h, next5); last5.l = Math.min(last5.l, next5);
-
-      candleSecLeft -= 1;
-      if (candleSecLeft <= 0) {
-        candleSecLeft = tf === "5M" ? 300 : 60;
-        s1.push({ o: next1, c: next1, h: next1 + 0.0002, l: next1 - 0.0002 }); s1.shift();
-        if (candleSecLeft % 300 === 0) { s5.push({ o: next5, c: next5, h: next5 + 0.0003, l: next5 - 0.0003 }); s5.shift(); }
-      }
-
-      if (activeOtcTrades.length) {
-        const usr = u(), still = [];
-        for (const t of activeOtcTrades) {
-          t.left -= 1;
-          if (t.left <= 0) {
-            const win = t.dir === "CALL" ? next1 >= t.entry : next1 <= t.entry;
-            const payout = win ? +(t.amt * t.payoutRate).toFixed(2) : 0;
-            usr.available = +(usr.available + payout).toFixed(2);
-            usr.otcTrades.unshift(`${t.pair} ${t.tf} ${t.dir} $${t.amt} → ${win ? "WIN +$" + payout : "LOSS"}`);
-            usr.tx.unshift({ label: `OTC ${t.dir} (${t.tf})`, amt: win ? payout - t.amt : -t.amt });
-            save(); render();
-            toast(win ? `OTC WIN +$${payout}` : `OTC LOSS -$${t.amt}`);
-          } else still.push(t);
-        }
-        activeOtcTrades = still;
-      }
-
-      const activePrice = tf === "5M" ? next5 : next1;
-      document.getElementById("otc-price").textContent = activePrice.toFixed(5);
-      document.getElementById("hero-price").textContent = next1.toFixed(5);
-      document.getElementById("otc-candle-timer").textContent = `${candleSecLeft}s`;
-      drawCandles("otc-canvas", candleSeries[tf]);
-      drawCandles("hero-canvas", candleSeries["1M"]);
-      renderOtcTrades();
-    }, 1000);
-
-    // Aviator: Bet ONLY during 10s Cooldown + Realistic Live Leaderboard
-    let soundOn = true, actx = null, mult = 1.0, crashAt = 2.4, phase = "CD", cd = 10, cdTick = 0;
-    let slots = { 1: { bet: 0, cashed: false }, 2: { bet: 0, cashed: false } };
-    let hist = [1.82, 3.15, 1.45, 2.68, 5.40, 1.92, 4.12, 2.05, 7.80, 1.64];
-    const HANDLE_PREFIX = ["u", "ix", "tr", "fx", "mk", "nv", "al", "rd"];
-    function genLiveBets(count = 10) {
-      return Array.from({ length: count }, () => {
-        const p = HANDLE_PREFIX[Math.floor(Math.random() * HANDLE_PREFIX.length)];
-        const d = Math.floor(100 + Math.random() * 899);
-        const stake = +(5 + Math.random() * 75).toFixed(2);
-        const targetCash = +(1.25 + Math.random() * 3.8).toFixed(2);
-        return { user: `${p}***${String(d).slice(-1)}`, stake, targetCash, cashedMult: null, profit: 0, status: "PLACED" };
-      });
-    }
-    let liveBets = genLiveBets(10);
-
-    function nextSmartCrashPoint(recent) {
-      const avg = recent.slice(0, 5).reduce((a, b) => a + b, 0) / 5;
-      const r = Math.random();
-      if (avg > 3.2 && r < 0.45) return +(1.18 + Math.random() * 0.9).toFixed(2);
-      if (r < 0.12) return +(1.05 + Math.random() * 0.35).toFixed(2);
-      if (r < 0.78) return +(1.45 + Math.random() * 2.6).toFixed(2);
-      return +(4.2 + Math.random() * 8.5).toFixed(2);
-    }
-
-    function beep(f, d = 0.07) { if (!soundOn) return; const C = window.AudioContext || window.webkitAudioContext; if (!C) return; actx = actx || new C(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.value = 0.05; o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d); }
-    document.getElementById("sound-btn").onclick = () => { soundOn = !soundOn; document.getElementById("sound-btn").textContent = soundOn ? "🔊 Sound ON" : "🔇 Sound OFF"; };
-
-    function handleSlot(s) {
-      const usr = u();
-      if (usr.status !== "Active") return toast("Account banned/blocked");
-      if (phase === "FLY") {
-        if (slots[s].bet > 0 && !slots[s].cashed) {
-          slots[s].cashed = true;
-          const win = +(slots[s].bet * mult).toFixed(2);
-          usr.available = +(usr.available + win).toFixed(2);
-          usr.tx.unshift({ label: `Aviator #${s} Cashout @${mult.toFixed(2)}x`, amt: win });
-          const mine = liveBets.find(b => b.isMe && b.slot === s);
-          if (mine) { mine.cashedMult = mult; mine.profit = win; mine.status = "CASHED"; }
-          save(); render(); beep(980, 0.14); return toast("Cash out " + fmt(win));
-        }
-        return toast("Betting closed during flight — wait for 10s cooldown");
-      }
-      if (slots[s].bet > 0) return toast(`Panel ${s} already placed for next flight`);
-      const amt = parseFloat(document.getElementById("c-stake-" + s).value) || 0;
-      if (amt <= 0 || usr.available < amt) return toast("Insufficient balance");
-      usr.available = +(usr.available - amt).toFixed(2);
-      slots[s] = { bet: amt, cashed: false };
-      usr.tx.unshift({ label: `Aviator #${s} Cooldown Bet`, amt: -amt });
-      liveBets.unshift({ user: usr.uid, stake: amt, targetCash: 99, cashedMult: null, profit: 0, status: "READY", isMe: true, slot: s });
-      save(); render(); beep(520, 0.08);
-      toast(`Panel ${s} bet placed for flight`);
-    }
-    document.getElementById("c-btn-1").onclick = () => handleSlot(1);
-    document.getElementById("c-btn-2").onclick = () => handleSlot(2);
-
-    const cc = document.getElementById("crash-canvas"), cctx = cc.getContext("2d");
-    setInterval(() => {
-      if (phase === "FLY") {
-        mult = +(mult + (0.025 + mult * 0.006)).toFixed(2);
-        for (const b of liveBets) {
-          if (!b.isMe && b.cashedMult === null && mult >= b.targetCash) {
-            b.cashedMult = b.targetCash;
-            b.profit = +(b.stake * b.targetCash).toFixed(2);
-            b.status = "CASHED";
-          }
-        }
-        if (mult >= crashAt) {
-          phase = "CD"; cd = 10; cdTick = 0;
-          hist.unshift(crashAt); hist = hist.slice(0, 12);
-          for (const b of liveBets) {
-            if (b.cashedMult === null) { b.status = "CRASHED"; b.profit = 0; }
-          }
-          slots = { 1: { bet: 0, cashed: false }, 2: { bet: 0, cashed: false } };
-          beep(130, 0.25);
-        }
-      } else {
-        cdTick += 180;
-        if (cdTick >= 1000) {
-          cdTick = 0;
-          cd -= 1;
-          if (Math.random() < 0.55) {
-            const p = HANDLE_PREFIX[Math.floor(Math.random() * HANDLE_PREFIX.length)];
-            liveBets.unshift({ user: `${p}***${Math.floor(1 + Math.random() * 9)}`, stake: +(5 + Math.random() * 60).toFixed(2), targetCash: +(1.2 + Math.random() * 4.5).toFixed(2), cashedMult: null, profit: 0, status: "READY" });
-            liveBets = liveBets.slice(0, 14);
-          }
-          if (cd <= 0) {
-            phase = "FLY"; mult = 1.0; crashAt = nextSmartCrashPoint(hist);
-            liveBets = liveBets.map(b => ({ ...b, status: "FLYING" }));
-          }
-        }
-      }
-
-      cctx.clearRect(0, 0, cc.width, cc.height);
-      const t = Math.min(1, (mult - 1) / 3.5);
-      const px = 90 + t * (cc.width - 170), py = cc.height - 34 - Math.pow(t, 0.8) * (cc.height - 110);
-      cctx.strokeStyle = phase === "CD" ? "#64748b" : "#f43f5e"; cctx.lineWidth = 3.5;
-      cctx.beginPath(); cctx.moveTo(50, cc.height - 24); cctx.quadraticCurveTo(px * 0.65, cc.height - 24, px, py); cctx.stroke();
-      cctx.fillStyle = phase === "CD" ? "#94a3b8" : "#e11d48";
-      cctx.beginPath(); cctx.arc(px, py, 8, 0, Math.PI * 2); cctx.fill();
-
-      document.getElementById("crash-mult-txt").textContent = phase === "CD" ? `${cd}s` : mult.toFixed(2) + "x";
-      document.getElementById("crash-state-txt").textContent = phase === "FLY" ? "FLYING — BET LOCKED (CASH OUT ONLY)" : `COOLDOWN ${cd}s — PLACE YOUR BET NOW`;
-      document.getElementById("crash-history-strip").innerHTML = hist.slice(0, 8).map(x => `<span class="px-2 py-0.5 rounded-full ${x < 1.5 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${x.toFixed(2)}x</span>`).join("");
-
-      [1, 2].forEach(s => {
-        const btn = document.getElementById("c-btn-" + s);
-        if (phase === "FLY") {
-          if (slots[s].bet > 0 && !slots[s].cashed) {
-            btn.disabled = false;
-            btn.className = "flex-1 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
-            btn.textContent = `Cash Out ${fmt(slots[s].bet * mult)}`;
-          } else {
-            btn.disabled = true;
-            btn.className = "flex-1 py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
-            btn.textContent = `Locked (${cd}s CD)`;
-          }
-        } else {
-          if (slots[s].bet > 0) {
-            btn.disabled = true;
-            btn.className = "flex-1 py-3 rounded-xl bg-emerald-500/20 text-emerald-300 font-extrabold text-sm";
-            btn.textContent = `Queued $${slots[s].bet.toFixed(2)}`;
-          } else {
-            btn.disabled = false;
-            btn.className = "flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm";
-            btn.textContent = `Bet ${s} (${cd}s)`;
-          }
-        }
-      });
-
-      document.getElementById("crash-bets-total").textContent = `${liveBets.length} bets`;
-      document.getElementById("crash-live-list").innerHTML = liveBets.map(b => {
-        const badge = b.status === "CASHED"
-          ? `<span class="text-emerald-400">${b.cashedMult.toFixed(2)}x</span><span class="text-emerald-300">+$${b.profit.toFixed(2)}</span>`
-          : b.status === "CRASHED"
-            ? `<span class="text-rose-400">LOSS</span><span class="text-slate-500">$0.00</span>`
-            : `<span class="text-amber-300">${b.status}</span><span class="text-slate-400">-</span>`;
-        return `<div class="flex justify-between px-2.5 py-1.5 rounded-lg ${b.isMe ? "bg-emerald-500/15 border border-emerald-400/30" : "bg-[#111715]"}"><span class="text-slate-200">${b.user}</span><span class="text-slate-400">$${b.stake.toFixed(2)}</span>${badge}</div>`;
-      }).join("");
-    }, 180);
-
-    const savedLang = localStorage.getItem("invexora_lang");
-    applyLang(savedLang || detectLangByTimezone());
-    document.getElementById("lang-select")?.addEventListener("change", (e) => {
-      const next = e.target.value; localStorage.setItem("invexora_lang", next); applyLang(next);
-    });
-
-    go(db.view || "landing");
-    if (isLoggedIn()) loadFromServer(db.activeEmail);
+    go(db.view || "plans");
   </script>
 </body>
 </html>
