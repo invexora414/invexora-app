@@ -1,5 +1,4 @@
 const express = require("express");
-const nodemailer = require("nodemailer");
 const crypto = require("crypto");
 const path = require("path");
 
@@ -9,20 +8,15 @@ app.use(express.static(__dirname));
 
 const otpStore = new Map(); // email -> { code, expiresAt, mode, name, passHash }
 
-const transporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD
-  }
-});
-
 function hashPass(pass) {
   return crypto.createHash("sha256").update(String(pass || "")).digest("hex");
 }
 
 app.get("/api/health", (req, res) => {
-  res.json({ ok: true, mailerConfigured: Boolean(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) });
+  res.json({
+    ok: true,
+    brevoConfigured: Boolean(process.env.BREVO_API_KEY && process.env.SENDER_EMAIL)
+  });
 });
 
 app.post("/api/auth/request-otp", async (req, res) => {
@@ -34,8 +28,12 @@ app.post("/api/auth/request-otp", async (req, res) => {
 
     if (!email.includes("@")) return res.status(400).json({ error: "Valid Gmail required" });
     if (password.length < 6) return res.status(400).json({ error: "Password must be at least 6 chars" });
-    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
-      return res.status(500).json({ error: "SMTP env variables missing on server" });
+
+    const apiKey = String(process.env.BREVO_API_KEY || "").trim();
+    const senderEmail = String(process.env.SENDER_EMAIL || process.env.GMAIL_USER || "").trim();
+
+    if (!apiKey || !senderEmail) {
+      return res.status(500).json({ error: "BREVO_API_KEY or SENDER_EMAIL missing on server" });
     }
 
     const code = String(crypto.randomInt(100000, 999999));
@@ -47,17 +45,33 @@ app.post("/api/auth/request-otp", async (req, res) => {
       expiresAt: Date.now() + 5 * 60 * 1000
     });
 
-    await transporter.sendMail({
-      from: `"INVEXORA Auth" <${process.env.GMAIL_USER}>`,
-      to: email,
-      subject: "INVEXORA Verification Code",
-      text: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+    const brevoRes = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "api-key": apiKey,
+        "content-type": "application/json",
+        "accept": "application/json"
+      },
+      body: JSON.stringify({
+        sender: { email: senderEmail, name: "INVEXORA Auth" },
+        to: [{ email }],
+        subject: "INVEXORA Verification Code",
+        textContent: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+      }),
+      signal: AbortSignal.timeout(12000)
     });
+
+    const brevoBody = await brevoRes.text();
+    console.log("BREVO_STATUS:", brevoRes.status, brevoBody);
+
+    if (!brevoRes.ok) {
+      return res.status(502).json({ error: `Brevo API failed (${brevoRes.status})` });
+    }
 
     res.json({ ok: true, message: "OTP sent" });
   } catch (err) {
     console.error("OTP send error:", err);
-    res.status(500).json({ error: "Failed to send Gmail OTP" });
+    res.status(500).json({ error: "Failed to send OTP via Brevo" });
   }
 });
 
