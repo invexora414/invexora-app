@@ -6,54 +6,57 @@
   <title>INVEXORA — Institutional Suite</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg-base: #050a13;
-      --bg-surface: #0c1524;
-      --bg-card: rgba(15, 26, 44, 0.94);
-      --accent-emerald: #00d094;
-      --accent-gold: #e0bd70;
-      --text-main: #f8fafc;
-      --text-muted: #a8b6c8;
+      --bg-base: #040912;
+      --bg-card: linear-gradient(160deg, rgba(16, 29, 51, 0.96), rgba(9, 17, 31, 0.96));
+      --accent-emerald: #00e09e;
+      --accent-gold: #f0c66a;
     }
-    html { font-size: 16px; }
     body {
       font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       background:
-        radial-gradient(circle at 15% 10%, rgba(0, 208, 148, 0.14), transparent 38%),
-        radial-gradient(circle at 86% 16%, rgba(224, 189, 112, 0.1), transparent 40%),
+        radial-gradient(circle at 15% 8%, rgba(0, 224, 158, 0.18), transparent 36%),
+        radial-gradient(circle at 88% 14%, rgba(240, 198, 106, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.08), transparent 45%),
         var(--bg-base);
-      color: var(--text-main);
-      font-size: 15px;
-      line-height: 1.55;
+      color: #f8fafc;
     }
     .font-display { font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif; }
     .font-mono-num { font-family: "JetBrains Mono", monospace; font-variant-numeric: tabular-nums; }
-    .glass-card {
+    .pro-card {
       background: var(--bg-card);
-      border: 1px solid rgba(255, 255, 255, 0.11);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
-      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .plan-card {
+      background: linear-gradient(165deg, rgba(19, 36, 62, 0.95), rgba(7, 13, 24, 0.98));
+      border: 1px solid rgba(0, 224, 158, 0.28);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .plan-card:hover {
+      transform: translateY(-3px);
+      border-color: #00e09e;
+      box-shadow: 0 16px 34px rgba(0, 224, 158, 0.16);
     }
     .input-field {
       width: 100%;
-      border-radius: 0.85rem;
-      background: #070d18;
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      padding: 0.78rem 1rem;
+      border-radius: 0.9rem;
+      background: #060c17;
+      border: 1px solid rgba(148, 163, 184, 0.26);
+      padding: 0.8rem 1rem;
       font-size: 0.95rem;
-      color: #f8fafc;
+      color: #ffffff;
       outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .input-field:focus {
-      border-color: var(--accent-emerald);
-      box-shadow: 0 0 0 3px rgba(0, 208, 148, 0.16);
+      border-color: #00e09e;
+      box-shadow: 0 0 0 3px rgba(0, 224, 158, 0.18);
     }
     .no-scrollbar::-webkit-scrollbar { display: none; }
-    .fade-up { animation: fadeUp 0.2s ease-out; }
+    .fade-up { animation: fadeUp 0.22s ease-out; }
     @keyframes fadeUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -61,63 +64,39 @@
   </style>
 </head>
 <body class="min-h-screen antialiased">
-  <!-- Landing Overview -->
+  <!-- Landing Shell -->
   <div id="landing-shell" class="min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 bg-[#070e1a]/95 border-b border-white/10 backdrop-blur">
+    <header class="sticky top-0 z-30 bg-[#060c17]/95 border-b border-white/10 backdrop-blur">
       <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-[#00d094]/15 border border-[#00d094]/45 flex items-center justify-center text-[#00d094] font-display font-bold text-base">IX</div>
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#00e09e] to-[#059669] flex items-center justify-center text-[#040912] font-display font-bold text-base shadow-lg shadow-[#00e09e]/25">IX</div>
           <div>
             <div class="font-display font-bold tracking-wide text-base text-white">INVEXORA</div>
-            <div class="text-xs text-[#a8b6c8]">Intelligent Finance. Infinite Possibilities.</div>
+            <div class="text-xs text-slate-300">Institutional Treasury &amp; Execution</div>
           </div>
         </div>
         <div class="flex items-center gap-2.5 text-sm font-semibold">
-          <button type="button" onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl border border-white/20 hover:bg-white/10">Login</button>
-          <button type="button" onclick="enterWorkspace('dashboard')" class="px-4 py-2 rounded-xl bg-[#00d094] hover:bg-[#00e2a1] text-[#050a13] font-bold">Enter Workspace</button>
+          <button type="button" onclick="openAuthModal('login')" class="px-4 py-2 rounded-xl border border-white/25 text-white hover:bg-white/10">Login</button>
+          <button type="button" onclick="enterWorkspace('dashboard')" class="px-4 py-2 rounded-xl bg-[#00e09e] hover:bg-[#10f0ad] text-[#040912] font-bold">Enter Workspace</button>
         </div>
       </div>
     </header>
 
     <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-10 space-y-8">
-      <section class="glass-card rounded-3xl p-6 sm:p-10 space-y-6">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00d094]/15 border border-[#00d094]/35 text-[#00d094] text-xs font-bold tracking-wide">
+      <section class="pro-card rounded-3xl p-6 sm:p-10 space-y-6">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00e09e]/15 border border-[#00e09e]/40 text-[#5effcf] text-xs font-bold">
           Institutional Ledger • Multi-Network Settlement
         </div>
         <h1 class="font-display text-3xl sm:text-5xl font-bold tracking-tight leading-[1.12] max-w-3xl text-white">
           Intelligent treasury, verification, and OTC execution.
         </h1>
-        <p class="text-base sm:text-lg text-[#b7c4d4] max-w-2xl leading-relaxed">
-          Real user accounts start at $0.00 with a guided $10 KYC flow, 30-day 5% daily plans ($20/$50/$100), 20% affiliate commissions, airdrops, daily free spin, missions, and Aviator crash terminal.
+        <p class="text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed">
+          30-day 5% daily plans ($20 / $50 / $100), instant balance purchase, 20% affiliate commissions, interactive missions, bonus spin wheel, and Aviator crash terminal.
         </p>
         <div class="flex flex-wrap gap-3 pt-1">
-          <button type="button" onclick="enterWorkspace('dashboard')" class="px-6 py-3.5 rounded-xl bg-[#00d094] text-[#050a13] font-bold text-sm sm:text-base">Enter Workspace</button>
-          <button type="button" onclick="openAuthModal('register')" class="px-6 py-3.5 rounded-xl bg-white/10 hover:bg-white/15 font-semibold text-sm sm:text-base">Create Account</button>
-          <button type="button" onclick="openAdminFlow()" class="px-6 py-3.5 rounded-xl border border-[#e0bd70]/45 text-[#e0bd70] font-semibold text-sm sm:text-base">Admin Login</button>
-        </div>
-      </section>
-
-      <section class="glass-card rounded-3xl p-6 space-y-5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-xs uppercase tracking-wider text-[#a8b6c8] font-semibold">Platform Showcase</div>
-            <h2 class="font-display text-2xl font-bold">INVEXORA Ecosystem Highlights</h2>
-          </div>
-          <span class="px-3.5 py-1.5 rounded-full bg-[#00d094]/15 text-[#00d094] text-xs font-bold">All Modules Live</span>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
-          <div class="p-5 rounded-2xl bg-[#070d18] border border-white/10 space-y-2">
-            <div class="text-[#00d094] font-bold text-base">10-Affiliate Airdrop &amp; Missions</div>
-            <p class="text-[#a8b6c8]">Unlock milestone airdrops, daily trading/affiliate missions, and bonus spins.</p>
-          </div>
-          <div class="p-5 rounded-2xl bg-[#070d18] border border-white/10 space-y-2">
-            <div class="text-[#e0bd70] font-bold text-base">Aviator Crash + Audio + 3s Cooldown</div>
-            <p class="text-[#a8b6c8]">Detailed aircraft sprite, Web Audio sound effects, live bets, and 3-second cooldown.</p>
-          </div>
-          <div class="p-5 rounded-2xl bg-[#070d18] border border-white/10 space-y-2">
-            <div class="text-rose-400 font-bold text-base">Binance Settlement 1000095239</div>
-            <p class="text-[#a8b6c8]">Guided $10 KYC queue, deposit proof verification, and full admin telemetry.</p>
-          </div>
+          <button type="button" onclick="enterWorkspace('plans')" class="px-6 py-3.5 rounded-xl bg-[#00e09e] text-[#040912] font-bold text-sm sm:text-base">Explore Plans</button>
+          <button type="button" onclick="openAuthModal('register')" class="px-6 py-3.5 rounded-xl bg-white/15 hover:bg-white/20 text-white font-semibold text-sm sm:text-base">Create Account</button>
+          <button type="button" onclick="openAdminFlow()" class="px-6 py-3.5 rounded-xl border border-[#f0c66a]/50 text-[#f0c66a] font-semibold text-sm sm:text-base">Admin Login</button>
         </div>
       </section>
     </main>
@@ -125,59 +104,59 @@
 
   <!-- Workspace Shell -->
   <div id="workspace-shell" class="hidden min-h-screen flex flex-col">
-    <header class="sticky top-0 z-30 bg-[#070e1a]/95 border-b border-white/10 backdrop-blur">
+    <header class="sticky top-0 z-30 bg-[#060c17]/95 border-b border-white/15 backdrop-blur">
       <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
-          <button type="button" onclick="toggleSidebar(true)" class="lg:hidden px-3 py-2 rounded-xl bg-white/10 text-sm font-bold">☰</button>
-          <span class="font-display font-bold text-lg text-[#00d094] tracking-wide">INVEXORA</span>
-          <button type="button" onclick="openTerminal('profile')" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-semibold truncate max-w-[220px]">
-            <span class="w-2 h-2 rounded-full bg-[#00d094]"></span>
+          <button type="button" onclick="toggleSidebar(true)" class="lg:hidden px-3 py-2 rounded-xl bg-white/15 text-white text-sm font-bold">☰</button>
+          <span class="font-display font-bold text-lg text-[#00e09e] tracking-wide">INVEXORA</span>
+          <button type="button" onclick="openTerminal('profile')" class="hidden sm:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-semibold text-white truncate max-w-[220px]">
+            <span class="w-2 h-2 rounded-full bg-[#00e094]"></span>
             <span id="header-user-badge">user@invexora.local</span>
           </button>
         </div>
-        <div class="flex items-center gap-2 text-xs sm:text-sm font-semibold">
-          <button type="button" onclick="openTerminal('profile')" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15">My Profile</button>
-          <button type="button" onclick="openTerminal('crash')" class="px-3 py-2 rounded-xl bg-rose-500/20 text-rose-300 font-bold">Crash</button>
-          <button type="button" onclick="openTerminal('deposit')" class="px-3 py-2 rounded-xl bg-[#00d094]/20 text-[#00d094] font-bold">Deposit</button>
+        <div class="flex items-center gap-2 text-xs sm:text-sm font-bold">
+          <button type="button" onclick="openTerminal('profile')" class="px-3 py-2 rounded-xl bg-white/15 text-white hover:bg-white/20">My Profile</button>
+          <button type="button" onclick="openTerminal('crash')" class="px-3 py-2 rounded-xl bg-rose-500/25 text-rose-200 border border-rose-400/30">Crash</button>
+          <button type="button" onclick="openTerminal('deposit')" class="px-3 py-2 rounded-xl bg-[#00e09e] text-[#040912]">Deposit</button>
         </div>
       </div>
     </header>
 
     <div class="flex-1 max-w-7xl w-full mx-auto flex">
       <!-- Sidebar -->
-      <aside id="sidebar-drawer" class="fixed lg:static inset-y-0 left-0 z-40 w-72 shrink-0 bg-[#091220] lg:bg-transparent border-r border-white/10 p-4 flex flex-col justify-between transition-transform -translate-x-full lg:translate-x-0">
+      <aside id="sidebar-drawer" class="fixed lg:static inset-y-0 left-0 z-40 w-72 shrink-0 bg-[#08101d] lg:bg-transparent border-r border-white/15 p-4 flex flex-col justify-between transition-transform -translate-x-full lg:translate-x-0">
         <div class="space-y-4">
-          <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div class="flex items-center justify-between pb-3 border-b border-white/15">
             <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl bg-[#00d094]/15 border border-[#00d094]/40 flex items-center justify-center text-[#00d094] font-display font-bold text-sm">IX</div>
+              <div class="w-10 h-10 rounded-xl bg-[#00e09e]/20 border border-[#00e09e]/50 flex items-center justify-center text-[#00e09e] font-display font-bold text-sm">IX</div>
               <div>
                 <div class="font-display text-sm font-bold text-white">INVEXORA</div>
-                <div class="text-xs text-[#a8b6c8]">Institutional Suite</div>
+                <div class="text-xs text-slate-300">Institutional Suite</div>
               </div>
             </div>
-            <button type="button" onclick="toggleSidebar(false)" class="lg:hidden text-[#a8b6c8] px-2.5 py-1 text-base">✕</button>
+            <button type="button" onclick="toggleSidebar(false)" class="lg:hidden text-slate-200 px-2.5 py-1 text-base">✕</button>
           </div>
 
-          <nav id="sidebar-nav" class="space-y-1 text-sm font-medium">
-            <button type="button" data-view="dashboard" onclick="openTerminal('dashboard')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/10 text-white"><span>Dashboard</span></button>
-            <button type="button" data-view="profile" onclick="openTerminal('profile')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>My Profile &amp; Account</span><span class="px-2 py-0.5 rounded bg-white/10 text-[11px]">ID</span></button>
-            <button type="button" data-view="kyc" onclick="openTerminal('kyc')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Verification ($10)</span><span class="px-2 py-0.5 rounded bg-[#00d094]/20 text-[#00d094] text-xs font-bold">$10</span></button>
-            <button type="button" data-view="deposit" onclick="openTerminal('deposit')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Wallet &amp; USDT</span></button>
-            <button type="button" data-view="plans" onclick="openTerminal('plans')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Plans &amp; Portfolio</span></button>
-            <button type="button" data-view="otc" onclick="openTerminal('otc')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>OTC Market</span></button>
-            <button type="button" data-view="affiliate" onclick="openTerminal('affiliate')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Affiliate Program</span></button>
-            <button type="button" data-view="crash" onclick="openTerminal('crash')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Crash Terminal</span><span class="text-rose-400 text-xs font-bold">LIVE</span></button>
-            <button type="button" data-view="airdrops" onclick="openTerminal('airdrops')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Airdrops</span><span class="px-2 py-0.5 rounded bg-[#00d094]/20 text-[#00d094] text-xs font-bold">2</span></button>
-            <button type="button" data-view="spin" onclick="openTerminal('spin')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Daily Free Spin</span><span class="px-2 py-0.5 rounded bg-[#e0bd70]/20 text-[#e0bd70] text-xs font-bold">1</span></button>
-            <button type="button" data-view="missions" onclick="openTerminal('missions')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Daily Missions</span><span class="px-2 py-0.5 rounded bg-[#00d094]/20 text-[#00d094] text-xs font-bold">3</span></button>
-            <button type="button" data-view="support" onclick="openTerminal('support')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#b7c4d4] hover:bg-white/5"><span>Support Center</span></button>
-            <button type="button" data-view="admin" onclick="openAdminFlow()" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#e0bd70] hover:bg-[#e0bd70]/10 font-semibold"><span>Admin Control</span></button>
+          <nav id="sidebar-nav" class="space-y-1 text-sm font-semibold">
+            <button type="button" data-view="dashboard" onclick="openTerminal('dashboard')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-white/15 text-white"><span>Dashboard</span></button>
+            <button type="button" data-view="profile" onclick="openTerminal('profile')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>My Profile &amp; Account</span><span class="px-2 py-0.5 rounded bg-white/15 text-xs">ID</span></button>
+            <button type="button" data-view="kyc" onclick="openTerminal('kyc')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Verification ($10)</span><span class="px-2 py-0.5 rounded bg-[#00e09e]/20 text-[#5effcf] text-xs font-bold">$10</span></button>
+            <button type="button" data-view="deposit" onclick="openTerminal('deposit')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Wallet &amp; USDT</span></button>
+            <button type="button" data-view="plans" onclick="openTerminal('plans')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Plans &amp; Portfolio</span><span class="px-2 py-0.5 rounded bg-[#f0c66a]/20 text-[#f0c66a] text-xs font-bold">5%/d</span></button>
+            <button type="button" data-view="otc" onclick="openTerminal('otc')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>OTC Market</span></button>
+            <button type="button" data-view="affiliate" onclick="openTerminal('affiliate')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Affiliate Program</span></button>
+            <button type="button" data-view="crash" onclick="openTerminal('crash')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Crash Terminal</span><span class="text-rose-300 text-xs font-bold">LIVE</span></button>
+            <button type="button" data-view="airdrops" onclick="openTerminal('airdrops')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Airdrops</span><span class="px-2 py-0.5 rounded bg-[#00e09e]/20 text-[#5effcf] text-xs font-bold">2</span></button>
+            <button type="button" data-view="spin" onclick="openTerminal('spin')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Daily Free Spin</span><span class="px-2 py-0.5 rounded bg-[#f0c66a]/20 text-[#f0c66a] text-xs font-bold">1</span></button>
+            <button type="button" data-view="missions" onclick="openTerminal('missions')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Daily Missions</span><span class="px-2 py-0.5 rounded bg-[#00e09e]/20 text-[#5effcf] text-xs font-bold">3</span></button>
+            <button type="button" data-view="support" onclick="openTerminal('support')" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-200 hover:bg-white/10"><span>Support Center</span></button>
+            <button type="button" data-view="admin" onclick="openAdminFlow()" class="side-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[#f0c66a] hover:bg-[#f0c66a]/15 font-bold"><span>Admin Control</span></button>
           </nav>
         </div>
 
-        <div class="pt-4 border-t border-white/10 space-y-2 text-sm">
-          <button type="button" onclick="backToLanding()" class="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 font-medium">Landing Overview</button>
-          <button type="button" onclick="signOutUser()" class="w-full py-2.5 rounded-xl bg-rose-500/15 text-rose-300 font-bold">Sign Out</button>
+        <div class="pt-4 border-t border-white/15 space-y-2 text-sm">
+          <button type="button" onclick="backToLanding()" class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-white font-semibold">Landing Overview</button>
+          <button type="button" onclick="signOutUser()" class="w-full py-2.5 rounded-xl bg-rose-500/20 text-rose-200 font-bold">Sign Out</button>
         </div>
       </aside>
 
@@ -186,83 +165,126 @@
         <!-- Dashboard -->
         <section id="view-dashboard" class="page-view fade-up space-y-5">
           <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs uppercase tracking-wider text-[#a8b6c8] font-semibold">Available Balance</div>
-              <div id="stat-avail" class="font-mono-num text-3xl font-bold text-[#00d094] mt-1.5">$0.00</div>
+            <div class="pro-card rounded-2xl p-5">
+              <div class="text-xs uppercase tracking-wider text-slate-300 font-bold">Available Balance</div>
+              <div id="stat-avail" class="font-mono-num text-3xl font-extrabold text-[#00e09e] mt-1.5">$0.00</div>
             </div>
-            <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs uppercase tracking-wider text-[#a8b6c8] font-semibold">Pending Review</div>
-              <div id="stat-pending" class="font-mono-num text-3xl font-bold text-[#e0bd70] mt-1.5">$0.00</div>
+            <div class="pro-card rounded-2xl p-5">
+              <div class="text-xs uppercase tracking-wider text-slate-300 font-bold">Pending Review</div>
+              <div id="stat-pending" class="font-mono-num text-3xl font-extrabold text-[#f0c66a] mt-1.5">$0.00</div>
             </div>
-            <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs uppercase tracking-wider text-[#a8b6c8] font-semibold">KYC Status</div>
-              <div id="stat-kyc" class="text-lg font-bold mt-2">Not Submitted</div>
+            <div class="pro-card rounded-2xl p-5">
+              <div class="text-xs uppercase tracking-wider text-slate-300 font-bold">Active Plans</div>
+              <div id="stat-plans" class="font-mono-num text-3xl font-extrabold text-sky-300 mt-1.5">0</div>
             </div>
-            <div class="glass-card rounded-2xl p-5">
-              <div class="text-xs uppercase tracking-wider text-[#a8b6c8] font-semibold">Account Status</div>
-              <div id="stat-status" class="text-lg font-bold text-[#00d094] mt-2">Active</div>
+            <div class="pro-card rounded-2xl p-5">
+              <div class="text-xs uppercase tracking-wider text-slate-300 font-bold">KYC / Account</div>
+              <div id="stat-kyc" class="text-base font-bold text-white mt-2">Not Submitted</div>
+              <div id="stat-status" class="text-xs font-bold text-[#00e09e]">Active</div>
             </div>
           </div>
 
-          <div class="glass-card rounded-2xl p-6 space-y-3">
-            <h3 class="font-display font-bold text-base">Recent Ledger Activity</h3>
-            <div id="tx-list" class="space-y-2.5 text-sm text-[#a8b6c8]">No transactions yet.</div>
+          <div class="pro-card rounded-2xl p-6 space-y-3">
+            <h3 class="font-display font-bold text-lg text-white">Recent Ledger Activity</h3>
+            <div id="tx-list" class="space-y-2.5 text-sm text-slate-200">No transactions yet.</div>
           </div>
         </section>
 
-        <!-- My Profile & Account -->
+        <!-- Plans & Portfolio (Buyable) -->
+        <section id="view-plans" class="page-view hidden fade-up space-y-5">
+          <div class="pro-card rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2 class="font-display text-2xl font-bold text-white">30-Day 5% Daily Plans</h2>
+              <p class="text-sm text-slate-200 mt-1">Select a plan below to purchase directly from your Available Balance (or deposit first).</p>
+            </div>
+            <div class="px-4 py-2.5 rounded-xl bg-[#00e09e]/15 border border-[#00e09e]/40 text-sm">
+              <span class="text-slate-200">Balance: </span>
+              <strong id="plans-balance" class="font-mono-num text-[#00e09e]">$0.00</strong>
+            </div>
+          </div>
+
+          <div id="plans-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+          <div class="pro-card rounded-2xl p-6 space-y-3">
+            <h3 class="font-display font-bold text-lg text-white">My Active Plans Portfolio</h3>
+            <div id="active-plans-list" class="space-y-3 text-sm text-slate-200">No active plans purchased yet.</div>
+          </div>
+        </section>
+
+        <!-- Daily Missions (Interactive) -->
+        <section id="view-missions" class="page-view hidden fade-up space-y-5">
+          <div class="pro-card rounded-2xl p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="font-display text-2xl font-bold text-white">Daily Missions</h2>
+                <p class="text-sm text-slate-200">Complete tasks and claim instant USDT rewards straight to your balance.</p>
+              </div>
+              <span id="missions-progress-badge" class="px-3.5 py-1.5 rounded-full bg-[#00e09e]/20 text-[#5effcf] text-xs font-bold">0 / 3 Claimed</span>
+            </div>
+            <div id="missions-list" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+          </div>
+        </section>
+
+        <!-- Daily Free Spin (Interactive Wheel) -->
+        <section id="view-spin" class="page-view hidden fade-up space-y-5 max-w-2xl">
+          <div class="pro-card rounded-2xl p-6 space-y-5 text-center">
+            <h2 class="font-display text-2xl font-bold text-white">Daily Free Spin</h2>
+            <p class="text-sm text-slate-200">Spin once every day for a guaranteed bonus credit ($0.50 – $5.00).</p>
+            <div class="mx-auto w-52 h-52 rounded-full border-4 border-[#f0c66a] bg-gradient-to-tr from-[#0d1f3a] via-[#133b4a] to-[#0b4f3c] flex flex-col items-center justify-center shadow-2xl transition-transform duration-1000" id="spin-wheel">
+              <div class="text-xs uppercase tracking-widest text-[#f0c66a] font-bold">Bonus Wheel</div>
+              <div id="spin-result-label" class="font-mono-num text-2xl font-extrabold text-white mt-1">READY</div>
+            </div>
+            <button type="button" id="spin-btn" onclick="claimDailySpin()" class="px-7 py-3.5 rounded-xl bg-gradient-to-r from-[#f0c66a] to-[#eab308] text-[#040912] font-extrabold text-sm">Spin Now</button>
+          </div>
+        </section>
+
+        <!-- Profile -->
         <section id="view-profile" class="page-view hidden fade-up space-y-5 max-w-3xl">
-          <div class="glass-card rounded-2xl p-6 space-y-5">
-            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
+          <div class="pro-card rounded-2xl p-6 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
               <div class="flex items-center gap-4">
-                <div id="prof-avatar" class="w-14 h-14 rounded-2xl bg-[#00d094]/20 border border-[#00d094]/40 flex items-center justify-center font-display text-xl font-bold text-[#00d094]">U</div>
+                <div id="prof-avatar" class="w-14 h-14 rounded-2xl bg-[#00e09e]/20 border border-[#00e09e]/50 flex items-center justify-center font-display text-xl font-bold text-[#00e09e]">U</div>
                 <div>
                   <h2 id="prof-title" class="font-display text-xl font-bold text-white">Real User</h2>
-                  <p id="prof-email-sub" class="text-sm text-[#a8b6c8]">user@invexora.local</p>
+                  <p id="prof-email-sub" class="text-sm text-slate-200">user@invexora.local</p>
                 </div>
               </div>
-              <span id="prof-status-pill" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00d094]/15 text-[#00d094]">Active</span>
+              <span id="prof-status-pill" class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00e09e]/20 text-[#5effcf]">Active</span>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-              <div class="p-4 rounded-xl bg-[#070d18] border border-white/10">
-                <div class="text-xs text-[#a8b6c8]">IP Address</div>
-                <div id="prof-ip" class="font-mono-num font-semibold mt-1 text-white">-</div>
+              <div class="p-4 rounded-xl bg-[#060c17] border border-white/15">
+                <div class="text-xs text-slate-300">IP Address</div>
+                <div id="prof-ip" class="font-mono-num font-bold mt-1 text-white">-</div>
               </div>
-              <div class="p-4 rounded-xl bg-[#070d18] border border-white/10">
-                <div class="text-xs text-[#a8b6c8]">Device</div>
-                <div id="prof-device" class="font-semibold mt-1 text-white">-</div>
+              <div class="p-4 rounded-xl bg-[#060c17] border border-white/15">
+                <div class="text-xs text-slate-300">Device</div>
+                <div id="prof-device" class="font-bold mt-1 text-white">-</div>
               </div>
-              <div class="p-4 rounded-xl bg-[#070d18] border border-white/10">
-                <div class="text-xs text-[#a8b6c8]">Joined</div>
-                <div id="prof-created" class="font-semibold mt-1 text-white">-</div>
+              <div class="p-4 rounded-xl bg-[#060c17] border border-white/15">
+                <div class="text-xs text-slate-300">Joined</div>
+                <div id="prof-created" class="font-bold mt-1 text-white">-</div>
               </div>
             </div>
-
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label class="block text-xs font-semibold text-[#a8b6c8] mb-1.5">Display Name</label>
-                <input id="prof-name-input" type="text" class="input-field" placeholder="Your name" />
+                <label class="block text-xs font-bold text-slate-200 mb-1.5">Display Name</label>
+                <input id="prof-name-input" type="text" class="input-field" />
               </div>
               <div>
-                <label class="block text-xs font-semibold text-[#a8b6c8] mb-1.5">Referral Code</label>
+                <label class="block text-xs font-bold text-slate-200 mb-1.5">Referral Code</label>
                 <div class="flex gap-2">
                   <input id="prof-ref-code" type="text" readonly class="input-field font-mono-num" value="INVX-USER" />
-                  <button type="button" onclick="copyText(document.getElementById('prof-ref-code').value,'Referral copied')" class="px-4 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-bold shrink-0">Copy</button>
+                  <button type="button" onclick="copyText(document.getElementById('prof-ref-code').value,'Referral copied')" class="px-4 rounded-xl bg-white/15 text-white text-sm font-bold">Copy</button>
                 </div>
               </div>
             </div>
-
-            <div class="flex flex-wrap gap-3">
-              <button type="button" onclick="saveProfileDetails()" class="px-5 py-3 rounded-xl bg-[#00d094] text-[#050a13] font-bold text-sm">Save Profile</button>
-              <button type="button" onclick="openAuthModal('login')" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/15 font-semibold text-sm">Switch Account</button>
-            </div>
+            <button type="button" onclick="saveProfileDetails()" class="px-6 py-3 rounded-xl bg-[#00e09e] text-[#040912] font-bold text-sm">Save Profile</button>
           </div>
         </section>
 
         <!-- KYC -->
-        <section id="view-kyc" class="page-view hidden fade-up glass-card rounded-2xl p-6 max-w-2xl space-y-4">
-          <h2 class="font-display font-bold text-xl">KYC Verification ($10 Queue)</h2>
+        <section id="view-kyc" class="page-view hidden fade-up pro-card rounded-2xl p-6 max-w-2xl space-y-4">
+          <h2 class="font-display text-xl font-bold text-white">KYC Verification ($10 Queue)</h2>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-sm">
             <input id="kyc-name" type="text" placeholder="Full Name" class="input-field" />
             <input id="kyc-dob" type="date" class="input-field" />
@@ -270,100 +292,100 @@
             <input id="kyc-idnum" type="text" placeholder="NID / Passport Number" class="input-field" />
           </div>
           <input id="kyc-ref" type="text" placeholder="Binance TxID (1000095239)" class="input-field" />
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-semibold">
-            <label class="p-3 rounded-xl bg-[#070d18] border border-white/10 cursor-pointer space-y-1.5">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-bold text-white">
+            <label class="p-3 rounded-xl bg-[#060c17] border border-white/15 cursor-pointer space-y-1.5">
               <span>Front ID</span>
               <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-front-data','kyc-front-img')" class="block w-full text-[11px]" />
               <img id="kyc-front-img" class="hidden h-16 w-full object-cover rounded-lg" alt="Front ID" />
               <input id="kyc-front-data" type="hidden" />
             </label>
-            <label class="p-3 rounded-xl bg-[#070d18] border border-white/10 cursor-pointer space-y-1.5">
+            <label class="p-3 rounded-xl bg-[#060c17] border border-white/15 cursor-pointer space-y-1.5">
               <span>Back ID</span>
               <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-back-data','kyc-back-img')" class="block w-full text-[11px]" />
               <img id="kyc-back-img" class="hidden h-16 w-full object-cover rounded-lg" alt="Back ID" />
               <input id="kyc-back-data" type="hidden" />
             </label>
-            <label class="p-3 rounded-xl bg-[#070d18] border border-white/10 cursor-pointer space-y-1.5">
+            <label class="p-3 rounded-xl bg-[#060c17] border border-white/15 cursor-pointer space-y-1.5">
               <span>Selfie</span>
               <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-selfie-data','kyc-selfie-img')" class="block w-full text-[11px]" />
               <img id="kyc-selfie-img" class="hidden h-16 w-full object-cover rounded-lg" alt="Selfie" />
               <input id="kyc-selfie-data" type="hidden" />
             </label>
-            <label class="p-3 rounded-xl bg-[#070d18] border border-white/10 cursor-pointer space-y-1.5">
+            <label class="p-3 rounded-xl bg-[#060c17] border border-white/15 cursor-pointer space-y-1.5">
               <span>Payment Proof</span>
               <input type="file" accept="image/*" onchange="onProofFile(this,'kyc-proof-data','kyc-proof-img')" class="block w-full text-[11px]" />
               <img id="kyc-proof-img" class="hidden h-16 w-full object-cover rounded-lg" alt="Proof" />
               <input id="kyc-proof-data" type="hidden" />
             </label>
           </div>
-          <button type="button" onclick="submitKyc()" class="w-full py-3.5 rounded-xl bg-[#00d094] hover:bg-[#00e2a1] text-[#050a13] font-bold text-sm transition">Submit KYC &amp; Queue $10.00</button>
-          <div id="kyc-pending-card" class="hidden p-4 rounded-xl bg-[#e0bd70]/10 border border-[#e0bd70]/40 space-y-2 text-sm">
+          <button type="button" onclick="submitKyc()" class="w-full py-3.5 rounded-xl bg-[#00e09e] text-[#040912] font-extrabold text-sm">Submit KYC &amp; Queue $10.00</button>
+          <div id="kyc-pending-card" class="hidden p-4 rounded-xl bg-[#f0c66a]/15 border border-[#f0c66a]/45 space-y-2 text-sm">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-[#e0bd70]">KYC Status: Pending Review</span>
-              <span class="px-2.5 py-0.5 rounded bg-[#e0bd70]/20 text-[#e0bd70] font-bold text-xs">Binance 1000095239</span>
+              <span class="font-bold text-[#f0c66a]">KYC Status: Pending Review</span>
+              <span class="px-2.5 py-0.5 rounded bg-[#f0c66a]/20 text-[#f0c66a] font-bold text-xs">Binance 1000095239</span>
             </div>
             <div id="kyc-pending-summary" class="text-white"></div>
-            <button type="button" onclick="reopenKycForm()" class="text-[#00d094] font-semibold underline text-xs">Update / Resubmit KYC</button>
+            <button type="button" onclick="reopenKycForm()" class="text-[#00e09e] font-bold underline text-xs">Update / Resubmit KYC</button>
           </div>
         </section>
 
-        <!-- Crash Terminal (Aviator-Style) -->
+        <!-- Crash Terminal -->
         <section id="view-crash" class="page-view hidden fade-up space-y-4">
-          <div class="glass-card rounded-2xl p-5 space-y-4">
+          <div class="pro-card rounded-2xl p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-3">
-                <span class="font-display font-bold text-lg text-rose-400 tracking-tight">AVIATOR // INVEXORA</span>
-                <span id="crash-phase" class="text-xs text-[#a8b6c8]">Auto-loop + 3s cooldown</span>
+                <span class="font-display font-bold text-lg text-rose-400">AVIATOR // INVEXORA</span>
+                <span id="crash-phase" class="text-xs text-slate-300">Auto-loop + 3s cooldown</span>
               </div>
               <div class="flex items-center gap-2">
-                <button type="button" id="sound-toggle-btn" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold">🔊 Sound ON</button>
+                <button type="button" id="sound-toggle-btn" onclick="toggleSound()" class="px-3 py-1.5 rounded-xl bg-white/15 text-white text-xs font-bold">🔊 Sound ON</button>
                 <div id="crash-history-pills" class="flex flex-wrap gap-1.5 text-xs font-mono-num font-bold"></div>
               </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-              <div class="lg:col-span-4 rounded-2xl bg-[#070d18] border border-white/10 p-4 space-y-2.5 text-sm">
-                <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
+              <div class="lg:col-span-4 rounded-2xl bg-[#060c17] border border-white/15 p-4 space-y-2.5 text-sm">
+                <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
                   <span class="font-bold text-white">Live Bets</span>
-                  <span id="crash-live-count" class="text-xs text-[#00d094] font-mono-num font-bold">0 bets</span>
+                  <span id="crash-live-count" class="text-xs text-[#00e094] font-mono-num font-bold">0 bets</span>
                 </div>
                 <div id="crash-live-bets" class="space-y-2 max-h-72 overflow-y-auto no-scrollbar"></div>
               </div>
 
               <div class="lg:col-span-8 space-y-3.5">
-                <div class="relative w-full h-72 sm:h-80 rounded-2xl bg-[#070d18] border border-rose-500/30 overflow-hidden">
+                <div class="relative w-full h-72 sm:h-80 rounded-2xl bg-[#060c17] border border-rose-500/35 overflow-hidden">
                   <canvas id="crash-canvas" class="w-full h-full block"></canvas>
                   <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                    <div id="crash-mult" class="font-mono-num text-5xl sm:text-6xl font-bold text-white drop-shadow-[0_6px_28px_rgba(225,29,72,0.8)]">1.00x</div>
-                    <div id="crash-sub" class="text-sm font-bold text-rose-200 mt-1.5 tracking-wide">FLYING — CASH OUT</div>
+                    <div id="crash-mult" class="font-mono-num text-5xl sm:text-6xl font-extrabold text-white">1.00x</div>
+                    <div id="crash-sub" class="text-sm font-bold text-rose-200 mt-1.5">FLYING — CASH OUT</div>
                   </div>
                 </div>
 
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-                  <div class="rounded-2xl bg-[#070d18] border border-white/10 p-4 space-y-3">
+                  <div class="rounded-2xl bg-[#060c17] border border-white/15 p-4 space-y-3">
                     <div class="flex items-center justify-between text-sm">
                       <span class="font-bold text-white">Bet Panel 1</span>
                       <div class="flex gap-1.5 text-xs font-bold">
-                        <button type="button" onclick="setCrashSlotStake(1,5)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15">$5</button>
-                        <button type="button" onclick="setCrashSlotStake(1,10)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15">$10</button>
-                        <button type="button" onclick="setCrashSlotStake(1,25)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15">$25</button>
+                        <button type="button" onclick="setCrashSlotStake(1,5)" class="px-2.5 py-1 rounded-lg bg-white/15">$5</button>
+                        <button type="button" onclick="setCrashSlotStake(1,10)" class="px-2.5 py-1 rounded-lg bg-white/15">$10</button>
+                        <button type="button" onclick="setCrashSlotStake(1,25)" class="px-2.5 py-1 rounded-lg bg-white/15">$25</button>
                       </div>
                     </div>
                     <input id="crash-stake-1" type="number" min="1" value="5" class="input-field font-mono-num" />
-                    <button id="crash-btn-1" type="button" onclick="handleCrashSlot(1)" class="w-full py-3.5 rounded-xl bg-[#00d094] hover:bg-[#00e2a1] text-[#050a13] font-extrabold text-sm">Bet 1 (Next Round)</button>
+                    <button id="crash-btn-1" type="button" onclick="handleCrashSlot(1)" class="w-full py-3.5 rounded-xl bg-[#00e094] text-[#040912] font-extrabold text-sm">Bet 1 (Next Round)</button>
                   </div>
 
-                  <div class="rounded-2xl bg-[#070d18] border border-white/10 p-4 space-y-3">
+                  <div class="rounded-2xl bg-[#060c17] border border-white/15 p-4 space-y-3">
                     <div class="flex items-center justify-between text-sm">
-                      <span class="font-bold text-[#e0bd70]">Bet Panel 2</span>
+                      <span class="font-bold text-[#f0c66a]">Bet Panel 2</span>
                       <div class="flex gap-1.5 text-xs font-bold">
-                        <button type="button" onclick="setCrashSlotStake(2,5)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15">$5</button>
-                        <button type="button" onclick="setCrashSlotStake(2,10)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15">$10</button>
-                        <button type="button" onclick="setCrashSlotStake(2,50)" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15">$50</button>
+                        <button type="button" onclick="setCrashSlotStake(2,5)" class="px-2.5 py-1 rounded-lg bg-white/15">$5</button>
+                        <button type="button" onclick="setCrashSlotStake(2,10)" class="px-2.5 py-1 rounded-lg bg-white/15">$10</button>
+                        <button type="button" onclick="setCrashSlotStake(2,50)" class="px-2.5 py-1 rounded-lg bg-white/15">$50</button>
                       </div>
                     </div>
                     <input id="crash-stake-2" type="number" min="1" value="10" class="input-field font-mono-num" />
-                    <button id="crash-btn-2" type="button" onclick="handleCrashSlot(2)" class="w-full py-3.5 rounded-xl bg-[#00d094] hover:bg-[#00e2a1] text-[#050a13] font-extrabold text-sm">Bet 2 (Next Round)</button>
+                    <button id="crash-btn-2" type="button" onclick="handleCrashSlot(2)" class="w-full py-3.5 rounded-xl bg-[#00e094] text-[#040912] font-extrabold text-sm">Bet 2 (Next Round)</button>
                   </div>
                 </div>
               </div>
@@ -372,81 +394,65 @@
         </section>
 
         <!-- Deposit -->
-        <section id="view-deposit" class="page-view hidden fade-up glass-card rounded-2xl p-6 max-w-xl space-y-4">
-          <h2 class="font-display font-bold text-xl">Deposit to Binance 1000095239</h2>
-          <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#070d18] border border-white/10 text-sm">
-            <span>Admin Binance ID: <strong class="text-[#e0bd70] font-mono-num">1000095239</strong></span>
-            <button type="button" onclick="copyText('1000095239','Copied 1000095239')" class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 font-semibold text-xs">Copy</button>
+        <section id="view-deposit" class="page-view hidden fade-up pro-card rounded-2xl p-6 max-w-xl space-y-4">
+          <h2 class="font-display text-xl font-bold text-white">Deposit to Binance 1000095239</h2>
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#060c17] border border-white/15 text-sm">
+            <span class="text-slate-200">Admin Binance ID: <strong class="text-[#f0c66a] font-mono-num">1000095239</strong></span>
+            <button type="button" onclick="copyText('1000095239','Copied 1000095239')" class="px-3 py-1.5 rounded-lg bg-white/15 text-white font-bold text-xs">Copy</button>
           </div>
           <div id="dep-form-wrap" class="space-y-3.5">
             <input id="dep-amt" type="number" min="10" value="20" placeholder="Amount (USD)" class="input-field font-mono-num" />
             <input id="dep-ref" type="text" placeholder="Binance Txn / Order ID" class="input-field" />
-            <input type="file" accept="image/*" onchange="onProofFile(this,'dep-proof-data','dep-proof-img')" class="block w-full text-sm text-[#a8b6c8]" />
-            <img id="dep-proof-img" class="hidden max-h-44 rounded-xl border border-white/10 object-contain" alt="Deposit proof" />
+            <input type="file" accept="image/*" onchange="onProofFile(this,'dep-proof-data','dep-proof-img')" class="block w-full text-sm text-slate-200" />
+            <img id="dep-proof-img" class="hidden max-h-44 rounded-xl border border-white/15 object-contain" alt="Deposit proof" />
             <input id="dep-proof-data" type="hidden" />
-            <button type="button" onclick="submitDeposit()" class="w-full py-3.5 rounded-xl bg-[#00d094] text-[#050a13] font-bold text-sm">Submit Deposit Proof</button>
+            <button type="button" onclick="submitDeposit()" class="w-full py-3.5 rounded-xl bg-[#00e094] text-[#040912] font-extrabold text-sm">Submit Deposit Proof</button>
           </div>
-          <div id="dep-pending-card" class="hidden p-4 rounded-xl bg-[#e0bd70]/10 border border-[#e0bd70]/40 space-y-2 text-sm">
+          <div id="dep-pending-card" class="hidden p-4 rounded-xl bg-[#f0c66a]/15 border border-[#f0c66a]/45 space-y-2 text-sm">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-[#e0bd70]">Deposit Status: Pending</span>
-              <span class="px-2.5 py-0.5 rounded bg-[#e0bd70]/20 text-[#e0bd70] font-bold text-xs">1000095239</span>
+              <span class="font-bold text-[#f0c66a]">Deposit Status: Pending</span>
+              <span class="px-2.5 py-0.5 rounded bg-[#f0c66a]/20 text-[#f0c66a] font-bold text-xs">1000095239</span>
             </div>
             <div id="dep-pending-summary" class="text-white"></div>
-            <button type="button" onclick="reopenDepositForm()" class="text-[#00d094] font-semibold underline text-xs">Submit Another Deposit</button>
+            <button type="button" onclick="reopenDepositForm()" class="text-[#00e094] font-bold underline text-xs">Submit Another Deposit</button>
           </div>
         </section>
 
         <!-- Airdrops -->
-        <section id="view-airdrops" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-4">
-          <h2 class="font-display font-bold text-xl">Airdrops (Welcome Bonus &amp; 10-Affiliate Milestone)</h2>
+        <section id="view-airdrops" class="page-view hidden fade-up pro-card rounded-2xl p-6 space-y-4">
+          <h2 class="font-display text-xl font-bold text-white">Airdrops (Welcome Bonus &amp; 10-Affiliate Milestone)</h2>
           <div id="airdrops-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm"></div>
         </section>
 
-        <!-- Extra Tabs -->
-        <section id="view-plans" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-4">
-          <h2 class="font-display font-bold text-xl">30-Day 5% Daily Plans</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-sm">
-            <div class="p-5 rounded-2xl bg-[#070d18] border border-white/10 space-y-1.5"><div class="font-bold text-[#00d094] text-base">Starter $20</div><div class="text-[#a8b6c8]">5% daily for 30 days</div></div>
-            <div class="p-5 rounded-2xl bg-[#070d18] border border-white/10 space-y-1.5"><div class="font-bold text-[#e0bd70] text-base">Growth $50</div><div class="text-[#a8b6c8]">5% daily for 30 days</div></div>
-            <div class="p-5 rounded-2xl bg-[#070d18] border border-white/10 space-y-1.5"><div class="font-bold text-emerald-300 text-base">Institutional $100</div><div class="text-[#a8b6c8]">5% daily for 30 days</div></div>
-          </div>
+        <!-- OTC / Affiliate / Support -->
+        <section id="view-otc" class="page-view hidden fade-up pro-card rounded-2xl p-6 space-y-2 text-sm">
+          <h2 class="font-display text-xl font-bold text-white">OTC Market</h2>
+          <p class="text-slate-200 font-mono-num">NVX $142.50 • AERO $88.20 • QNTX $214.00</p>
         </section>
-        <section id="view-otc" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-2 text-sm">
-          <h2 class="font-display font-bold text-xl">OTC Market</h2>
-          <p class="text-[#a8b6c8] font-mono-num">NVX $142.50 • AERO $88.20 • QNTX $214.00</p>
+        <section id="view-affiliate" class="page-view hidden fade-up pro-card rounded-2xl p-6 space-y-2 text-sm">
+          <h2 class="font-display text-xl font-bold text-white">Affiliate Program (20% Commission)</h2>
+          <p class="text-slate-200">Verified affiliates: <strong id="aff-count" class="text-[#00e094] font-mono-num">0</strong></p>
         </section>
-        <section id="view-affiliate" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-2 text-sm">
-          <h2 class="font-display font-bold text-xl">Affiliate Program (20% Commission)</h2>
-          <p class="text-[#a8b6c8]">Verified affiliates: <strong id="aff-count" class="text-white font-mono-num">0</strong></p>
-        </section>
-        <section id="view-spin" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-3 text-sm">
-          <h2 class="font-display font-bold text-xl">Daily Free Spin</h2>
-          <button type="button" onclick="claimDailySpin()" class="px-5 py-3 rounded-xl bg-[#e0bd70] text-[#050a13] font-bold">Spin Now</button>
-        </section>
-        <section id="view-missions" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-2 text-sm">
-          <h2 class="font-display font-bold text-xl">Daily Missions</h2>
-          <p class="text-[#a8b6c8]">Complete KYC, submit a deposit proof, and place a Crash round.</p>
-        </section>
-        <section id="view-support" class="page-view hidden fade-up glass-card rounded-2xl p-6 space-y-2 text-sm">
-          <h2 class="font-display font-bold text-xl">Support Center</h2>
-          <p class="text-[#a8b6c8]">Settlement reference: Binance ID <strong class="text-[#e0bd70] font-mono-num">1000095239</strong>.</p>
+        <section id="view-support" class="page-view hidden fade-up pro-card rounded-2xl p-6 space-y-2 text-sm">
+          <h2 class="font-display text-xl font-bold text-white">Support Center</h2>
+          <p class="text-slate-200">Settlement reference: Binance ID <strong class="text-[#f0c66a] font-mono-num">1000095239</strong>.</p>
         </section>
 
         <!-- Admin Panel -->
         <section id="view-admin" class="page-view hidden fade-up space-y-5">
-          <div class="glass-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
+          <div class="pro-card rounded-2xl p-5 flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h2 class="font-display font-bold text-xl text-[#e0bd70]">Admin Control Panel</h2>
-              <p class="text-sm text-[#a8b6c8]">Full KYC 4-image review, deposit approval, IP/device telemetry, Block/Ban/Verify, balance overrides.</p>
+              <h2 class="font-display text-xl font-bold text-[#f0c66a]">Admin Control Panel</h2>
+              <p class="text-sm text-slate-200">KYC 4-image review, deposit approval, IP/device telemetry, Block/Ban/Verify, balance overrides.</p>
             </div>
-            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00d094]/15 text-[#00d094]">Unlocked</span>
+            <span class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-[#00e094]/20 text-[#5effcf]">Unlocked</span>
           </div>
           <div class="space-y-3 text-sm">
             <h3 class="font-display font-bold text-base text-white">Pending Approvals Queue</h3>
             <div id="admin-queue" class="space-y-3"></div>
           </div>
-          <div class="glass-card rounded-2xl p-5 space-y-3">
-            <h3 class="font-display font-bold text-base text-[#e0bd70]">User Management</h3>
+          <div class="pro-card rounded-2xl p-5 space-y-3">
+            <h3 class="font-display font-bold text-base text-[#f0c66a]">User Management</h3>
             <div id="admin-users-list" class="space-y-3 text-sm"></div>
           </div>
         </section>
@@ -454,41 +460,38 @@
     </div>
   </div>
 
-  <!-- Improved Auth Modal -->
+  <!-- Auth Modal -->
   <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="glass-card rounded-3xl p-6 w-full max-w-md space-y-4">
+    <div class="pro-card rounded-3xl p-6 w-full max-w-md space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 id="auth-modal-title" class="font-display text-xl font-bold text-white">Sign In to INVEXORA</h3>
-          <p class="text-xs text-[#a8b6c8]">Access your wallet, KYC queue &amp; Aviator terminal</p>
+          <p class="text-xs text-slate-300">Access your wallet, KYC queue &amp; Aviator terminal</p>
         </div>
-        <button type="button" onclick="closeAuthModal()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/15 text-sm font-bold">✕</button>
+        <button type="button" onclick="closeAuthModal()" class="w-9 h-9 rounded-xl bg-white/15 text-white text-sm font-bold">✕</button>
       </div>
-
-      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#070d18] border border-white/10 text-xs font-bold">
-        <button type="button" id="tab-auth-login" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-[#00d094] text-[#050a13]">Sign In</button>
-        <button type="button" id="tab-auth-register" onclick="setAuthMode('register')" class="py-2 rounded-lg text-[#a8b6c8]">Create Account</button>
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[#060c17] border border-white/15 text-xs font-bold">
+        <button type="button" id="tab-auth-login" onclick="setAuthMode('login')" class="py-2 rounded-lg bg-[#00e094] text-[#040912]">Sign In</button>
+        <button type="button" id="tab-auth-register" onclick="setAuthMode('register')" class="py-2 rounded-lg text-slate-200">Create Account</button>
       </div>
-
       <div class="space-y-3 text-sm">
         <div id="auth-name-wrap" class="hidden">
-          <label class="block text-xs font-semibold text-[#a8b6c8] mb-1">Display Name</label>
+          <label class="block text-xs font-bold text-slate-200 mb-1">Display Name</label>
           <input id="auth-name" type="text" placeholder="Your full name" class="input-field" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#a8b6c8] mb-1">Email Address</label>
+          <label class="block text-xs font-bold text-slate-200 mb-1">Email Address</label>
           <input id="auth-email" type="email" placeholder="name@example.com" class="input-field" />
         </div>
         <div>
-          <label class="block text-xs font-semibold text-[#a8b6c8] mb-1">Password</label>
+          <label class="block text-xs font-bold text-slate-200 mb-1">Password</label>
           <div class="relative">
             <input id="auth-pass" type="password" placeholder="••••••••" class="input-field pr-16" />
-            <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#00d094]">Show</button>
+            <button type="button" onclick="togglePassVisibility()" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-[#00e094]">Show</button>
           </div>
         </div>
       </div>
-
-      <button type="button" id="auth-submit-btn" onclick="signInUser()" class="w-full py-3.5 rounded-xl bg-[#00d094] hover:bg-[#00e2a1] text-[#050a13] font-bold text-sm">Continue to Workspace</button>
+      <button type="button" id="auth-submit-btn" onclick="signInUser()" class="w-full py-3.5 rounded-xl bg-[#00e094] text-[#040912] font-extrabold text-sm">Continue to Workspace</button>
     </div>
   </div>
 
@@ -496,11 +499,20 @@
   <div id="toast-box" class="fixed bottom-5 right-5 z-50 space-y-2"></div>
 
   <script>
-    const STORAGE_KEY = 'invexora_state_v3';
-    let adminToken = '';
-    let authMode = 'login';
-    let soundEnabled = true;
-    let audioCtx = null;
+    const STORAGE_KEY = 'invexora_state_v4';
+    let adminToken = '', authMode = 'login', soundEnabled = true, audioCtx = null;
+
+    const PLANS_CATALOG = [
+      { id: 'starter20', name: 'Starter Plan', price: 20, dailyPct: 5, days: 30, badge: 'Popular' },
+      { id: 'growth50', name: 'Growth Plan', price: 50, dailyPct: 5, days: 30, badge: 'Best Value' },
+      { id: 'inst100', name: 'Institutional Plan', price: 100, dailyPct: 5, days: 30, badge: 'VIP Desk' }
+    ];
+
+    const MISSIONS_CATALOG = [
+      { id: 'm_kyc', title: 'Submit KYC Verification', desc: 'Open KYC tab & queue your $10 verification.', reward: 2 },
+      { id: 'm_crash', title: 'Play Aviator Terminal', desc: 'Visit Crash terminal and place a round.', reward: 1.5 },
+      { id: 'm_ref', title: 'Share Referral Link', desc: 'Copy your INVEXORA referral code.', reward: 2.5 }
+    ];
 
     function getAudioCtx() {
       if (!soundEnabled) return null;
@@ -510,151 +522,64 @@
       if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-
     function playTone(freq, duration = 0.08, type = 'sine', gainVal = 0.06) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, ctx.currentTime);
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const osc = ctx.createOscillator(), gain = ctx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(freq, ctx.currentTime);
       gain.gain.setValueAtTime(gainVal, ctx.currentTime);
       gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start();
-      osc.stop(ctx.currentTime + duration);
+      osc.connect(gain); gain.connect(ctx.destination); osc.start(); osc.stop(ctx.currentTime + duration);
     }
-
     function playCrashBlast() {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const len = Math.floor(ctx.sampleRate * 0.35);
-      const buf = ctx.createBuffer(1, len, ctx.sampleRate);
-      const ch = buf.getChannelData(0);
+      const ctx = getAudioCtx(); if (!ctx) return;
+      const len = Math.floor(ctx.sampleRate * 0.35), buf = ctx.createBuffer(1, len, ctx.sampleRate), ch = buf.getChannelData(0);
       for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.11));
-      const src = ctx.createBufferSource();
-      const filter = ctx.createBiquadFilter();
-      const gain = ctx.createGain();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(520, ctx.currentTime);
-      gain.gain.setValueAtTime(0.22, ctx.currentTime);
-      src.buffer = buf;
-      src.connect(filter);
-      filter.connect(gain);
-      gain.connect(ctx.destination);
-      src.start();
+      const src = ctx.createBufferSource(), filter = ctx.createBiquadFilter(), gain = ctx.createGain();
+      filter.type = 'lowpass'; filter.frequency.setValueAtTime(520, ctx.currentTime); gain.gain.setValueAtTime(0.22, ctx.currentTime);
+      src.buffer = buf; src.connect(filter); filter.connect(gain); gain.connect(ctx.destination); src.start();
     }
-
     function toggleSound() {
       soundEnabled = !soundEnabled;
-      const btn = document.getElementById('sound-toggle-btn');
-      if (btn) btn.textContent = soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
+      document.getElementById('sound-toggle-btn').textContent = soundEnabled ? '🔊 Sound ON' : '🔇 Sound OFF';
       if (soundEnabled) playTone(660, 0.09, 'triangle', 0.08);
     }
 
     function toast(msg, type = 'info') {
-      const box = document.getElementById('toast-box');
-      const el = document.createElement('div');
-      const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-[#00d094] text-[#050a13]' : 'bg-[#0f1a2c] text-white border border-white/15';
-      el.className = `px-4 py-3 rounded-xl text-sm font-bold shadow-xl ${cls}`;
-      el.textContent = msg;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
-    }
-
-    function fmt(n) { return '$' + (Number(n) || 0).toFixed(2); }
-    function copyText(txt, msg) { navigator.clipboard?.writeText(txt).catch(() => {}); toast(msg || 'Copied', 'success'); }
-
-    function toggleSidebar(open) {
-      document.getElementById('sidebar-drawer')?.classList.toggle('-translate-x-full', !open);
-    }
-
-    function onProofFile(input, dataId, imgId) {
-      const file = input.files?.[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById(dataId).value = reader.result;
-        const img = document.getElementById(imgId);
-        if (img) { img.src = reader.result; img.classList.remove('hidden'); }
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function detectDeviceMeta() {
-      const ua = navigator.userAgent || 'Unknown';
-      const os = /Android/i.test(ua) ? 'Android' : /iPhone|iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Linux';
-      const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Firefox/i.test(ua) ? 'Firefox' : /Safari/i.test(ua) ? 'Safari' : 'Browser';
-      const ipOct = () => Math.floor(10 + Math.random() * 230);
-      return { ip: `103.${ipOct()}.${ipOct()}.${ipOct()}`, device: `${os} / ${br}` };
+      const box = document.getElementById('toast-box'), el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'success' ? 'bg-[#00e094] text-[#040912]' : 'bg-[#0f1c32] text-white border border-white/20';
+      el.className = `px-4 py-3 rounded-xl text-sm font-bold shadow-xl ${cls}`; el.textContent = msg; box.appendChild(el); setTimeout(() => el.remove(), 2800); } function fmt(n) { return '$' + (Number(n) \vert{}\vert{} 0).toFixed(2); } function copyText(txt, msg) { navigator.clipboard?.writeText(txt).catch(() => {}); toast(msg \vert{}\vert{} 'Copied', 'success'); } function toggleSidebar(open) { document.getElementById('sidebar-drawer')?.classList.toggle('-translate-x-full', !open); }  function onProofFile(input, dataId, imgId) { const file = input.files?.[0]; if (!file) return; const reader = new FileReader(); reader.onload = () => { document.getElementById(dataId).value = reader.result; const img = document.getElementById(imgId); if (img) { img.src = reader.result; img.classList.remove('hidden'); } }; reader.readAsDataURL(file); }  function detectDeviceMeta() { const ua = navigator.userAgent \vert{}\vert{} 'Unknown'; const os = /Android/i.test(ua) ? 'Android' : /iPhone\vert{}iPad/i.test(ua) ? 'iOS' : /Windows/i.test(ua) ? 'Windows' : /Mac/i.test(ua) ? 'macOS' : 'Linux'; const br = /Edg/i.test(ua) ? 'Edge' : /Chrome/i.test(ua) ? 'Chrome' : /Firefox/i.test(ua) ? 'Firefox' : /Safari/i.test(ua) ? 'Safari' : 'Browser'; const oct = () => Math.floor(10 + Math.random() * 230); return { ip: `103.${oct()}.${oct()}.${oct()}`, device: `${os} /${br}` };
     }
 
     function makeUserRecord(email, name) {
       const meta = detectDeviceMeta();
       return {
-        email,
-        name: name || email.split('@')[0],
-        available: 0,
-        pending: 0,
-        kyc: 'Not Submitted',
-        accountStatus: 'Active',
-        ip: meta.ip,
-        device: meta.device,
-        createdAt: new Date().toLocaleString(),
-        tx: [],
-        pendingPayments: [],
-        affMembers: [],
-        airdrops: {},
-        dailySpinUsed: false
+        email, name: name || email.split('@')[0], available: 0, pending: 0,
+        kyc: 'Not Submitted', accountStatus: 'Active', ip: meta.ip, device: meta.device,
+        createdAt: new Date().toLocaleString(), tx: [], pendingPayments: [],
+        affMembers: [], airdrops: {}, activePlans: [], missionsClaimed: {}, dailySpinUsed: false
       };
     }
-
-    function defaultState() {
-      return {
-        session: null,
-        activeEmail: 'user@invexora.local',
-        users: { 'user@invexora.local': makeUserRecord('user@invexora.local', 'Real User') }
-      };
-    }
-
-    function getState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? JSON.parse(raw) : defaultState();
-      } catch { return defaultState(); }
-    }
+    function defaultState() { return { session: null, activeEmail: 'user@invexora.local', users: { 'user@invexora.local': makeUserRecord('user@invexora.local', 'Real User') } }; }
+    function getState() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState(); } catch { return defaultState(); } }
     function saveState(st) { localStorage.setItem(STORAGE_KEY, JSON.stringify(st)); }
-
-    function curUser() {
-      const st = getState();
-      if (!st.users[st.activeEmail]) st.users[st.activeEmail] = makeUserRecord(st.activeEmail);
-      return st.users[st.activeEmail];
-    }
-
-    function logTx(u, label, amount, status) {
-      u.tx = u.tx || [];
-      u.tx.unshift({ label, amount, status, at: new Date().toLocaleTimeString() });
-    }
+    function curUser() { const st = getState(); if (!st.users[st.activeEmail]) st.users[st.activeEmail] = makeUserRecord(st.activeEmail); return st.users[st.activeEmail]; }
+    function logTx(u, label, amount, status) { u.tx = u.tx || []; u.tx.unshift({ label, amount, status, at: new Date().toLocaleTimeString() }); }
 
     function enterWorkspace(view = 'dashboard') {
       document.getElementById('landing-shell').classList.add('hidden');
       document.getElementById('workspace-shell').classList.remove('hidden');
       openTerminal(view);
     }
-
     function backToLanding() {
       document.getElementById('workspace-shell').classList.add('hidden');
       document.getElementById('landing-shell').classList.remove('hidden');
     }
-
     function openTerminal(view) {
       document.querySelectorAll('.page-view').forEach(el => el.classList.add('hidden'));
       document.getElementById('view-' + view)?.classList.remove('hidden');
       document.querySelectorAll('.side-btn').forEach(btn => {
         const active = btn.dataset.view === view;
-        btn.classList.toggle('bg-white/10', active);
-        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('bg-white/15', active); btn.classList.toggle('text-white', active);
       });
       toggleSidebar(false);
       if (view === 'crash') drawCrash();
@@ -663,151 +588,106 @@
     }
 
     function setAuthMode(mode) {
-      authMode = mode;
-      const isReg = mode === 'register';
+      authMode = mode; const isReg = mode === 'register';
       document.getElementById('auth-modal-title').textContent = isReg ? 'Create INVEXORA Account' : 'Sign In to INVEXORA';
       document.getElementById('auth-name-wrap').classList.toggle('hidden', !isReg);
-      document.getElementById('tab-auth-login').className = !isReg ? 'py-2 rounded-lg bg-[#00d094] text-[#050a13]' : 'py-2 rounded-lg text-[#a8b6c8]';
-      document.getElementById('tab-auth-register').className = isReg ? 'py-2 rounded-lg bg-[#00d094] text-[#050a13]' : 'py-2 rounded-lg text-[#a8b6c8]';
+      document.getElementById('tab-auth-login').className = !isReg ? 'py-2 rounded-lg bg-[#00e094] text-[#040912]' : 'py-2 rounded-lg text-slate-200';
+      document.getElementById('tab-auth-register').className = isReg ? 'py-2 rounded-lg bg-[#00e094] text-[#040912]' : 'py-2 rounded-lg text-slate-200';
       document.getElementById('auth-submit-btn').textContent = isReg ? 'Create Account & Enter' : 'Continue to Workspace';
     }
-
-    function togglePassVisibility() {
-      const inp = document.getElementById('auth-pass');
-      if (!inp) return;
-      inp.type = inp.type === 'password' ? 'text' : 'password';
-    }
-
-    function openAuthModal(mode = 'login') {
-      setAuthMode(mode);
-      document.getElementById('auth-modal')?.classList.remove('hidden');
-    }
+    function togglePassVisibility() { const i = document.getElementById('auth-pass'); if (i) i.type = i.type === 'password' ? 'text' : 'password'; }
+    function openAuthModal(mode = 'login') { setAuthMode(mode); document.getElementById('auth-modal')?.classList.remove('hidden'); }
     function closeAuthModal() { document.getElementById('auth-modal')?.classList.add('hidden'); }
 
     function signInUser() {
-      const st = getState();
-      const email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
-      if (!email) return toast('Enter a valid email address.', 'error');
+      const st = getState(), email = (document.getElementById('auth-email').value || '').trim().toLowerCase();
+      if (!email) return toast('Enter a valid email.', 'error');
       const name = (document.getElementById('auth-name').value || '').trim() || email.split('@')[0];
       if (!st.users[email]) st.users[email] = makeUserRecord(email, name);
       else if (authMode === 'register') st.users[email].name = name;
       const u = st.users[email];
-      if (u.accountStatus === 'Banned' || u.accountStatus === 'Blocked') return toast(`Account is ${u.accountStatus}.`, 'error');
-      st.activeEmail = email;
-      st.session = { role: 'user', email };
-      saveState(st);
-      fetch('/api/auth/register', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ email, name }) }).catch(()=>{});
-      closeAuthModal();
-      enterWorkspace('dashboard');
-      playTone(740, 0.12, 'sine', 0.08);
-      toast(`Welcome, ${u.name}.`, 'success');
+      if (u.accountStatus === 'Banned' || u.accountStatus === 'Blocked') return toast(`Account is ${u.accountStatus}.`, 'error'); st.activeEmail = email; st.session = { role: 'user', email }; saveState(st); closeAuthModal(); enterWorkspace('dashboard'); playTone(740, 0.12, 'sine', 0.08); toast(`Welcome, ${u.name}.`, 'success');
     }
-
-    function signOutUser() {
-      const st = getState();
-      st.session = null;
-      saveState(st);
-      backToLanding();
-      toast('Signed out.', 'info');
-    }
-
+    function signOutUser() { const st = getState(); st.session = null; saveState(st); backToLanding(); toast('Signed out.', 'info'); }
     function saveProfileDetails() {
-      const st = getState(), u = curUser();
-      const nextName = (document.getElementById('prof-name-input').value || '').trim();
-      if (!nextName) return toast('Name cannot be empty.', 'error');
-      u.name = nextName;
-      saveState(st);
-      renderAll();
-      toast('Profile updated.', 'success');
+      const st = getState(), u = curUser(), nextName = (document.getElementById('prof-name-input').value || '').trim();
+      if (!nextName) return toast('Name required.', 'error');
+      u.name = nextName; saveState(st); renderAll(); toast('Profile saved.', 'success');
     }
 
     async function openAdminFlow() {
       if (!adminToken) {
-        const pass = prompt('Admin Password:');
-        if (!pass) return;
+        const pass = prompt('Admin Password:'); if (!pass) return;
         try {
-          const r = await fetch('/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ password:pass }) });
+          const r = await fetch('/api/admin/login', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({password:pass}) });
           const data = await r.json();
           if (!r.ok || !data.token) return toast('Invalid admin password', 'error');
           adminToken = data.token;
-        } catch {
-          if (pass !== 'raktim') return toast('Invalid admin password', 'error');
-          adminToken = 'local-admin';
-        }
+        } catch { if (pass !== 'raktim') return toast('Invalid admin password', 'error'); adminToken = 'local-admin'; }
       }
       enterWorkspace('admin');
     }
 
-    function reopenKycForm() { document.getElementById('kyc-pending-card')?.classList.add('hidden'); }
-    function reopenDepositForm() {
-      document.getElementById('dep-pending-card')?.classList.add('hidden');
-      document.getElementById('dep-form-wrap')?.classList.remove('hidden');
+    function buyPlan(planId) {
+      const plan = PLANS_CATALOG.find(p => p.id === planId); if (!plan) return;
+      const st = getState(), u = curUser();
+      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error'); if (u.available < plan.price) { openTerminal('deposit'); return toast(`Need ${fmt(plan.price)} balance. Deposit to Binance 1000095239 first.`, 'error');
+      }
+      u.available = +(u.available - plan.price).toFixed(2);
+      const dailyReturn = +(plan.price * (plan.dailyPct / 100)).toFixed(2);
+      u.activePlans = u.activePlans || [];
+      u.activePlans.unshift({
+        id: 'PLN-' + Date.now().toString().slice(-5),
+        name: plan.name, principal: plan.price, dailyReturn, days: plan.days,
+        startedAt: new Date().toLocaleDateString()
+      });
+      logTx(u, `Purchased ${plan.name}`, -plan.price, 'Active');
+      saveState(st); renderAll();
+      playTone(880, 0.14, 'triangle', 0.1);
+      toast(`Activated ${plan.name} (${fmt(dailyReturn)}/day)!`, 'success');
     }
+
+    function claimMission(id, reward) {
+      const st = getState(), u = curUser();
+      u.missionsClaimed = u.missionsClaimed || {};
+      if (u.missionsClaimed[id]) return;
+      u.missionsClaimed[id] = true;
+      u.available = +(u.available + reward).toFixed(2);
+      logTx(u, `Mission Reward (${id})`, reward, 'Confirmed'); saveState(st); renderAll(); playTone(820, 0.12, 'sine', 0.09); toast(`Claimed ${fmt(reward)} mission reward!`, 'success');
+    }
+
+    function claimDailySpin() {
+      const st = getState(), u = curUser();
+      if (u.dailySpinUsed) return toast('Daily spin already used today.', 'info');
+      const prizes = [0.5, 1, 1.5, 2, 5];
+      const prize = prizes[Math.floor(Math.random() * prizes.length)];
+      const wheel = document.getElementById('spin-wheel');
+      if (wheel) wheel.style.transform = `rotate(${720 + Math.floor(Math.random() * 360)}deg)`;
+      u.dailySpinUsed = true;
+      u.available = +(u.available + prize).toFixed(2);
+      logTx(u, 'Daily Free Spin', prize, 'Confirmed');
+      saveState(st);
+      document.getElementById('spin-result-label').textContent = `+${fmt(prize)}`; document.getElementById('spin-btn').disabled = true; playTone(960, 0.18, 'triangle', 0.11); renderAll(); toast(`Won ${fmt(prize)}!`, 'success');
+    }
+
+    function reopenKycForm() { document.getElementById('kyc-pending-card')?.classList.add('hidden'); }
+    function reopenDepositForm() { document.getElementById('dep-pending-card')?.classList.add('hidden'); document.getElementById('dep-form-wrap')?.classList.remove('hidden'); }
 
     function submitKyc() {
       const st = getState(), u = curUser();
-      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
-      const fullName = (document.getElementById('kyc-name').value || '').trim() || u.name;
-      const dob = (document.getElementById('kyc-dob').value || '').trim() || 'N/A';
-      const country = (document.getElementById('kyc-country').value || '').trim() || 'N/A';
-      const idNumber = (document.getElementById('kyc-idnum').value || '').trim() || 'N/A';
-      const ref = (document.getElementById('kyc-ref').value || '').trim();
-      const proof = document.getElementById('kyc-proof-data').value;
-      const front = document.getElementById('kyc-front-data').value;
-      const back = document.getElementById('kyc-back-data').value;
-      const selfie = document.getElementById('kyc-selfie-data').value;
-      if (!ref || !proof || !front || !back || !selfie) return toast('Upload Front ID, Back ID, Selfie, TxID, and payment proof.', 'error');
-      u.kyc = 'Pending Review';
-      u.pending = +(u.pending + 10).toFixed(2);
-      u.pendingPayments.unshift({ id:'KYC-'+Date.now().toString().slice(-5), email:u.email, kind:'KYC_10', amount:10, ref, fullName, dob, country, idNumber, proof, front, back, selfie, status:'Pending' });
-      logTx(u, 'KYC $10 (Binance 1000095239)', 10, 'Pending');
-      saveState(st); renderAll();
-      document.getElementById('kyc-pending-summary').textContent = `Name: ${fullName} • ID: ${idNumber} • TxID: ${ref} • Status: Pending`;
+      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error'); const fullName = (document.getElementById('kyc-name').value \vert{}\vert{} '').trim() \vert{}\vert{} u.name; const dob = (document.getElementById('kyc-dob').value \vert{}\vert{} '').trim() \vert{}\vert{} 'N/A'; const country = (document.getElementById('kyc-country').value \vert{}\vert{} '').trim() \vert{}\vert{} 'N/A'; const idNumber = (document.getElementById('kyc-idnum').value \vert{}\vert{} '').trim() \vert{}\vert{} 'N/A'; const ref = (document.getElementById('kyc-ref').value \vert{}\vert{} '').trim(); const proof = document.getElementById('kyc-proof-data').value, front = document.getElementById('kyc-front-data').value; const back = document.getElementById('kyc-back-data').value, selfie = document.getElementById('kyc-selfie-data').value; if (!ref \vert{}\vert{} !proof \vert{}\vert{} !front \vert{}\vert{} !back \vert{}\vert{} !selfie) return toast('Upload Front ID, Back ID, Selfie, TxID, and payment proof.', 'error'); u.kyc = 'Pending Review'; u.pending = +(u.pending + 10).toFixed(2); u.pendingPayments.unshift({ id:'KYC-'+Date.now().toString().slice(-5), email:u.email, kind:'KYC_10', amount:10, ref, fullName, dob, country, idNumber, proof, front, back, selfie, status:'Pending' }); logTx(u, 'KYC $10 (Binance 1000095239)', 10, 'Pending'); saveState(st); renderAll(); document.getElementById('kyc-pending-summary').textContent = `Name: ${fullName} • ID: ${idNumber} • TxID: ${ref} • Status: Pending`;
       document.getElementById('kyc-pending-card')?.classList.remove('hidden');
       toast('KYC submitted & queued.', 'success');
     }
 
     function submitDeposit() {
       const st = getState(), u = curUser();
-      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
-      const amt = parseFloat(document.getElementById('dep-amt').value) || 0;
-      const ref = (document.getElementById('dep-ref').value || '').trim();
-      const proof = document.getElementById('dep-proof-data').value;
-      if (amt < 10 || !ref || !proof) return toast('Min $10, ref, and proof required.', 'error');
-      u.pending = +(u.pending + amt).toFixed(2);
-      u.pendingPayments.unshift({ id:'DEP-'+Date.now().toString().slice(-5), email:u.email, kind:'DEPOSIT', amount:amt, ref, proof, status:'Pending' });
-      logTx(u, 'Deposit -> Binance 1000095239', amt, 'Pending');
-      saveState(st); renderAll();
-      document.getElementById('dep-form-wrap')?.classList.add('hidden');
-      document.getElementById('dep-pending-summary').textContent = `Amount: ${fmt(amt)} • TxID: ${ref} • Status: Pending`;
-      document.getElementById('dep-pending-card')?.classList.remove('hidden');
-      toast('Deposit submitted.', 'success');
+      if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error'); const amt = parseFloat(document.getElementById('dep-amt').value) \vert{}\vert{} 0; const ref = (document.getElementById('dep-ref').value \vert{}\vert{} '').trim(), proof = document.getElementById('dep-proof-data').value; if (amt < 10 \vert{}\vert{} !ref \vert{}\vert{} !proof) return toast('Min $10, ref, and proof required.', 'error'); u.pending = +(u.pending + amt).toFixed(2); u.pendingPayments.unshift({ id:'DEP-'+Date.now().toString().slice(-5), email:u.email, kind:'DEPOSIT', amount:amt, ref, proof, status:'Pending' }); logTx(u, 'Deposit -> Binance 1000095239', amt, 'Pending'); saveState(st); renderAll(); document.getElementById('dep-form-wrap')?.classList.add('hidden'); document.getElementById('dep-pending-summary').textContent = `Amount: ${fmt(amt)} • TxID: ${ref} • Status: Pending`; document.getElementById('dep-pending-card')?.classList.remove('hidden'); toast('Deposit submitted.', 'success'); }  function claimAirdrop(id, reward, need) { const st = getState(), u = curUser(); if (u.airdrops[id]) return; if ((u.affMembers?.length \vert{}\vert{} 0) < need) return toast(`Requires ${need} verified affiliates.`, 'error');
+      u.airdrops[id] = true; u.available = +(u.available + reward).toFixed(2);
+      logTx(u, `Airdrop ${id}`, reward, 'Confirmed'); saveState(st); renderAll(); playTone(880, 0.14, 'triangle', 0.09); toast(`Claimed ${fmt(reward)}!`, 'success');
     }
 
-    function claimAirdrop(id, reward, need) {
-      const st = getState(), u = curUser();
-      if (u.airdrops[id]) return;
-      if ((u.affMembers?.length || 0) < need) return toast(`Requires ${need} verified affiliates.`, 'error');
-      u.airdrops[id] = true;
-      u.available = +(u.available + reward).toFixed(2);
-      logTx(u, `Airdrop ${id}`, reward, 'Confirmed');
-      saveState(st); renderAll();
-      playTone(880, 0.14, 'triangle', 0.09);
-      toast(`Claimed ${fmt(reward)}!`, 'success');
-    }
-
-    function claimDailySpin() {
-      const st = getState(), u = curUser();
-      if (u.dailySpinUsed) return toast('Daily spin already used.', 'info');
-      u.dailySpinUsed = true;
-      u.available = +(u.available + 1).toFixed(2);
-      logTx(u, 'Daily Free Spin', 1, 'Confirmed');
-      saveState(st); renderAll();
-      playTone(920, 0.14, 'sine', 0.09);
-      toast('Won $1.00 bonus spin!', 'success');
-    }
-
-    // Aviator Crash Terminal (3s cooldown + sound + detailed plane)
+    // Aviator Crash Terminal
     const COOLDOWN_SECONDS = 3;
     let crashState = 'FLYING', crashCountdown = COOLDOWN_SECONDS, crashMult = 1.0, crashPoint = 1.85;
     let crashQueued = { 1: 0, 2: 0 }, crashLive = { 1: 0, 2: 0 }, crashCashed = { 1: false, 2: false };
@@ -815,225 +695,49 @@
     let crashRayAngle = 0, tickCount = 0;
     const LIVE_BOTS = ['a***4', '2***1', 'f***4', 't***1', '9***6', 's***4', '8***1', '6***1'];
     let liveBetsRows = [];
-    function seedLiveBets() {
-      liveBetsRows = LIVE_BOTS.map((player, i) => ({ player, bet:[40,25,20,20,20,20,20,15][i]||20, targetX:+(1.2+Math.random()*2.8).toFixed(2), cashed:false, win:0 }));
-    }
+    function seedLiveBets() { liveBetsRows = LIVE_BOTS.map((player, i) => ({ player, bet:[40,25,20,20,20,20,20,15][i]||20, targetX:+(1.2+Math.random()*2.8).toFixed(2), cashed:false, win:0 })); }
     seedLiveBets();
-
-    function rollHouseEdgeCrash() {
-      const r = Math.random();
-      if (r < 0.58) return +(1.02 + Math.random()*0.58).toFixed(2);
-      if (r < 0.86) return +(1.61 + Math.random()*1.6).toFixed(2);
-      return +(3.25 + Math.random()*8.5).toFixed(2);
-    }
-
+    function rollHouseEdgeCrash() { const r = Math.random(); if (r < 0.58) return +(1.02+Math.random()*0.58).toFixed(2); if (r < 0.86) return +(1.61+Math.random()*1.6).toFixed(2); return +(3.25+Math.random()*8.5).toFixed(2); }
     function setCrashSlotStake(slot, v) { const el = document.getElementById('crash-stake-' + slot); if (el) el.value = String(v); }
-
     function handleCrashSlot(slot) {
       const st = getState(), u = curUser();
       if (u.accountStatus !== 'Active') return toast(`Account is ${u.accountStatus}.`, 'error');
       if (crashState === 'FLYING' && crashLive[slot] > 0 && !crashCashed[slot]) {
-        crashCashed[slot] = true;
-        const win = +(crashLive[slot] * crashMult).toFixed(2);
-        u.available = +(u.available + win).toFixed(2);
-        logTx(u, `Aviator Slot ${slot} Cashout ${crashMult.toFixed(2)}x`, win, 'Confirmed');
-        saveState(st); renderAll(); renderCrashControls();
-        playTone(1046, 0.16, 'triangle', 0.11);
-        return toast(`Slot ${slot} cashed out ${fmt(win)} at ${crashMult.toFixed(2)}x.`, 'success');
+        crashCashed[slot] = true; const win = +(crashLive[slot] * crashMult).toFixed(2);
+        u.available = +(u.available + win).toFixed(2); logTx(u, `Aviator Slot ${slot} Cashout${crashMult.toFixed(2)}x`, win, 'Confirmed');
+        saveState(st); renderAll(); renderCrashControls(); playTone(1046, 0.16, 'triangle', 0.11);
+        return toast(`Slot ${slot} cashed out${fmt(win)}!`, 'success');
       }
       const stake = parseFloat(document.getElementById('crash-stake-' + slot)?.value) || 0;
-      if (stake <= 0 || stake > u.available) return toast('Insufficient available balance.', 'error');
-      if (crashQueued[slot] > 0) return toast(`Slot ${slot} already queued.`, 'info');
-      u.available = +(u.available - stake).toFixed(2);
-      crashQueued[slot] = stake;
-      logTx(u, `Aviator Slot ${slot} Queued`, -stake, 'Queued');
-      saveState(st); renderAll(); renderCrashControls();
-      playTone(520, 0.08, 'sine', 0.07);
-      toast(`Slot ${slot} queued ${fmt(stake)}.`, 'success');
+      if (stake <= 0 || stake > u.available) return toast('Insufficient balance.', 'error');
+      if (crashQueued[slot] > 0) return toast('Already queued.', 'info');
+      u.available = +(u.available - stake).toFixed(2); crashQueued[slot] = stake;
+      logTx(u, `Aviator Slot ${slot} Queued`, -stake, 'Queued'); saveState(st); renderAll(); renderCrashControls(); playTone(520, 0.08, 'sine', 0.07);
     }
-
     function renderCrashControls() {
       [1,2].forEach(slot => {
-        const btn = document.getElementById('crash-btn-' + slot);
-        if (!btn) return;
-        if (crashState === 'FLYING' && crashLive[slot] > 0 && !crashCashed[slot]) {
-          btn.textContent = `Cash Out ${fmt(crashLive[slot] * crashMult)}`;
-          btn.className = 'w-full py-3.5 rounded-xl bg-[#e0bd70] text-[#050a13] font-extrabold text-sm';
-        } else if (crashQueued[slot] > 0) {
-          btn.textContent = `Queued (${fmt(crashQueued[slot])})`;
-          btn.className = 'w-full py-3.5 rounded-xl bg-white/15 text-[#00d094] font-extrabold text-sm';
-        } else {
-          btn.textContent = `Bet ${slot} (Next Round)`;
-          btn.className = 'w-full py-3.5 rounded-xl bg-[#00d094] hover:bg-[#00e2a1] text-[#050a13] font-extrabold text-sm';
-        }
+        const btn = document.getElementById('crash-btn-' + slot); if (!btn) return;
+        if (crashState === 'FLYING' && crashLive[slot] > 0 && !crashCashed[slot]) { btn.textContent = `Cash Out ${fmt(crashLive[slot]*crashMult)}`; btn.className = 'w-full py-3.5 rounded-xl bg-[#f0c66a] text-[#040912] font-extrabold text-sm'; }
+        else if (crashQueued[slot] > 0) { btn.textContent = `Queued (${fmt(crashQueued[slot])})`; btn.className = 'w-full py-3.5 rounded-xl bg-white/15 text-[#00e094] font-extrabold text-sm'; } else { btn.textContent = `Bet ${slot} (Next Round)`; btn.className = 'w-full py-3.5 rounded-xl bg-[#00e094] text-[#040912] font-extrabold text-sm'; }
       });
       const u = curUser(), rows = [];
-      [1,2].forEach(slot => {
-        if (crashLive[slot] > 0) rows.unshift({ player:u.name+` #${slot}`, bet:crashLive[slot], mult:crashCashed[slot]?crashMult.toFixed(2)+'x':'-', win:crashCashed[slot]?(crashLive[slot]*crashMult).toFixed(2):'0.00', mine:true });
-      });
-      liveBetsRows.forEach(b => rows.push({ player:b.player, bet:b.bet, mult:b.cashed?b.targetX.toFixed(2)+'x':'-', win:b.cashed?b.win.toFixed(2):'0.00', mine:false }));
-      const cnt = document.getElementById('crash-live-count');
-      if (cnt) cnt.textContent = `${rows.length} bets`;
-      const box = document.getElementById('crash-live-bets');
-      if (box) box.innerHTML = rows.map(r => `<div class="flex items-center justify-between px-3 py-2 rounded-xl ${r.mine?'bg-[#00d094]/15 border border-[#00d094]/35':'bg-[#0d1727]'} font-mono-num text-xs"><span class="font-semibold truncate max-w-[84px] text-white">${r.player}</span><span class="text-[#a8b6c8]">$${r.bet.toFixed(2)}</span><span class="${r.mult==='-'?'text-[#a8b6c8]':'text-[#00d094] font-bold'}">${r.mult}</span><span class="font-bold text-white">$${r.win}</span></div>`).join('');
-    }
-
-    function drawAviatorPlane(ctx, crashed) {
-      // Glow aura
-      const aura = ctx.createRadialGradient(4, 0, 2, 4, 0, 44);
-      aura.addColorStop(0, crashed ? 'rgba(251,113,133,0.45)' : 'rgba(244,63,94,0.38)');
-      aura.addColorStop(1, 'rgba(244,63,94,0)');
-      ctx.fillStyle = aura;
-      ctx.beginPath(); ctx.arc(4, 0, 44, 0, Math.PI * 2); ctx.fill();
-
-      // Rear stabilizer fin
-      ctx.fillStyle = '#be123c';
-      ctx.beginPath();
-      ctx.moveTo(-24, -2); ctx.lineTo(-36, -15); ctx.lineTo(-28, -15); ctx.lineTo(-16, -2);
-      ctx.closePath(); ctx.fill();
-
-      // Main fuselage
-      ctx.fillStyle = '#f43f5e';
-      ctx.beginPath();
-      ctx.moveTo(34, 0);
-      ctx.quadraticCurveTo(14, -9, -18, -7);
-      ctx.lineTo(-35, -3);
-      ctx.lineTo(-35, 4);
-      ctx.lineTo(-16, 8);
-      ctx.quadraticCurveTo(16, 9, 34, 0);
-      ctx.closePath(); ctx.fill();
-
-      // Swept main wing
-      ctx.fillStyle = '#e11d48';
-      ctx.beginPath();
-      ctx.moveTo(10, 1); ctx.lineTo(-18, -22); ctx.lineTo(-26, -21); ctx.lineTo(-10, 4);
-      ctx.closePath(); ctx.fill();
-
-      // Cockpit canopy
-      ctx.fillStyle = '#38bdf8';
-      ctx.beginPath();
-      ctx.ellipse(11, -3.5, 8.5, 3.6, -0.15, 0, Math.PI * 2);
-      ctx.fill();
-
-      // Spinner nose cone
-      ctx.fillStyle = '#fde68a';
-      ctx.beginPath(); ctx.arc(33, 0, 3.2, 0, Math.PI * 2); ctx.fill();
-
-      // Spinning propeller disc
-      const bladeH = 11 + Math.sin(crashRayAngle * 18) * 9;
-      ctx.strokeStyle = 'rgba(255,255,255,0.88)';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath(); ctx.moveTo(36, -bladeH); ctx.lineTo(36, bladeH); ctx.stroke();
-    }
-
-    function drawCrash() {
-      const c = document.getElementById('crash-canvas');
-      if (!c) return;
-      const rect = c.getBoundingClientRect();
-      const w = Math.max(240, rect.width || 600), h = Math.max(200, rect.height || 300);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      c.width = Math.floor(w * dpr); c.height = Math.floor(h * dpr);
-      const ctx = c.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, w, h);
-
-      // Rotating radial rays
-      ctx.save();
-      ctx.translate(w * 0.12, h * 0.92);
-      ctx.rotate(crashRayAngle);
-      for (let i = 0; i < 18; i++) {
-        ctx.beginPath(); ctx.moveTo(0, 0);
-        ctx.arc(0, 0, Math.max(w, h) * 1.4, (i * Math.PI * 2) / 18, ((i + 0.45) * Math.PI * 2) / 18);
-        ctx.closePath();
-        ctx.fillStyle = i % 2 === 0 ? 'rgba(225,29,72,0.09)' : 'rgba(139,92,246,0.04)';
-        ctx.fill();
-      }
-      ctx.restore();
-
-      const crashed = crashState === 'CRASHED';
-      const pts = crashTrail.length ? crashTrail : [{ t: 0, m: 1 }];
-      const toX = t => 32 + Math.min(1, t) * (w - 96);
-      const toY = m => h - 32 - Math.min(h - 80, (m - 1) * 56);
-
-      const grad = ctx.createLinearGradient(0, 0, 0, h);
-      grad.addColorStop(0, crashed ? 'rgba(244,63,94,0.35)' : 'rgba(225,29,72,0.52)');
-      grad.addColorStop(1, 'rgba(225,29,72,0.02)');
-      ctx.beginPath();
-      ctx.moveTo(toX(pts[0].t), h - 32);
-      pts.forEach(p => ctx.lineTo(toX(p.t), toY(p.m)));
-      ctx.lineTo(toX(pts[pts.length - 1].t), h - 32);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      ctx.strokeStyle = '#f43f5e';
-      ctx.lineWidth = 3.5;
-      ctx.beginPath();
-      pts.forEach((p, i) => i ? ctx.lineTo(toX(p.t), toY(p.m)) : ctx.moveTo(toX(p.t), toY(p.m)));
-      ctx.stroke();
-
-      const tip = pts[pts.length - 1];
-      ctx.save();
-      ctx.translate(toX(tip.t), toY(tip.m));
-      ctx.rotate(crashed ? 0.55 : -0.2);
-      drawAviatorPlane(ctx, crashed);
-      ctx.restore();
-
-      const mEl = document.getElementById('crash-mult'), subEl = document.getElementById('crash-sub');
-      if (mEl) {
-        mEl.textContent = crashState === 'COOLDOWN' ? `${crashCountdown}s` : crashMult.toFixed(2) + 'x';
-        mEl.className = crashed
-          ? 'font-mono-num text-5xl sm:text-6xl font-bold text-rose-400'
-          : crashState === 'COOLDOWN'
-          ? 'font-mono-num text-5xl sm:text-6xl font-bold text-[#e0bd70]'
-          : 'font-mono-num text-5xl sm:text-6xl font-bold text-white drop-shadow-[0_6px_28px_rgba(225,29,72,0.8)]';
-      }
-      if (subEl) {
-        subEl.textContent = crashState === 'FLYING'
-          ? 'FLYING — CASH OUT'
-          : crashed
-          ? `FLEW AWAY @ ${crashPoint.toFixed(2)}x`
-          : `COOLDOWN — NEXT ROUND IN ${crashCountdown}s`;
-      }
-      const pills = document.getElementById('crash-history-pills');
-      if (pills) pills.innerHTML = crashHistory.slice(0, 10).map(x => `<span class="px-2.5 py-1 rounded-full ${x < 1.5 ? 'bg-rose-500/20 text-rose-300' : 'bg-purple-500/20 text-purple-200'}">${x.toFixed(2)}x</span>`).join('');
+      [1,2].forEach(slot => { if (crashLive[slot] > 0) rows.unshift({ player:u.name+` #${slot}`, bet:crashLive[slot], mult:crashCashed[slot]?crashMult.toFixed(2)+'x':'-', win:crashCashed[slot]?(crashLive[slot]*crashMult).toFixed(2):'0.00', mine:true }); }); liveBetsRows.forEach(b => rows.push({ player:b.player, bet:b.bet, mult:b.cashed?b.targetX.toFixed(2)+'x':'-', win:b.cashed?b.win.toFixed(2):'0.00', mine:false })); document.getElementById('crash-live-count').textContent = `${rows.length} bets`;
+      document.getElementById('crash-live-bets').innerHTML = rows.map(r => `<div class="flex items-center justify-between px-3 py-2 rounded-xl ${r.mine?'bg-[#00e094]/15 border border-[#00e094]/40':'bg-[#0c1628]'} font-mono-num text-xs"><span class="font-bold truncate max-w-[84px] text-white">${r.player}</span><span class="text-slate-300">$${r.bet.toFixed(2)}</span><span class="${r.mult==='-'?'text-slate-400':'text-[#00e094] font-bold'}">${r.mult}</span><span class="font-bold text-white">$${r.win}</span></div>`).join(''); } function drawAviatorPlane(ctx, crashed) { ctx.fillStyle = '#be123c'; ctx.beginPath(); ctx.moveTo(-24,-2); ctx.lineTo(-36,-15); ctx.lineTo(-28,-15); ctx.lineTo(-16,-2); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#f43f5e'; ctx.beginPath(); ctx.moveTo(34,0); ctx.quadraticCurveTo(14,-9,-18,-7); ctx.lineTo(-35,-3); ctx.lineTo(-35,4); ctx.lineTo(-16,8); ctx.quadraticCurveTo(16,9,34,0); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#e11d48'; ctx.beginPath(); ctx.moveTo(10,1); ctx.lineTo(-18,-22); ctx.lineTo(-26,-21); ctx.lineTo(-10,4); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.ellipse(11,-3.5,8.5,3.6,-0.15,0,Math.PI*2); ctx.fill(); const bh = 11 + Math.sin(crashRayAngle*18)*9; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(36,-bh); ctx.lineTo(36,bh); ctx.stroke(); } function drawCrash() { const c = document.getElementById('crash-canvas'); if (!c) return; const rect = c.getBoundingClientRect(), w = Math.max(240, rect.width \vert{}\vert{} 600), h = Math.max(200, rect.height \vert{}\vert{} 300); const dpr = Math.min(window.devicePixelRatio \vert{}\vert{} 1, 2); c.width = Math.floor(w*dpr); c.height = Math.floor(h*dpr); const ctx = c.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,w,h); ctx.save(); ctx.translate(w*0.12,h*0.92); ctx.rotate(crashRayAngle); for (let i=0;i<18;i++){ ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0,0,Math.max(w,h)*1.4,(i*Math.PI*2)/18,((i+0.45)*Math.PI*2)/18); ctx.closePath(); ctx.fillStyle = i\%2===0?'rgba(244,63,94,0.10)':'rgba(56,189,248,0.05)'; ctx.fill(); } ctx.restore(); const crashed = crashState === 'CRASHED', pts = crashTrail.length ? crashTrail : [{t:0,m:1}]; const toX = t => 32 + Math.min(1,t)*(w-96), toY = m => h - 32 - Math.min(h-80,(m-1)*56); ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = 3.5; ctx.beginPath(); pts.forEach((p,i) => i ? ctx.lineTo(toX(p.t),toY(p.m)) : ctx.moveTo(toX(p.t),toY(p.m))); ctx.stroke(); const tip = pts[pts.length-1]; ctx.save(); ctx.translate(toX(tip.t),toY(tip.m)); ctx.rotate(crashed?0.55:-0.2); drawAviatorPlane(ctx, crashed); ctx.restore(); const mEl = document.getElementById('crash-mult'), subEl = document.getElementById('crash-sub'); mEl.textContent = crashState==='COOLDOWN' ? `${crashCountdown}s` : crashMult.toFixed(2)+'x';
+      mEl.className = crashed ? 'font-mono-num text-5xl sm:text-6xl font-extrabold text-rose-400' : crashState==='COOLDOWN' ? 'font-mono-num text-5xl sm:text-6xl font-extrabold text-[#f0c66a]' : 'font-mono-num text-5xl sm:text-6xl font-extrabold text-white';
+      subEl.textContent = crashState==='FLYING' ? 'FLYING — CASH OUT' : crashed ? `FLEW AWAY @ ${crashPoint.toFixed(2)}x` : `COOLDOWN — NEXT ROUND IN ${crashCountdown}s`;
+      document.getElementById('crash-history-pills').innerHTML = crashHistory.slice(0,10).map(x => `<span class="px-2.5 py-1 rounded-full ${x<1.5?'bg-rose-500/25 text-rose-200':'bg-emerald-500/20 text-emerald-200'}">${x.toFixed(2)}x</span>`).join('');
       renderCrashControls();
     }
-
     setInterval(() => {
-      tickCount += 1;
-      crashRayAngle = (crashRayAngle + 0.09) % (Math.PI * 2);
+      tickCount += 1; crashRayAngle = (crashRayAngle + 0.09) % (Math.PI*2);
       if (crashState === 'FLYING') {
-        crashMult = +(crashMult + 0.05 + (crashMult - 1) * 0.03).toFixed(2);
-        crashTrail.push({ t: Math.min(1, crashTrail.length / 42), m: crashMult });
-        if (tickCount % 3 === 0) playTone(380 + Math.min(420, (crashMult - 1) * 90), 0.04, 'sine', 0.025);
-        liveBetsRows.forEach(b => { if (!b.cashed && crashMult >= b.targetX) { b.cashed = true; b.win = +(b.bet * b.targetX).toFixed(2); } });
-        if (crashMult >= crashPoint) {
-          crashState = 'CRASHED';
-          crashHistory.unshift(crashPoint);
-          crashHistory = crashHistory.slice(0, 20);
-          crashLive = { 1: 0, 2: 0 };
-          crashCountdown = COOLDOWN_SECONDS;
-          playCrashBlast();
-        }
-      } else if (crashState === 'CRASHED') {
-        crashState = 'COOLDOWN';
-        crashCountdown = COOLDOWN_SECONDS;
-      } else if (crashState === 'COOLDOWN') {
-        crashCountdown -= 1;
-        playTone(460, 0.06, 'sine', 0.04);
-        if (crashCountdown <= 0) {
-          crashState = 'FLYING';
-          crashMult = 1.0;
-          crashPoint = rollHouseEdgeCrash();
-          crashLive = { ...crashQueued };
-          crashQueued = { 1: 0, 2: 0 };
-          crashCashed = { 1: false, 2: false };
-          crashTrail = [{ t: 0, m: 1.0 }];
-          seedLiveBets();
-          playTone(620, 0.12, 'triangle', 0.07);
-        }
-      }
+        crashMult = +(crashMult + 0.05 + (crashMult-1)*0.03).toFixed(2);
+        crashTrail.push({t:Math.min(1,crashTrail.length/42),m:crashMult});
+        if (tickCount % 3 === 0) playTone(380 + Math.min(420,(crashMult-1)*90), 0.04, 'sine', 0.025);
+        liveBetsRows.forEach(b => { if (!b.cashed && crashMult>=b.targetX){ b.cashed=true; b.win=+(b.bet*b.targetX).toFixed(2); } });
+        if (crashMult >= crashPoint) { crashState='CRASHED'; crashHistory.unshift(crashPoint); crashHistory=crashHistory.slice(0,20); crashLive={1:0,2:0}; crashCountdown=COOLDOWN_SECONDS; playCrashBlast(); }
+      } else if (crashState === 'CRASHED') { crashState='COOLDOWN'; crashCountdown=COOLDOWN_SECONDS; }
+      else if (--crashCountdown <= 0) { crashState='FLYING'; crashMult=1; crashPoint=rollHouseEdgeCrash(); crashLive={...crashQueued}; crashQueued={1:0,2:0}; crashCashed={1:false,2:false}; crashTrail=[{t:0,m:1}]; seedLiveBets(); playTone(620,0.12,'triangle',0.07); }
       if (!document.getElementById('view-crash')?.classList.contains('hidden')) drawCrash();
     }, 180);
 
@@ -1041,45 +745,30 @@
     function adminDecidePayment(email, id, approve) {
       const st = getState(), u = st.users[email]; if (!u) return;
       const p = u.pendingPayments.find(x => x.id === id); if (!p || p.status !== 'Pending') return;
-      p.status = approve ? 'Approved' : 'Rejected';
-      u.pending = Math.max(0, +(u.pending - p.amount).toFixed(2));
-      if (p.kind === 'KYC_10') { u.kyc = approve ? 'Approved' : 'Rejected'; if (approve) u.available = +(u.available + p.amount).toFixed(2); }
-      else if (p.kind === 'DEPOSIT' && approve) u.available = +(u.available + p.amount).toFixed(2);
-      saveState(st); renderAll(); renderAdmin();
-      toast(`${id} ${approve ? 'approved' : 'rejected'}.`, 'success');
+      p.status = approve ? 'Approved' : 'Rejected'; u.pending = Math.max(0, +(u.pending - p.amount).toFixed(2));
+      if (p.kind === 'KYC_10') { u.kyc = approve?'Approved':'Rejected'; if (approve) u.available = +(u.available+p.amount).toFixed(2); }
+      else if (p.kind === 'DEPOSIT' && approve) u.available = +(u.available+p.amount).toFixed(2);
+      saveState(st); renderAll(); renderAdmin(); toast(`${id}${approve?'approved':'rejected'}.`, 'success');
     }
-    function adminSetUserStatus(email, status) {
-      const st = getState(), u = st.users[email]; if (!u) return;
-      u.accountStatus = status; saveState(st); renderAll(); renderAdmin(); toast(`${email} -> ${status}`, 'info');
-    }
-    function adminToggleKyc(email) {
-      const st = getState(), u = st.users[email]; if (!u) return;
-      u.kyc = u.kyc === 'Approved' ? 'Not Submitted' : 'Approved'; saveState(st); renderAll(); renderAdmin();
-    }
+    function adminSetUserStatus(email, status) { const st = getState(), u = st.users[email]; if (!u) return; u.accountStatus = status; saveState(st); renderAll(); renderAdmin(); }
+    function adminToggleKyc(email) { const st = getState(), u = st.users[email]; if (!u) return; u.kyc = u.kyc==='Approved'?'Not Submitted':'Approved'; saveState(st); renderAll(); renderAdmin(); }
     function adminSetBalance(email) {
       const st = getState(), u = st.users[email]; if (!u) return;
-      const key = btoa(email).replace(/=/g, '');
-      const nextBal = parseFloat(document.getElementById('adm-bal-' + key)?.value);
-      const reason = (document.getElementById('adm-reason-' + key)?.value || '').trim() || 'Admin Override';
-      if (Number.isNaN(nextBal) || nextBal < 0) return toast('Enter a valid balance >= 0.', 'error');
-      const diff = +(nextBal - u.available).toFixed(2);
-      u.available = +nextBal.toFixed(2);
-      logTx(u, `Admin Balance Override (${reason})`, diff, 'Confirmed');
-      saveState(st); renderAll(); renderAdmin();
-      toast(`Set ${email} balance to ${fmt(u.available)}.`, 'success');
+      const key = btoa(email).replace(/=/g,''), nextBal = parseFloat(document.getElementById('adm-bal-'+key)?.value);
+      const reason = (document.getElementById('adm-reason-'+key)?.value || '').trim() || 'Admin Override';
+      if (Number.isNaN(nextBal) || nextBal < 0) return toast('Invalid balance.', 'error');
+      const diff = +(nextBal - u.available).toFixed(2); u.available = +nextBal.toFixed(2);
+      logTx(u, `Admin Balance Override (${reason})`, diff, 'Confirmed'); saveState(st); renderAll(); renderAdmin();
     }
-
     function renderAdmin() {
-      const st = getState(), users = Object.values(st.users);
-      const pend = users.flatMap(u => (u.pendingPayments || []).filter(p => p.status === 'Pending'));
+      const st = getState(), users = Object.values(st.users), pend = users.flatMap(u => (u.pendingPayments||[]).filter(p => p.status==='Pending'));
       document.getElementById('admin-queue').innerHTML = pend.length ? pend.map(p => {
-        const imgs = [p.front, p.back, p.selfie, p.proof].filter(Boolean).map(src => `<img src="${src}" class="h-24 rounded-xl border border-white/10 object-cover" alt="Proof" />`).join('');
-        return `<div class="glass-card rounded-2xl p-4 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><div><strong>${p.email}</strong> &bull; ${p.kind} ${fmt(p.amount)} <span class="text-[#e0bd70]">Ref: ${p.ref}</span></div><div class="flex gap-2"><button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',true)" class="px-3 py-1.5 rounded-lg bg-[#00d094] text-[#050a13] font-bold">Approve</button><button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',false)" class="px-3 py-1.5 rounded-lg bg-rose-500/20 text-rose-300 font-bold">Reject</button></div></div>${imgs ? `<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${imgs}</div>` : ''}</div>`;
-      }).join('') : '<div class="text-[#a8b6c8]">No pending approvals.</div>';
-
+        const imgs = [p.front,p.back,p.selfie,p.proof].filter(Boolean).map(src => `<img src="${src}" class="h-24 rounded-xl border border-white/15 object-cover" alt="Proof" />`).join('');
+        return `<div class="pro-card rounded-2xl p-4 space-y-2.5"><div class="flex flex-wrap justify-between gap-2"><div><strong>${p.email}</strong> • ${p.kind}${fmt(p.amount)} <span class="text-[#f0c66a]">Ref: ${p.ref}</span></div><div class="flex gap-2"><button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',true)" class="px-3 py-1.5 rounded-lg bg-[#00e094] text-[#040912] font-bold">Approve</button><button type="button" onclick="adminDecidePayment('${p.email}','${p.id}',false)" class="px-3 py-1.5 rounded-lg bg-rose-500/25 text-rose-200 font-bold">Reject</button></div></div>${imgs?`<div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${imgs}</div>`:''}</div>`;
+      }).join('') : '<div class="text-slate-300">No pending approvals.</div>';
       document.getElementById('admin-users-list').innerHTML = users.map(u => {
-        const key = btoa(u.email).replace(/=/g, '');
-        return `<div class="p-4 rounded-2xl bg-[#070d18] border border-white/10 space-y-2.5"><div class="flex flex-wrap items-center justify-between gap-2"><div><strong class="text-white">${u.email}</strong> <span class="ml-2 text-[#e0bd70]">[${u.accountStatus}] • KYC: ${u.kyc}</span></div><div class="font-mono-num font-bold text-[#00d094]">Avail: ${fmt(u.available)}</div></div><div class="text-xs text-[#a8b6c8]">IP: ${u.ip} • Device: ${u.device} • Joined: ${u.createdAt}</div><div class="flex flex-wrap gap-2"><button type="button" onclick="adminToggleKyc('${u.email}')" class="px-3 py-1.5 rounded-lg bg-[#00d094]/20 text-[#00d094] font-bold">Verify/Unverify KYC</button><button type="button" onclick="adminSetUserStatus('${u.email}','Active')" class="px-3 py-1.5 rounded-lg bg-white/10 font-bold">Unblock</button><button type="button" onclick="adminSetUserStatus('${u.email}','Blocked')" class="px-3 py-1.5 rounded-lg bg-[#e0bd70]/20 text-[#e0bd70] font-bold">Block</button><button type="button" onclick="adminSetUserStatus('${u.email}','Banned')" class="px-3 py-1.5 rounded-lg bg-rose-500/25 text-rose-300 font-bold">Ban</button></div><div class="flex flex-wrap gap-2"><input id="adm-bal-${key}" type="number" step="0.01" value="${u.available}" class="input-field !w-32 !py-2 font-mono-num" /><input id="adm-reason-${key}" type="text" placeholder="Reason" class="input-field !flex-1 !min-w-[140px] !py-2" /><button type="button" onclick="adminSetBalance('${u.email}')" class="px-4 py-2 rounded-xl bg-[#e0bd70] text-[#050a13] font-bold">Set Balance</button></div></div>`;
+        const key = btoa(u.email).replace(/=/g,'');
+        return `<div class="p-4 rounded-2xl bg-[#060c17] border border-white/15 space-y-2.5"><div class="flex flex-wrap justify-between gap-2"><div><strong class="text-white">${u.email}</strong> <span class="ml-2 text-[#f0c66a]">[${u.accountStatus}] • KYC: ${u.kyc}</span></div><div class="font-mono-num font-bold text-[#00e094]">Avail: ${fmt(u.available)}</div></div><div class="flex flex-wrap gap-2"><button type="button" onclick="adminToggleKyc('${u.email}')" class="px-3 py-1.5 rounded-lg bg-[#00e094]/20 text-[#5effcf] font-bold">Toggle KYC</button><button type="button" onclick="adminSetUserStatus('${u.email}','Active')" class="px-3 py-1.5 rounded-lg bg-white/15 font-bold">Active</button><button type="button" onclick="adminSetUserStatus('${u.email}','Blocked')" class="px-3 py-1.5 rounded-lg bg-[#f0c66a]/20 text-[#f0c66a] font-bold">Block</button><button type="button" onclick="adminSetUserStatus('${u.email}','Banned')" class="px-3 py-1.5 rounded-lg bg-rose-500/25 text-rose-200 font-bold">Ban</button></div><div class="flex flex-wrap gap-2"><input id="adm-bal-${key}" type="number" step="0.01" value="${u.available}" class="input-field !w-32 !py-2 font-mono-num" /><input id="adm-reason-${key}" type="text" placeholder="Reason" class="input-field !flex-1 !min-w-[140px] !py-2" /><button type="button" onclick="adminSetBalance('${u.email}')" class="px-4 py-2 rounded-xl bg-[#f0c66a] text-[#040912] font-bold">Set Balance</button></div></div>`;
       }).join('');
     }
 
@@ -1088,38 +777,34 @@
       document.getElementById('header-user-badge').textContent = u.email;
       document.getElementById('stat-avail').textContent = fmt(u.available);
       document.getElementById('stat-pending').textContent = fmt(u.pending);
+      document.getElementById('stat-plans').textContent = String((u.activePlans || []).length);
       document.getElementById('stat-kyc').textContent = u.kyc;
       document.getElementById('stat-status').textContent = u.accountStatus;
+      document.getElementById('plans-balance').textContent = fmt(u.available);
       document.getElementById('aff-count').textContent = String(u.affMembers?.length || 0);
 
-      // Profile tab sync
-      const initials = (u.name || u.email || 'U').slice(0, 2).toUpperCase();
-      document.getElementById('prof-avatar').textContent = initials;
-      document.getElementById('prof-title').textContent = u.name;
-      document.getElementById('prof-email-sub').textContent = u.email;
-      document.getElementById('prof-status-pill').textContent = u.accountStatus;
-      document.getElementById('prof-ip').textContent = u.ip;
-      document.getElementById('prof-device').textContent = u.device;
-      document.getElementById('prof-created').textContent = u.createdAt;
-      const nameInp = document.getElementById('prof-name-input');
-      if (nameInp && document.activeElement !== nameInp) nameInp.value = u.name;
-      document.getElementById('prof-ref-code').value = 'INVX-' + btoa(u.email).replace(/[^A-Z0-9]/gi, '').slice(0, 6).toUpperCase();
-
-      document.getElementById('tx-list').innerHTML = (u.tx || []).length
-        ? u.tx.slice(0, 8).map(t => `<div class="flex justify-between py-2 border-b border-white/10"><span>${t.label} <span class="text-xs text-[#a8b6c8]">(${t.status})</span></span><span class="font-mono-num font-bold text-white">${fmt(t.amount)}</span></div>`).join('')
-        : 'No transactions yet.';
-
-      const drops = [
-        { id: 'welcome5', title: 'Welcome Bonus', reward: 5, need: 0 },
-        { id: 'aff10', title: '10-Affiliate Milestone', reward: 50, need: 10 }
-      ];
-      document.getElementById('airdrops-list').innerHTML = drops.map(d => {
-        const done = !!u.airdrops[d.id];
-        return `<div class="p-4 rounded-2xl bg-[#070d18] border border-white/10 flex items-center justify-between gap-3"><div><div class="font-bold text-white">${d.title} (+${fmt(d.reward)})</div><div class="text-xs text-[#a8b6c8]">Requires ${d.need} verified affiliates</div></div><button type="button" onclick="claimAirdrop('${d.id}',${d.reward},${d.need})" ${done ? 'disabled' : ''} class="px-4 py-2 rounded-xl font-bold ${done ? 'bg-white/10 text-[#a8b6c8]' : 'bg-[#00d094] text-[#050a13]'}">${done ? 'Claimed' : 'Claim'}</button></div>`;
+      // Plans grid with Buy button
+      document.getElementById('plans-grid').innerHTML = PLANS_CATALOG.map(p => {
+        const daily = (p.price * p.dailyPct) / 100;
+        const total = daily * p.days;
+        return `<div class="plan-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between"><span class="font-display text-lg font-bold text-white">${p.name}</span><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#00e094]/20 text-[#5effcf]">${p.badge}</span></div> <div class="font-mono-num text-3xl font-extrabold text-[#f0c66a]">$${p.price}</div>
+            <div class="text-sm text-slate-200">${p.dailyPct}% daily (${fmt(daily)}/day) for${p.days} days</div>
+            <div class="text-xs font-semibold text-[#00e094]">Est. Gross Return: ${fmt(total)}</div>
+          </div>
+          <button type="button" onclick="buyPlan('${p.id}')" class="w-full py-3 rounded-xl bg-[#00e094] hover:bg-[#10f0ad] text-[#040912] font-extrabold text-sm">Buy Plan — ${fmt(p.price)}</button>
+        </div>`;
       }).join('');
-    }
 
-    renderAll();
-  </script>
-</body>
-</html>
+      document.getElementById('active-plans-list').innerHTML = (u.activePlans || []).length
+        ? u.activePlans.map(ap => `<div class="p-4 rounded-xl bg-[#060c17] border border-white/15 flex flex-wrap justify-between gap-2"><div><strong class="text-white">${ap.name}</strong> <span class="text-xs text-slate-300">(${ap.id} •${ap.startedAt})</span></div><div class="font-mono-num text-[#00e094] font-bold">Principal ${fmt(ap.principal)} • +${fmt(ap.dailyReturn)}/day</div></div>`).join('')
+        : 'No active plans purchased yet.';
+
+      // Missions grid with Claim button
+      const claimedCount = Object.values(u.missionsClaimed || {}).filter(Boolean).length;
+      document.getElementById('missions-progress-badge').textContent = `${claimedCount} /${MISSIONS_CATALOG.length} Claimed`;
+      document.getElementById('missions-list').innerHTML = MISSIONS_CATALOG.map(m => {
+        const done = !!(u.missionsClaimed || {})[m.id];
+        return `<div class="p-4 rounded-2xl bg-[#060c17] border border-white/15 flex flex-col justify-between gap-3">
+          <div class="space-y-1"><div class="font-bold text-white">${m.title}</div><div class="text-xs text-slate-300">${m.desc}</div>
