@@ -419,6 +419,10 @@
       { id: "p30_250", name: "Pro 30-Day", price: 250, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% daily • 30-day vault lock" }
     ];
 
+    function esc(s) {
+      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
     let db = { view: "dashboard", loggedIn: false, activeEmail: "", users: {}, notifications: [], support: [] };
     try {
       const saved = localStorage.getItem(KEY);
@@ -595,14 +599,14 @@
       document.getElementById("d-pend").textContent = fmt(usr.pending);
       document.getElementById("d-refs").textContent = String(usr.referrals);
       document.getElementById("d-tx").innerHTML = usr.tx.length
-        ? usr.tx.slice(0, 10).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${x.label}</span><span class="mono">${x.status ? x.status + " • " : ""}${fmt(x.amt)}</span></div>`).join("")
+        ? usr.tx.slice(0, 10).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${esc(x.label)}</span><span class="mono">${x.status ? esc(x.status) + " • " : ""}${fmt(x.amt)}</span></div>`).join("")
         : "No transactions yet.";
 
       const walletTx = (usr.tx || []).filter(x => /deposit|withdrawal|kyc/i.test(x.label || x.type || ""));
       const wh = document.getElementById("wallet-history");
       if (wh) {
         wh.innerHTML = walletTx.length
-          ? walletTx.slice(0, 10).map(x => `<div class="flex justify-between py-1 border-b border-white/10"><span>${x.label}</span><span class="text-amber-300">${x.status || "Pending"} • ${fmt(x.amt)}</span></div>`).join("")
+          ? walletTx.slice(0, 10).map(x => `<div class="flex justify-between py-1 border-b border-white/10"><span>${esc(x.label)}</span><span class="text-amber-300">${esc(x.status || "Pending")} • ${fmt(x.amt)}</span></div>`).join("")
           : "No wallet history yet.";
       }
 
@@ -617,32 +621,32 @@
       }
 
       const kycBox = document.getElementById("kyc-status-box");
-      if (usr.kyc === "Pending Review") kycBox.innerHTML = `<span class="text-amber-300 font-bold">Pending</span> — Proof: ${usr.kycProof || "-"}`;
+      if (usr.kyc === "Pending Review") kycBox.innerHTML = `<span class="text-amber-300 font-bold">Pending</span> — Proof: ${esc(usr.kycProof || "-")}`;
       else if (usr.kyc === "Approved") kycBox.innerHTML = `<span class="text-emerald-400 font-bold">Approved ✓</span> — $10 credited back to balance.`;
       else kycBox.textContent = "Status: Not Verified";
 
       const ownedIds = new Set((usr.plans || []).map(p => p.id));
       document.getElementById("plans-cards").innerHTML = PLANS.map(p => {
         const soldOut = ownedIds.has(p.id);
-        return `<div class="card rounded-2xl p-5 space-y-3 ${soldOut ? "border-rose-400/40" : ""}"><div class="flex justify-between items-center"><span class="font-bold">${p.name}</span><span class="text-[10px] px-2 py-0.5 rounded font-bold ${soldOut ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${soldOut ? "SOLD OUT" : p.isLifetime ? "60-DAY LOCK" : "30-DAY LOCK"}</span></div><div class="text-2xl font-black text-amber-300 mono">${fmt(p.price)}</div><div class="text-xs text-slate-400">${p.desc}</div><button type="button" ${soldOut ? "disabled" : ""} onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold ${soldOut ? "bg-rose-500/20 text-rose-200 cursor-not-allowed" : ok ? "bg-emerald-500 text-[#04110b]" : "bg-white/10 border border-amber-400/40 text-amber-200"}">${soldOut ? "SOLD OUT (Owned)" : ok ? `Buy Plan (${p.commissionPct}%)` : "🔒 Verify $10 KYC to Buy"}</button></div>`;
+        return `<div class="card rounded-2xl p-5 space-y-3 ${soldOut ? "border-rose-400/40" : ""}"><div class="flex justify-between items-center"><span class="font-bold">${esc(p.name)}</span><span class="text-[10px] px-2 py-0.5 rounded font-bold ${soldOut ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${soldOut ? "SOLD OUT" : p.isLifetime ? "60-DAY LOCK" : "30-DAY LOCK"}</span></div><div class="text-2xl font-black text-amber-300 mono">${fmt(p.price)}</div><div class="text-xs text-slate-400">${esc(p.desc)}</div><button type="button" ${soldOut ? "disabled" : ""} onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold ${soldOut ? "bg-rose-500/20 text-rose-200 cursor-not-allowed" : ok ? "bg-emerald-500 text-[#04110b]" : "bg-white/10 border border-amber-400/40 text-amber-200"}">${soldOut ? "SOLD OUT (Owned)" : ok ? `Buy Plan (${p.commissionPct}%)` : "🔒 Verify $10 KYC to Buy"}</button></div>`;
       }).join("");
 
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById("my-plans-box").innerHTML = (usr.plans || []).length ? usr.plans.map((p, idx) => {
         const pct = p.isLifetime ? 10 : 8, lockDays = p.isLifetime ? 60 : 30, dailyReward = +(p.price * (pct / 100)).toFixed(2), claimedToday = p.lastClaimDate === today;
-        return `<div class="p-4 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${p.name}</span><span class="text-rose-300">SOLD OUT</span></div><div class="text-slate-400">Commission: <strong class="text-emerald-300">${pct}%</strong> • Lock: <strong class="text-sky-300">${lockDays}d</strong> • Daily: <strong class="text-amber-300">${fmt(dailyReward)}</strong></div><button type="button" ${claimedToday ? "disabled" : ""} onclick="claimPlanDaily(${idx},${dailyReward},${lockDays})" class="w-full py-2 rounded-lg text-xs font-extrabold ${claimedToday ? "bg-white/10 text-slate-400" : "bg-emerald-500 text-[#04110b]"}">${claimedToday ? "Claimed Today ✓" : "Claim to Vault"}</button></div>`;
+        return `<div class="p-4 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${esc(p.name)}</span><span class="text-rose-300">SOLD OUT</span></div><div class="text-slate-400">Commission: <strong class="text-emerald-300">${pct}%</strong> • Lock: <strong class="text-sky-300">${lockDays}d</strong> • Daily: <strong class="text-amber-300">${fmt(dailyReward)}</strong></div><button type="button" ${claimedToday ? "disabled" : ""} onclick="claimPlanDaily(${idx},${dailyReward},${lockDays})" class="w-full py-2 rounded-lg text-xs font-extrabold ${claimedToday ? "bg-white/10 text-slate-400" : "bg-emerald-500 text-[#04110b]"}">${claimedToday ? "Claimed Today ✓" : "Claim to Vault"}</button></div>`;
       }).join("") : "No active plan yet.";
 
       document.getElementById("vault-total-badge").textContent = fmt(usr.vaultBalance);
       const now = Date.now();
-      document.getElementById("vault-items-box").innerHTML = (usr.vaultItems || []).length ? usr.vaultItems.map(v => `<div class="flex justify-between items-center p-2.5 rounded-xl bg-[#080b0a] border border-white/10"><span>${v.planName}</span><span class="text-sky-300">${fmt(v.amount)} • ${Math.max(0, Math.ceil((v.unlockAt - now) / 86400000))}d left</span></div>`).join("") : "No locked vault rewards yet.";
+      document.getElementById("vault-items-box").innerHTML = (usr.vaultItems || []).length ? usr.vaultItems.map(v => `<div class="flex justify-between items-center p-2.5 rounded-xl bg-[#080b0a] border border-white/10"><span>${esc(v.planName)}</span><span class="text-sky-300">${fmt(v.amount)} • ${Math.max(0, Math.ceil((v.unlockAt - now) / 86400000))}d left</span></div>`).join("") : "No locked vault rewards yet.";
 
       document.getElementById("aff-link-input").value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(usr.refCode)}`;
       document.getElementById("aff-input").value = usr.refCode;
       document.getElementById("aff-stats").textContent = `Referrals: ${usr.referrals} • Referral Boost Active`;
 
       const myTickets = (db.support || []).filter(t => t.email === db.activeEmail);
-      document.getElementById("sup-list").innerHTML = myTickets.length ? myTickets.map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-1"><div class="flex justify-between font-bold"><span>${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div>${t.reply ? `<div class="text-emerald-300 pt-1 border-t border-white/10">Admin Reply: ${t.reply}</div>` : ""}</div>`).join("") : "No support tickets yet.";
+      document.getElementById("sup-list").innerHTML = myTickets.length ? myTickets.map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-1"><div class="flex justify-between font-bold"><span>${esc(t.subject)}</span><span class="text-sky-300">${esc(t.status)}</span></div><div class="text-slate-300">${esc(t.message)}</div>${t.reply ? `<div class="text-emerald-300 pt-1 border-t border-white/10">Admin Reply: ${esc(t.reply)}</div>` : ""}</div>`).join("") : "No support tickets yet.";
 
       updateSpinUi();
       renderOtcLists();
@@ -674,31 +678,7 @@
 
     async function submitWalletRequest(type, amount, meta, statusBoxId, successMsg) {
       const usr = u(); if (!usr) return;
-      const reqId = "REQ-" + Date.now();
-      const signedAmt = type === "WITHDRAWAL" ? -amount : amount;
-
-      if (type === "DEPOSIT") {
-        usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
-      } else if (type === "WITHDRAWAL") {
-        usr.available = +(Number(usr.available || 0) - amount).toFixed(2);
-        usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
-      } else if (type === "KYC") {
-        usr.kyc = "Pending Review";
-        usr.kycProof = meta;
-        usr.kycRefundable = 10;
-        usr.pending = +(Number(usr.pending || 0) + 10).toFixed(2);
-      }
-
-      usr.tx.unshift({ id: reqId, type, status: "Pending", label: `${type} Pending (${meta})`, amt: signedAmt, at: new Date().toISOString() });
-      db.notifications.unshift({ id: reqId, type, email: db.activeEmail, amount, meta, status: "Pending", createdAt: new Date().toISOString() });
-
       const box = document.getElementById(statusBoxId);
-      if (box) {
-        box.classList.remove("hidden");
-        box.innerHTML = `<div><strong>${type} Pending</strong> — $${Number(amount).toFixed(2)}</div><div class="text-slate-200 mt-0.5">Status: Pending • Ref: ${meta}</div>`;
-      }
-
-      saveLocal(); render(); toast(successMsg);
 
       try {
         const r = await fetch("/api/wallet/request", {
@@ -706,14 +686,34 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ email: db.activeEmail, type, amount, meta })
         });
-        if (r.ok) {
-          const d = await r.json();
-          if (d.user) db.users[db.activeEmail] = d.user;
-          if (Array.isArray(d.notifications)) db.notifications = d.notifications;
-          saveLocal(); render();
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return toast(d.error || "Request failed");
+
+        if (d.user) db.users[db.activeEmail] = d.user;
+        if (Array.isArray(d.notifications)) db.notifications = d.notifications;
+        if (box) {
+          box.classList.remove("hidden");
+          box.innerHTML = `<div><strong>${esc(type)} Pending</strong> — $${Number(amount).toFixed(2)}</div><div class="text-slate-200 mt-0.5">Status: Pending • Ref: ${esc(meta)}</div>`;
         }
+        saveLocal(); render(); toast(successMsg);
       } catch {
+        const reqId = "REQ-" + Date.now();
+        const signedAmt = type === "WITHDRAWAL" ? -amount : amount;
+        if (type === "DEPOSIT") usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
+        else if (type === "WITHDRAWAL") {
+          usr.available = +(Number(usr.available || 0) - amount).toFixed(2);
+          usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
+        } else if (type === "KYC") {
+          usr.kyc = "Pending Review"; usr.kycProof = meta; usr.kycRefundable = 10;
+          usr.pending = +(Number(usr.pending || 0) + 10).toFixed(2);
+        }
+        usr.tx.unshift({ id: reqId, type, status: "Pending", label: `${type} Pending (${meta})`, amt: signedAmt, at: new Date().toISOString() });
         pendingNotifs.push({ type, amount, meta });
+        if (box) {
+          box.classList.remove("hidden");
+          box.innerHTML = `<div><strong>${esc(type)} Pending (Offline)</strong> — $${Number(amount).toFixed(2)}</div><div class="text-slate-200 mt-0.5">Status: Pending • Ref: ${esc(meta)}</div>`;
+        }
+        saveLocal(); render(); toast(successMsg);
         syncServer();
       }
     }
@@ -752,11 +752,21 @@
       const subject = (document.getElementById("sup-subject").value || "Support").trim();
       const message = (document.getElementById("sup-msg").value || "").trim();
       if (!message) return toast("Write a message");
-      const localTicket = { id: "SUP-" + Date.now().toString().slice(-5), email: db.activeEmail, subject, message, reply: "", status: "Open" };
-      db.support = [localTicket, ...(db.support || [])];
+      try {
+        const r = await fetch("/api/support", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: db.activeEmail, subject, message })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) return toast(d.error || "Support failed");
+        if (d.ticket) db.support = [d.ticket, ...(db.support || [])];
+      } catch {
+        const localTicket = { id: "SUP-" + Date.now().toString().slice(-5), email: db.activeEmail, subject, message, reply: "", status: "Open" };
+        db.support = [localTicket, ...(db.support || [])];
+      }
       document.getElementById("sup-msg").value = "";
       saveLocal(); render();
-      try { await fetch("/api/support", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email: db.activeEmail, subject, message }) }); } catch {}
       toast("Sent to Support Center");
     };
 
@@ -831,8 +841,8 @@
       const list = getOtcList(), now = Date.now();
       const active = list.filter(t => t.status === "OPEN");
       const closed = list.filter(t => t.status !== "OPEN");
-      document.getElementById("otc-active-box").innerHTML = active.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.pair || "OTC"} ${t.dir} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${Math.max(0, Math.ceil((Number(t.expiresAt || now) - now) / 1000))}s left</div>`).join("");
-      document.getElementById("otc-trades").innerHTML = closed.length ? closed.slice(0, 20).map(t => `<div class="${t.status === "WIN" ? "text-emerald-400" : "text-rose-400"} mono">${t.pair ? t.pair + " • " : ""}${t.dir} $${Number(t.amt).toFixed(2)} @ ${Number(t.entry).toFixed(5)} → ${t.status} ${t.status === "WIN" ? `+$${Number(t.pnl).toFixed(2)}` : `-$${Number(t.amt).toFixed(2)}`}</div>`).join("") : "No trades yet.";
+      document.getElementById("otc-active-box").innerHTML = active.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${esc(t.pair || "OTC")} ${esc(t.dir)} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${Math.max(0, Math.ceil((Number(t.expiresAt || now) - now) / 1000))}s left</div>`).join("");
+      document.getElementById("otc-trades").innerHTML = closed.length ? closed.slice(0, 20).map(t => `<div class="${t.status === "WIN" ? "text-emerald-400" : "text-rose-400"} mono">${t.pair ? esc(t.pair) + " • " : ""}${esc(t.dir)} $${Number(t.amt).toFixed(2)} @ ${Number(t.entry).toFixed(5)} → ${esc(t.status)} ${t.status === "WIN" ? `+$${Number(t.pnl).toFixed(2)}` : `-$${Number(t.amt).toFixed(2)}`}</div>`).join("") : "No trades yet.";
     }
 
     function updatePayoutPreview() { const amt = parseFloat(document.getElementById("otc-amt").value) || 0; document.getElementById("otc-payout-amt").textContent = fmt(amt * 1.94); }
@@ -995,18 +1005,21 @@
       const totalBet = livePlayers.reduce((s, p) => s + Number(p.bet || 0), 0);
       const outCount = livePlayers.filter(p => p.status === "OUT").length;
       document.getElementById("crash-stats-summary").textContent = `${livePlayers.length} live • $${totalBet.toFixed(2)} • ${outCount} out`;
-      document.getElementById("crash-top-ticker").innerHTML = livePlayers.slice(0, 6).map(p => `<div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 shrink-0">${p.user}: $${p.bet.toFixed(2)} → <span class="${p.status === "OUT" ? "text-emerald-400" : p.status === "LOSS" ? "text-rose-400" : "text-amber-300"}">${p.outMult ? p.outMult + "x" : p.status}</span></div>`).join("");
+      document.getElementById("crash-top-ticker").innerHTML = livePlayers.slice(0, 6).map(p => `<div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 shrink-0">${esc(p.user)}: $${p.bet.toFixed(2)} → <span class="${p.status === "OUT" ? "text-emerald-400" : p.status === "LOSS" ? "text-rose-400" : "text-amber-300"}">${p.outMult ? p.outMult + "x" : esc(p.status)}</span></div>`).join("");
       document.getElementById("crash-mult").textContent = cPhase === "CD" ? `${cCd}s` : cMult.toFixed(2) + "x";
       document.getElementById("crash-phase").textContent = cPhase === "FLY" ? "FLYING" : `COOLDOWN ${cCd}s`;
       document.getElementById("crash-hist").innerHTML = cHist.map(x => `<span class="px-2 py-0.5 rounded-full ${x <= 1.2 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${x.toFixed(2)}x</span>`).join("");
-      document.getElementById("crash-live-list").innerHTML = livePlayers.map(p => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111715]"><span>${p.user}</span><span>$${p.bet.toFixed(2)}</span><span>${p.outMult ? p.outMult + "x" : p.status}</span></div>`).join("");
+      document.getElementById("crash-live-list").innerHTML = livePlayers.map(p => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111715]"><span>${esc(p.user)}</span><span>$${p.bet.toFixed(2)}</span><span>${p.outMult ? p.outMult + "x" : esc(p.status)}</span></div>`).join("");
     }, 180);
 
     async function loadAdmin() {
       let users = Object.values(db.users), notifs = db.notifications || [], support = db.support || [];
       try {
         const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "" } });
-        if (r.ok) {
+        if (r.status === 401) {
+          window.__adminPass = "";
+          toast("Admin password required");
+        } else if (r.ok) {
           const d = await r.json();
           users = d.users || users;
           notifs = d.notifications || notifs;
@@ -1017,16 +1030,16 @@
         }
       } catch {}
       document.getElementById("admin-badge").textContent = String(notifs.filter(n => n.status === "Pending").length);
-      document.getElementById("adm-user-select").innerHTML = users.map(x => `<option value="${x.email}">${x.email} (${x.uid})</option>`).join("");
-      document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 30).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${n.type}</strong> • ${n.email} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${n.meta || ""} • <span class="text-slate-400">${n.status}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${n.id}','${n.email}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${n.id}','${n.email}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
-      document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 20).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${t.email} • ${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div><div class="flex gap-2"><input id="rep-${t.id}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${t.reply || ""}" /><button onclick="admReply('${t.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
-      document.getElementById("adm-users-tbody").innerHTML = users.map(x => `<tr><td class="py-2 pr-3">${x.email} (${x.uid})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-sky-300">${fmt(x.vaultBalance)}</td><td class="py-2 pr-3 text-amber-300">${fmt(x.totalDeposited)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${x.status || "Active"}</td><td class="py-2 pr-3">${x.lastIp || "-"}</td><td class="py-2 pr-3">${x.lastDevice || "-"}</td><td class="py-2">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td></tr>`).join("");
+      document.getElementById("adm-user-select").innerHTML = users.map(x => `<option value="${esc(x.email)}">${esc(x.email)} (${esc(x.uid)})</option>`).join("");
+      document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 30).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${esc(n.type)}</strong> • ${esc(n.email)} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${esc(n.meta || "")} • <span class="text-slate-400">${esc(n.status)}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${esc(n.id)}','${esc(n.email)}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${esc(n.id)}','${esc(n.email)}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
+      document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 20).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${esc(t.email)} • ${esc(t.subject)}</span><span class="text-sky-300">${esc(t.status)}</span></div><div class="text-slate-300">${esc(t.message)}</div><div class="flex gap-2"><input id="rep-${esc(t.id)}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${esc(t.reply || "")}" /><button onclick="admReply('${esc(t.id)}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
+      document.getElementById("adm-users-tbody").innerHTML = users.map(x => `<tr><td class="py-2 pr-3">${esc(x.email)} (${esc(x.uid)})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-sky-300">${fmt(x.vaultBalance)}</td><td class="py-2 pr-3 text-amber-300">${fmt(x.totalDeposited)}</td><td class="py-2 pr-3 text-amber-300">${esc(x.kyc)}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${esc(x.status || "Active")}</td><td class="py-2 pr-3">${esc(x.lastIp || "-")}</td><td class="py-2 pr-3">${esc(x.lastDevice || "-")}</td><td class="py-2">${x.lastLogin ? esc(new Date(x.lastLogin).toLocaleString()) : "-"}</td></tr>`).join("");
     }
-    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action, notifId }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; if (Array.isArray(d.notifications)) db.notifications = d.notifications; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
-    window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); } catch {} loadAdmin(); toast("Reply saved"); };
+    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action, notifId }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; if (Array.isArray(d.notifications)) db.notifications = d.notifications; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
+    window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } } catch {} loadAdmin(); toast("Reply saved"); };
     document.getElementById("adm-refresh-btn").onclick = loadAdmin;
-    document.getElementById("adm-set-bal").onclick = async () => { const email = document.getElementById("adm-user-select").value; const bal = parseFloat(document.getElementById("adm-bal").value) || 0; const t = ensureUser(email); if (!t) return; t.available = bal; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); } catch {} loadAdmin(); pullServerUser(); toast("Balance updated"); };
-    document.getElementById("adm-ban-btn").onclick = async () => { const email = document.getElementById("adm-user-select").value; const t = ensureUser(email); if (!t) return; t.status = t.status === "Banned" ? "Active" : "Banned"; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "toggle_ban" }) }); } catch {} loadAdmin(); pullServerUser(); toast("Ban updated"); };
+    document.getElementById("adm-set-bal").onclick = async () => { const email = document.getElementById("adm-user-select").value; const bal = parseFloat(document.getElementById("adm-bal").value) || 0; const t = ensureUser(email); if (!t) return; t.available = bal; saveLocal(); try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } } catch {} loadAdmin(); pullServerUser(); toast("Balance updated"); };
+    document.getElementById("adm-ban-btn").onclick = async () => { const email = document.getElementById("adm-user-select").value; const t = ensureUser(email); if (!t) return; t.status = t.status === "Banned" ? "Active" : "Banned"; saveLocal(); try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "toggle_ban" }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } } catch {} loadAdmin(); pullServerUser(); toast("Ban updated"); };
 
     async function sendOtp(email) {
       if (!email.includes("@")) { toast("Valid email required"); return false; }
