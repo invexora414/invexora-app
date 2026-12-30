@@ -367,7 +367,8 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-extrabold"></div>
 
   <script>
-    const KEY = "invexora_v9";
+    // স্থায়ী KEY — যাতে আপডেট দিলেও ডেটা না হারায়
+    const KEY = "invexora_v8";
     const PLANS = [
       { id: "life500", name: "Lifetime VIP Plan", price: 500, isLifetime: true, baseCommissionPct: 20, desc: "Lifetime access • 20%+ daily commission" },
       { id: "p30_50", name: "Starter 30-Day", price: 50, isLifetime: false, baseCommissionPct: 20, desc: "30-day plan • 20% minimum commission" },
@@ -376,7 +377,15 @@
     ];
 
     let db = { view: "dashboard", loggedIn: true, activeEmail: "mraktim616@gmail.com", users: {}, notifications: [], support: [] };
-    try { db = Object.assign(db, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch {}
+    // পুরনো ভার্সনের (v8, v9, v7) যেকোনো ডেটা অটো-মাইগ্রেশন
+    try {
+      const saved =
+        localStorage.getItem(KEY) ||
+        localStorage.getItem("invexora_v9") ||
+        localStorage.getItem("invexora_v7") ||
+        "{}";
+      db = Object.assign(db, JSON.parse(saved));
+    } catch {}
 
     // URL ?ref=INVX-... অটো-ফিল
     const urlRef = new URLSearchParams(location.search).get("ref");
@@ -409,7 +418,15 @@
         const r = await fetch("/api/state/user?email=" + encodeURIComponent(db.activeEmail));
         if (r.ok) {
           const d = await r.json();
-          if (d.user) db.users[db.activeEmail] = d.user;
+          if (d.user) {
+            const localU = ensureUser(db.activeEmail);
+            // সার্ভার যদি রিসেট হয়ে $0.00 দেখায়, তাহলে লোকাল ব্যালেন্স ওভাররাইট করবে না
+            const keepLocalBal = (Number(d.user.available || 0) === 0 && Number(localU.available || 0) > 0 && (d.user.tx || []).length === 0);
+            db.users[db.activeEmail] = keepLocalBal
+              ? { ...d.user, ...localU }
+              : { ...localU, ...d.user };
+            if (keepLocalBal) syncServer();
+          }
           if (Array.isArray(d.support)) db.support = d.support;
           saveLocal(); render();
         }
@@ -642,7 +659,6 @@
         ctx.fillRect(x + 2, Math.min(yOf(k.o), yOf(k.c)), Math.max(3, w - 5), Math.max(2, Math.abs(yOf(k.c) - yOf(k.o))));
       });
 
-      // প্রতিটি অ্যাক্টিভ ট্রেডের জন্য গ্রিন (CALL) বা রেড (PUT) এন্ট্রি লাইন
       for (const t of activeTrades) {
         const ty = yOf(t.entry);
         const isCall = t.dir === "CALL";
@@ -693,7 +709,6 @@
       const plotW = 960 - 140;
       const entryX = 12 + (candles.length - 1) * (plotW / candles.length);
       otcTradeCount += 1;
-      // সাইকোলজিকাল অ্যালগরিদম: ~22% ট্রেডে প্রফিট, বাকি ~78% লস (যাতে প্যাটার্ন ধরা না যায়)
       const plannedWin = (otcTradeCount % 5 === 0) || Math.random() < 0.14;
       activeTrades.push({ id: Date.now() + Math.random(), dir, amt, entry, entryX, rem: exp, plannedWin });
       usr.tx.unshift({ label: `OTC ${dir} Opened`, amt: -amt });
@@ -759,13 +774,11 @@
       const r = Math.random();
       if (!hasBet) {
         noBetStreak += 1;
-        // বেট না করলে মাঝে মাঝে অনেক দূর যাবে, কিন্তু প্রতিবার না
         if (noBetStreak >= 2 && r < 0.55) return +(15 + Math.random() * 55).toFixed(2);
         return r < 0.35 ? +(1.12 + Math.random() * 1.4).toFixed(2) : +(5.5 + Math.random() * 18).toFixed(2);
       }
       noBetStreak = 0;
       userRoundCount += 1;
-      // ইউজার বেট নিলে সাইকোলজিকাল র‍্যান্ডম সিগন্যাল: মাঝে মাঝে 5x-11x স্পাইক, অধিকাংশ সময় অল্পতে ক্র্যাশ
       if (userRoundCount % 6 === 0 || r < 0.11) return +(5.2 + Math.random() * 6.5).toFixed(2);
       if (r < 0.36) return 1.00;
       if (r < 0.76) return +(1.09 + Math.random() * 0.62).toFixed(2);
