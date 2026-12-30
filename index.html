@@ -869,11 +869,23 @@
       updateSpinUi(); renderOtcLists(); drawOtc();
     }, 1000);
 
-    // Aviator
+    // Aviator (70% loss / 30% profit bias on user bets)
     let cPhase = "CD", cCd = 10, cTick = 0, cMult = 1.0, cCrash = 2.5, cHist = [1.02, 4.8, 1.15, 2.3, 1.00];
     let cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } };
     const NAMES = ["ar***1", "ix***4", "tr***7", "mk***2", "nv***9", "rd***5", "al***8", "fx***3"];
     let livePlayers = Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.5 + Math.random() * 20).toFixed(2), target: +(1.15 + Math.random() * 4).toFixed(2), status: "BET", outMult: null, pnl: 0 }));
+
+    function pickAviatorCrash() {
+      const hasUserBet = (cSlots[1].bet > 0 && !cSlots[1].out) || (cSlots[2].bet > 0 && !cSlots[2].out);
+      if (hasUserBet) {
+        if (Math.random() < 0.70) {
+          return +(1.05 + Math.random() * 0.40).toFixed(2); // 70% loss zone (1.05x - 1.45x)
+        }
+        return +(1.80 + Math.random() * 3.70).toFixed(2); // 30% profit zone (1.80x - 5.50x)
+      }
+      return +(1.10 + Math.random() * 6.00).toFixed(2);
+    }
+
     function handleAviator(s) {
       const usr = u(); if (!usr) return;
       if (cPhase === "FLY" && cSlots[s].bet > 0 && !cSlots[s].out) { cSlots[s].out = true; const win = +(cSlots[s].bet * cMult).toFixed(2); usr.available = +(usr.available + win).toFixed(2); saveLocal(); syncServer(); render(); return toast(`Cash out ${fmt(win)}`); }
@@ -904,7 +916,7 @@
         if (cTick >= 1000) {
           cTick = 0; cCd -= 1;
           if (cCd <= 0) {
-            cCrash = +(1.1 + Math.random() * 6).toFixed(2); cMult = 1.00; cPhase = "FLY";
+            cCrash = pickAviatorCrash(); cMult = 1.00; cPhase = "FLY";
             livePlayers = livePlayers.filter(x => x.isMe).concat(Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.5 + Math.random() * 20).toFixed(2), target: +(1.15 + Math.random() * 4).toFixed(2), status: "BET", outMult: null, pnl: 0 })));
           }
         }
@@ -1050,4 +1062,3 @@
   </script>
 </body>
 </html>
-
