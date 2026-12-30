@@ -61,6 +61,8 @@ function ensureUser(email, name = "Member", req = null) {
       email: k,
       available: 0,
       pending: 0,
+      vaultBalance: 0,
+      vaultItems: [],
       kycRefundable: 0,
       kyc: "Not Verified",
       kycProof: "",
@@ -75,6 +77,8 @@ function ensureUser(email, name = "Member", req = null) {
       loginHistory: []
     };
   }
+  if (!Array.isArray(state.users[k].vaultItems)) state.users[k].vaultItems = [];
+  if (typeof state.users[k].vaultBalance !== "number") state.users[k].vaultBalance = 0;
   return state.users[k];
 }
 
@@ -188,12 +192,15 @@ app.post("/api/state/sync", (req, res) => {
     }
   }
 
-  // সার্ভারের Approved KYC, ব্যালেন্স ও প্ল্যান নিরাপদ রাখা
   const kycFinal = prev.kyc === "Approved" && incoming.kyc !== "Pending Review" ? "Approved" : (incoming.kyc || prev.kyc);
   const safeAvailable = (Number(incoming.available || 0) === 0 && Number(prev.available || 0) > 0 && (incoming.tx || []).length === 0)
     ? prev.available
     : Number(incoming.available ?? prev.available);
   const safePlans = (Array.isArray(incoming.plans) && incoming.plans.length > 0) ? incoming.plans : prev.plans;
+  const safeVaultItems = Array.isArray(incoming.vaultItems) ? incoming.vaultItems : prev.vaultItems;
+  const safeVaultBalance = typeof incoming.vaultBalance === "number"
+    ? incoming.vaultBalance
+    : +safeVaultItems.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
 
   state.users[email] = {
     ...prev,
@@ -202,6 +209,8 @@ app.post("/api/state/sync", (req, res) => {
     uid: prev.uid,
     refCode: prev.refCode,
     available: safeAvailable,
+    vaultItems: safeVaultItems,
+    vaultBalance: safeVaultBalance,
     plans: safePlans,
     kyc: kycFinal,
     lastIp: prev.lastIp,
@@ -213,7 +222,6 @@ app.post("/api/state/sync", (req, res) => {
   res.json({ ok: true, user: state.users[email] });
 });
 
-// Support Center endpoints
 app.get("/api/support", (req, res) => {
   const email = String(req.query.email || "").toLowerCase().trim();
   const list = email ? state.support.filter(t => t.email === email) : state.support;
@@ -275,6 +283,14 @@ app.post("/api/admin/mutate", (req, res) => {
     target.tx.unshift({ label: "KYC Approved ($10 Credited Back)", amt: refund });
   } else if (action === "set_balance") {
     target.available = Math.max(0, Number(balance || 0));
+  } else if (action === "settle_vault") {
+    const vb = Number(target.vaultBalance || 0);
+    if (vb > 0) {
+      target.available = +(Number(target.available || 0) + vb).toFixed(2);
+      target.vaultBalance = 0;
+      target.vaultItems = [];
+      target.tx.unshift({ label: "Admin Settled Vault → Real Balance", amt: vb });
+    }
   } else if (action === "add_ref") {
     target.referrals = Number(target.referrals || 0) + 1;
     target.available = +(Number(target.available || 0) + 2).toFixed(2);
