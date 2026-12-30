@@ -8,27 +8,6 @@ app.use(express.json());
 
 const ADMIN_PASS = process.env.ADMIN_PASS || "raktim";
 const DB_FILE = path.join(__dirname, "db.json");
-const ADMIN_URL = (process.env.ADMIN_URL || process.env.ADMIN_PANEL_URL || "https://invexora-app.onrender.com/").trim();
-
-async function sendTelegramAlert(text) {
-  const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
-  const chatId = (process.env.ADMIN_TELEGRAM_CHAT_ID || "").trim();
-  if (!token || !chatId) return;
-
-  try {
-    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text,
-        disable_web_page_preview: true
-      })
-    });
-  } catch (err) {
-    console.error("[TG ALERT ERROR]", err.message);
-  }
-}
 
 let state = { users: {}, otps: {}, notifications: [], support: [] };
 if (fs.existsSync(DB_FILE)) {
@@ -105,10 +84,7 @@ function pushNotif(type, email, amount, meta = "") {
     status: "Pending",
     createdAt: new Date().toISOString()
   });
-  state.notifications = state.notifications.slice(0, 250);
-  sendTelegramAlert(
-    `📥 ${type} Pending\nUser: ${cleanEmail}\nAmount: $${amt.toFixed(2)}\nRef: ${meta || "-"}\nAdmin: ${ADMIN_URL}`
-  );
+  state.notifications = state.notifications.slice(0, 300);
 }
 
 async function sendViaBrevo(toEmail, code) {
@@ -242,7 +218,7 @@ app.post("/api/auth/verify-otp", (req, res) => {
       u.referredBy = refCode;
       referrer.referrals = Number(referrer.referrals || 0) + 1;
       referrer.available = +(Number(referrer.available || 0) + 2).toFixed(2);
-      referrer.tx.unshift({ label: `Referral Bonus from ${u.uid}`, amt: 2 });
+      referrer.tx.unshift({ label: `Referral Bonus from ${u.uid}`, amt: 2, status: "Approved" });
     }
   }
 
@@ -252,10 +228,6 @@ app.post("/api/auth/verify-otp", (req, res) => {
   u.loginHistory.unshift({ ip, device, at: u.lastLogin });
   u.loginHistory = u.loginHistory.slice(0, 40);
   saveDb();
-
-  sendTelegramAlert(
-    `🔐 User Login\nEmail: ${email}\nIP: ${ip}\nDevice: ${device}\nAdmin: ${ADMIN_URL}`
-  );
 
   res.json({ ok: true, ip, device, user: u });
 });
@@ -289,6 +261,50 @@ app.post("/api/state/sync", (req, res) => {
   res.json({ ok: true, user: state.users[email] });
 });
 
+app.post("/api/wallet/request", (req, res) => {
+  const email = String(req.body.email || "").toLowerCase().trim();
+  const type = String(req.body.type || "").toUpperCase().trim();
+  const amount = Number(req.body.amount || 0);
+  const meta = String(req.body.meta || "").trim();
+
+  if (!email || !state.users[email]) return res.status(401).json({ error: "Authentication required" });
+  if (!["DEPOSIT", "WITHDRAWAL", "KYC"].includes(type) || amount <= 0) {
+    return res.status(400).json({ error: "Invalid request" });
+  }
+
+  const target = state.users[email];
+  const reqId = "REQ-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+
+  if (type === "DEPOSIT") {
+    target.pending = +(Number(target.pending || 0) + amount).toFixed(2);
+    target.tx.unshift({ id: reqId, type: "DEPOSIT", status: "Pending", label: `Deposit Pending (${meta || "No Ref"})`, amt: amount, at: new Date().toISOString() });
+  } else if (type === "WITHDRAWAL") {
+    if (!target.hasDeposited && Number(target.totalDeposited || 0) <= 0) {
+      return res.status(400).json({ error: "Deposit required before withdrawal" });
+    }
+    if (Number(target.available || 0) < amount) {
+      return res.status(400).json({ error: "Insufficient balance" });
+    }
+    target.available = +(Number(target.available || 0) - amount).toFixed(2);
+    target.pending = +(Number(target.pending || 0) + amount).toFixed(2);
+    target.tx.unshift({ id: reqId, type: "WITHDRAWAL", status: "Pending", label: `Withdrawal Pending (${meta || "No Addr"})`, amt: -amount, at: new Date().toISOString() });
+  } else if (type === "KYC") {
+    target.kyc = "Pending Review";
+    target.kycProof = meta;
+    target.kycRefundable = 10;
+    target.pending = +(Number(target.pending || 0) + 10).toFixed(2);
+    target.tx.unshift({ id: reqId, type: "KYC", status: "Pending", label: `KYC Pending (${meta})`, amt: 10, at: new Date().toISOString() });
+  }
+
+  const notif = { id: reqId, type, email, amount, meta, status: "Pending", createdAt: new Date().toISOString() };
+  state.notifications.unshift(notif);
+  state.notifications = state.notifications.slice(0, 300);
+  target.tx = target.tx.slice(0, 100);
+  saveDb();
+
+  res.json({ ok: true, notif, user: target, notifications: state.notifications });
+});
+
 app.post("/api/support", (req, res) => {
   const email = String(req.body.email || "").toLowerCase().trim();
   const subject = String(req.body.subject || "General Support").trim();
@@ -298,11 +314,6 @@ app.post("/api/support", (req, res) => {
   state.support.unshift(ticket);
   state.support = state.support.slice(0, 300);
   saveDb();
-
-  sendTelegramAlert(
-    `🆘 Support Ticket\nUser: ${email}\nSubject: ${subject}\nAdmin: ${ADMIN_URL}`
-  );
-
   res.json({ ok: true, ticket });
 });
 
@@ -333,13 +344,15 @@ app.post("/api/admin/mutate", (req, res) => {
         target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
         target.totalDeposited = +(Number(target.totalDeposited || 0) + Number(n.amount || 0)).toFixed(2);
         target.hasDeposited = true;
-        target.tx.unshift({ label: `Deposit Approved (${n.meta || ""})`, amt: n.amount });
+        target.tx.unshift({ id: n.id, type: "DEPOSIT", status: "Approved", label: `Deposit Approved (${n.meta || ""})`, amt: n.amount, at: new Date().toISOString() });
       } else if (n.type === "WITHDRAWAL") {
         if (!target.hasDeposited && Number(target.totalDeposited || 0) <= 0) {
           n.status = "Rejected";
+          target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
           target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
         } else {
-          target.tx.unshift({ label: `Withdrawal Approved (${n.meta || ""})`, amt: -n.amount });
+          target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
+          target.tx.unshift({ id: n.id, type: "WITHDRAWAL", status: "Approved", label: `Withdrawal Approved (${n.meta || ""})`, amt: -n.amount, at: new Date().toISOString() });
         }
       } else if (n.type === "KYC") {
         const refund = Number(target.kycRefundable || 10);
@@ -347,7 +360,7 @@ app.post("/api/admin/mutate", (req, res) => {
         target.pending = Math.max(0, Number(target.pending || 0) - refund);
         target.available = +(Number(target.available || 0) + refund).toFixed(2);
         target.kycRefundable = 0;
-        target.tx.unshift({ label: "KYC Approved ($10 Credited Back)", amt: refund });
+        target.tx.unshift({ id: n.id, type: "KYC", status: "Approved", label: "KYC Approved ($10 Credited Back)", amt: refund, at: new Date().toISOString() });
       }
     }
   } else if (action === "reject_notif" && notifId) {
@@ -355,7 +368,10 @@ app.post("/api/admin/mutate", (req, res) => {
     if (n && n.status === "Pending") {
       n.status = "Rejected";
       if (n.type === "DEPOSIT") target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
-      if (n.type === "WITHDRAWAL") target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
+      if (n.type === "WITHDRAWAL") {
+        target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
+        target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
+      }
     }
   }
 
