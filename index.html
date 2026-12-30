@@ -312,6 +312,7 @@
           <input id="dep-amt" type="number" min="10" value="20" class="field mono" />
           <input id="dep-ref" class="field" placeholder="Binance TxID / Order ID" />
           <button type="button" id="dep-btn" class="w-full py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Submit Deposit</button>
+          <div id="dep-status-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-xs text-amber-200 mono"></div>
         </div>
         <div class="panel rounded-2xl p-6 space-y-3">
           <h2 class="text-lg font-extrabold text-amber-300">Withdraw USDT</h2>
@@ -670,7 +671,12 @@
       if (amt < 10 || !ref) return toast("Min $10 & TxID");
       usr.pending = +(usr.pending + amt).toFixed(2);
       pendingNotifs.push({ type: "DEPOSIT", amount: amt, meta: ref });
-      saveLocal(); syncServer(); render(); toast("Deposit sent to Admin");
+      const box = document.getElementById("dep-status-box");
+      if (box) {
+        box.classList.remove("hidden");
+        box.innerHTML = `<div><strong>Deposit pending</strong> — $${amt.toFixed(2)}</div><div class="text-slate-200 mt-0.5">Your deposit will be completed within 5–30 minutes.</div>`;
+      }
+      saveLocal(); syncServer(); render(); toast("Deposit pending");
     };
     document.getElementById("wd-btn").onclick = () => {
       const usr = u(); if (!usr) return;
