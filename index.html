@@ -33,12 +33,12 @@
         </button>
       </div>
       <div class="flex items-center gap-2 shrink-0">
-        <span id="sync-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-slate-300 text-[11px] mono">LOCAL</span>
+        <span id="sync-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-slate-300 text-[11px] mono">LOCKED</span>
         <button type="button" id="top-auth-btn" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#04110b] text-xs font-extrabold">Sign in</button>
         <button type="button" id="top-user-chip" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
           <span id="top-user-bal" class="mono">$0.00</span>
         </button>
-        <button type="button" id="top-avatar-btn" class="w-9 h-9 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-white flex items-center justify-center">MB</button>
+        <button type="button" id="top-avatar-btn" class="w-9 h-9 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-white flex items-center justify-center">?</button>
       </div>
     </div>
   </header>
@@ -70,306 +70,327 @@
   </div>
 
   <main class="max-w-6xl mx-auto px-4 py-7 space-y-7">
-    <!-- Dashboard -->
-    <section id="view-dashboard" class="page space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-2xl sm:text-3xl font-black">INVEXORA Dashboard</h1>
-          <p id="dash-user-line" class="text-xs text-slate-400">Signed in as guest</p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button type="button" data-go="wallet" class="nav-item px-4 py-2 rounded-xl bg-emerald-500 text-[#04110b] text-xs font-extrabold">Deposit / Withdraw</button>
-          <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">$10 KYC</button>
-          <button type="button" data-go="support" class="nav-item px-4 py-2 rounded-xl bg-sky-400 text-[#05101a] text-xs font-extrabold">Support</button>
-        </div>
+    <!-- Guest Gate (Shown when not signed in) -->
+    <section id="auth-gate" class="panel rounded-3xl p-6 sm:p-8 max-w-xl mx-auto space-y-4">
+      <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
+        Sign In Required
       </div>
-
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Available</div><div id="d-avail" class="text-2xl font-extrabold text-emerald-400 mono mt-1">$0.00</div></div>
-        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Locked Vault</div><div id="d-vault" class="text-2xl font-extrabold text-sky-300 mono mt-1">$0.00</div></div>
-        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Pending</div><div id="d-pend" class="text-2xl font-extrabold text-amber-300 mono mt-1">$0.00</div></div>
-        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Referrals</div><div id="d-refs" class="text-2xl font-extrabold text-white mono mt-1">0</div></div>
+      <h1 class="text-2xl sm:text-3xl font-black">Welcome to INVEXORA</h1>
+      <p id="gate-ref-banner" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3.5 py-2.5"></p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="gate-name" class="field" placeholder="Full Name" />
+        <input id="gate-email" type="email" class="field" placeholder="your@email.com" />
       </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <button type="button" data-go="plans" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-amber-500/20 via-[#111815] to-[#0b100e] border-amber-400/35 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase text-amber-300">8% (30d) • 10% ($500 / 60d) • Vault Lock</div>
-          <div class="text-xl font-black text-white">Investment Plans &amp; Reward Vault →</div>
-          <p class="text-xs text-slate-300">Claim daily rewards into your separate lock vault.</p>
-        </button>
-
-        <button type="button" data-go="crash" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-rose-500/20 via-[#111815] to-[#0b100e] border-rose-400/35 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase text-rose-300">Min Bet $0.10 • Live Feed</div>
-          <div class="text-xl font-black text-white">Aviator Crash Game →</div>
-          <p class="text-xs text-slate-300">Psychological curve, random spikes &amp; live feed.</p>
-        </button>
-
-        <button type="button" data-go="otc" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-emerald-500/20 via-[#111815] to-[#0b100e] border-emerald-400/35 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase text-emerald-300">Multi-Trade • Candle Lines • 94%</div>
-          <div class="text-xl font-black text-white">INVEXORA OTC Chart →</div>
-          <p class="text-xs text-slate-300">Open multiple Buy/Sell trades with green &amp; red entry lines.</p>
-        </button>
-
-        <button type="button" data-go="spin" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-sky-500/20 via-[#111815] to-[#0b100e] border-sky-400/35 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase text-sky-300">24h Limit • Micro Reward</div>
-          <div class="text-xl font-black text-white">Daily Spin Wheel →</div>
-          <p class="text-xs text-slate-300">Spin once every 24h for a small bonus ($0.01–$0.10).</p>
-        </button>
-      </div>
-
-      <div class="panel rounded-2xl p-5 space-y-2">
-        <div class="font-bold">Recent Ledger</div>
-        <div id="d-tx" class="text-sm text-slate-400 space-y-1.5">No transactions yet.</div>
+      <input id="gate-ref" class="field mono" placeholder="Referral Code (optional INVX-...)" />
+      <button type="button" id="gate-send-otp" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04110b] text-sm font-extrabold">Send OTP</button>
+      <div id="gate-otp-wrap" class="hidden space-y-2.5 pt-3 border-t border-white/10">
+        <input id="gate-otp" maxlength="6" class="field mono text-center" placeholder="Enter 6-digit OTP" />
+        <button type="button" id="gate-verify-otp" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] text-sm font-extrabold">Verify &amp; Login</button>
       </div>
     </section>
 
-    <!-- Plans -->
-    <section id="view-plans" class="page hidden space-y-5">
-      <div class="panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 class="text-2xl font-extrabold">Lifetime &amp; 30-Day Plans (8% &amp; 10% Commission)</h2>
-          <p class="text-xs text-amber-300 mt-1">30-Day plans pay 8% daily (unlocked after 30 days). $500 Lifetime pays 10% daily (unlocked after 60 days).</p>
-        </div>
-        <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Verify $10 KYC</button>
-      </div>
-      <div id="plans-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
-          <div class="font-bold text-emerald-300">My Active Plans (Daily Reward Claim)</div>
-          <div id="my-plans-box" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">No active plan yet.</div>
-        </div>
-
-        <div class="lg:col-span-5 panel rounded-2xl p-5 space-y-3 border-sky-400/30 bg-sky-500/5">
-          <div class="flex items-center justify-between">
-            <div class="font-bold text-sky-300">Locked Reward Vault Wallet</div>
-            <span id="vault-total-badge" class="text-lg font-black text-sky-300 mono">$0.00</span>
-          </div>
-          <p class="text-xs text-slate-300 leading-relaxed">
-            <strong>Vault Rules:</strong> Every daily reward you claim from an active plan is stored inside this separate Locked Reward Vault.
-            <strong>30-Day plans (8%)</strong> automatically credit to your Real Available Balance only after <strong>30 days</strong>.
-            The <strong>$500 Lifetime Plan (10%)</strong> automatically credits to your Real Available Balance only after <strong>60 days</strong>. Early transfer is locked.
-          </p>
-          <div id="vault-items-box" class="space-y-2 text-xs mono">No locked vault rewards yet.</div>
-        </div>
-      </div>
-    </section>
-
-    <!-- Aviator -->
-    <section id="view-crash" class="page hidden panel rounded-2xl p-4 sm:p-5 space-y-4">
-      <div class="rounded-2xl bg-rose-500/10 border border-rose-400/30 px-4 py-3">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-rose-300">How to Play Aviator</div>
-        <p class="text-xs sm:text-sm text-slate-200 mt-0.5">Place your bet before takeoff — every round has unpredictable spikes and sudden drops, so cash out on instinct.</p>
-      </div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2">
-          <span class="text-xl font-black text-rose-500">Aviator</span>
-          <span id="crash-hist" class="flex flex-wrap gap-1 text-xs mono font-bold"></span>
-        </div>
-        <div class="flex items-center gap-2">
-          <span id="crash-bal" class="text-sm font-bold text-emerald-400 mono">$0.00</span>
-          <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] mono">Min $0.10</span>
-        </div>
-      </div>
-      <div id="crash-top-ticker" class="flex gap-2 overflow-x-auto pb-1 text-xs mono"></div>
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <div class="lg:col-span-4 rounded-2xl bg-[#080b0a] border border-white/10 p-3 space-y-2">
-          <div class="flex justify-between text-xs border-b border-white/10 pb-2">
-            <span class="font-bold">Live Players</span>
-            <span id="crash-stats-summary" class="text-emerald-300 mono"></span>
-          </div>
-          <div id="crash-live-list" class="space-y-1.5 max-h-72 overflow-y-auto text-xs mono"></div>
-        </div>
-        <div class="lg:col-span-8 space-y-3">
-          <div class="relative rounded-2xl bg-[#070a09] border border-white/10 overflow-hidden">
-            <canvas id="crash-canvas" width="760" height="310" class="w-full h-72 block"></canvas>
-            <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-              <div id="crash-mult" class="text-5xl sm:text-6xl font-black text-white mono">1.00x</div>
-              <div id="crash-phase" class="text-xs font-bold text-rose-300 mt-1">COOLDOWN</div>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3 flex gap-2">
-              <input id="c-stake-1" type="number" min="0.10" step="0.10" value="0.50" class="field !w-28 mono" />
-              <button type="button" id="c-btn-1" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 1</button>
-            </div>
-            <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3 flex gap-2">
-              <input id="c-stake-2" type="number" min="0.10" step="0.10" value="1.00" class="field !w-28 mono" />
-              <button type="button" id="c-btn-2" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 2</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- INVEXORA OTC Chart -->
-    <section id="view-otc" class="page hidden rounded-3xl overflow-hidden bg-[#131926] border border-white/10">
-      <div class="px-4 py-3 bg-emerald-500/10 border-b border-emerald-400/25">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">How to Trade INVEXORA OTC</div>
-        <p class="text-xs sm:text-sm text-slate-200 mt-0.5">Select timeframe and stake, execute multiple Buy or Sell entries, and watch live green/red lines on each candle.</p>
-      </div>
-
-      <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0f1420]">
-        <div class="flex items-center gap-2">
-          <select id="otc-pair" class="field !w-auto !py-2 !rounded-xl bg-[#1a2234] text-xs font-bold mono">
-            <option value="CAD/CHF (OTC)">CAD/CHF (OTC) • 94%</option>
-            <option value="EUR/USD (OTC)">EUR/USD (OTC) • 92%</option>
-            <option value="GBP/USD (OTC)">GBP/USD (OTC) • 90%</option>
-          </select>
-          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold mono">INVEXORA OTC</span>
-        </div>
-        <div class="text-xs mono text-slate-300">Payout: <strong id="otc-payout-txt" class="text-emerald-400">94%</strong></div>
-      </div>
-
-      <div class="relative">
-        <canvas id="otc-canvas" width="960" height="430" class="w-full h-[380px] sm:h-[430px] block"></canvas>
-      </div>
-
-      <div class="p-4 bg-[#121723] border-t border-white/10 space-y-3">
-        <div class="grid grid-cols-2 gap-3">
+    <div id="app-pages" class="hidden space-y-7">
+      <!-- Dashboard -->
+      <section id="view-dashboard" class="page space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Time</span><span id="otc-exp-label" class="mono">60s</span></div>
-            <select id="otc-exp" class="field !py-2.5 !rounded-xl bg-[#1b2232] mono text-sm font-bold">
-              <option value="60">00:60 (1m)</option>
-              <option value="180">03:00 (3m)</option>
-              <option value="300">05:00 (5m)</option>
+            <h1 class="text-2xl sm:text-3xl font-black">INVEXORA Dashboard</h1>
+            <p id="dash-user-line" class="text-xs text-slate-400">Not signed in</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" data-go="wallet" class="nav-item px-4 py-2 rounded-xl bg-emerald-500 text-[#04110b] text-xs font-extrabold">Deposit / Withdraw</button>
+            <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">$10 KYC</button>
+            <button type="button" data-go="support" class="nav-item px-4 py-2 rounded-xl bg-sky-400 text-[#05101a] text-xs font-extrabold">Support</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Available</div><div id="d-avail" class="text-2xl font-extrabold text-emerald-400 mono mt-1">$0.00</div></div>
+          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Locked Vault</div><div id="d-vault" class="text-2xl font-extrabold text-sky-300 mono mt-1">$0.00</div></div>
+          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Pending</div><div id="d-pend" class="text-2xl font-extrabold text-amber-300 mono mt-1">$0.00</div></div>
+          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Referrals</div><div id="d-refs" class="text-2xl font-extrabold text-white mono mt-1">0</div></div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <button type="button" data-go="plans" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-amber-500/20 via-[#111815] to-[#0b100e] border-amber-400/35 space-y-2">
+            <div class="text-[11px] font-extrabold uppercase text-amber-300">8% (30d) • 10% ($500 / 60d) • Vault Lock</div>
+            <div class="text-xl font-black text-white">Investment Plans &amp; Reward Vault →</div>
+            <p class="text-xs text-slate-300">Claim daily rewards into your separate lock vault.</p>
+          </button>
+
+          <button type="button" data-go="crash" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-rose-500/20 via-[#111815] to-[#0b100e] border-rose-400/35 space-y-2">
+            <div class="text-[11px] font-extrabold uppercase text-rose-300">Min Bet $0.10 • Live Feed</div>
+            <div class="text-xl font-black text-white">Aviator Crash Game →</div>
+            <p class="text-xs text-slate-300">Psychological curve, random spikes &amp; live feed.</p>
+          </button>
+
+          <button type="button" data-go="otc" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-emerald-500/20 via-[#111815] to-[#0b100e] border-emerald-400/35 space-y-2">
+            <div class="text-[11px] font-extrabold uppercase text-emerald-300">Multi-Trade • Candle Lines • 94%</div>
+            <div class="text-xl font-black text-white">INVEXORA OTC Chart →</div>
+            <p class="text-xs text-slate-300">Open multiple Buy/Sell trades with green &amp; red entry lines.</p>
+          </button>
+
+          <button type="button" data-go="spin" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-sky-500/20 via-[#111815] to-[#0b100e] border-sky-400/35 space-y-2">
+            <div class="text-[11px] font-extrabold uppercase text-sky-300">24h Limit • Micro Reward</div>
+            <div class="text-xl font-black text-white">Daily Spin Wheel →</div>
+            <p class="text-xs text-slate-300">Spin once every 24h for a small bonus ($0.01–$0.10).</p>
+          </button>
+        </div>
+
+        <div class="panel rounded-2xl p-5 space-y-2">
+          <div class="font-bold">Recent Ledger</div>
+          <div id="d-tx" class="text-sm text-slate-400 space-y-1.5">No transactions yet.</div>
+        </div>
+      </section>
+
+      <!-- Plans -->
+      <section id="view-plans" class="page hidden space-y-5">
+        <div class="panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-extrabold">Lifetime &amp; 30-Day Plans (8% &amp; 10% Commission)</h2>
+            <p class="text-xs text-amber-300 mt-1">30-Day plans pay 8% daily (unlocked after 30 days). $500 Lifetime pays 10% daily (unlocked after 60 days).</p>
+          </div>
+          <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Verify $10 KYC</button>
+        </div>
+        <div id="plans-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
+            <div class="font-bold text-emerald-300">My Active Plans (Daily Reward Claim)</div>
+            <div id="my-plans-box" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">No active plan yet.</div>
+          </div>
+
+          <div class="lg:col-span-5 panel rounded-2xl p-5 space-y-3 border-sky-400/30 bg-sky-500/5">
+            <div class="flex items-center justify-between">
+              <div class="font-bold text-sky-300">Locked Reward Vault Wallet</div>
+              <span id="vault-total-badge" class="text-lg font-black text-sky-300 mono">$0.00</span>
+            </div>
+            <p class="text-xs text-slate-300 leading-relaxed">
+              <strong>Vault Rules:</strong> Every daily reward you claim from an active plan is stored inside this separate Locked Reward Vault.
+              <strong>30-Day plans (8%)</strong> automatically credit to your Real Available Balance only after <strong>30 days</strong>.
+              The <strong>$500 Lifetime Plan (10%)</strong> automatically credits to your Real Available Balance only after <strong>60 days</strong>. Early transfer is locked.
+            </p>
+            <div id="vault-items-box" class="space-y-2 text-xs mono">No locked vault rewards yet.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aviator -->
+      <section id="view-crash" class="page hidden panel rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="rounded-2xl bg-rose-500/10 border border-rose-400/30 px-4 py-3">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-rose-300">How to Play Aviator</div>
+          <p class="text-xs sm:text-sm text-slate-200 mt-0.5">Place your bet before takeoff — every round has unpredictable spikes and sudden drops, so cash out on instinct.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xl font-black text-rose-500">Aviator</span>
+            <span id="crash-hist" class="flex flex-wrap gap-1 text-xs mono font-bold"></span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="crash-bal" class="text-sm font-bold text-emerald-400 mono">$0.00</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] mono">Min $0.10</span>
+          </div>
+        </div>
+        <div id="crash-top-ticker" class="flex gap-2 overflow-x-auto pb-1 text-xs mono"></div>
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-4 rounded-2xl bg-[#080b0a] border border-white/10 p-3 space-y-2">
+            <div class="flex justify-between text-xs border-b border-white/10 pb-2">
+              <span class="font-bold">Live Players</span>
+              <span id="crash-stats-summary" class="text-emerald-300 mono"></span>
+            </div>
+            <div id="crash-live-list" class="space-y-1.5 max-h-72 overflow-y-auto text-xs mono"></div>
+          </div>
+          <div class="lg:col-span-8 space-y-3">
+            <div class="relative rounded-2xl bg-[#070a09] border border-white/10 overflow-hidden">
+              <canvas id="crash-canvas" width="760" height="310" class="w-full h-72 block"></canvas>
+              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+                <div id="crash-mult" class="text-5xl sm:text-6xl font-black text-white mono">1.00x</div>
+                <div id="crash-phase" class="text-xs font-bold text-rose-300 mt-1">COOLDOWN</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3 flex gap-2">
+                <input id="c-stake-1" type="number" min="0.10" step="0.10" value="0.50" class="field !w-28 mono" />
+                <button type="button" id="c-btn-1" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 1</button>
+              </div>
+              <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3 flex gap-2">
+                <input id="c-stake-2" type="number" min="0.10" step="0.10" value="1.00" class="field !w-28 mono" />
+                <button type="button" id="c-btn-2" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 2</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- INVEXORA OTC Chart -->
+      <section id="view-otc" class="page hidden rounded-3xl overflow-hidden bg-[#131926] border border-white/10">
+        <div class="px-4 py-3 bg-emerald-500/10 border-b border-emerald-400/25">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">How to Trade INVEXORA OTC</div>
+          <p class="text-xs sm:text-sm text-slate-200 mt-0.5">Select timeframe and stake, execute multiple Buy or Sell entries, and watch live green/red lines on each candle.</p>
+        </div>
+
+        <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0f1420]">
+          <div class="flex items-center gap-2">
+            <select id="otc-pair" class="field !w-auto !py-2 !rounded-xl bg-[#1a2234] text-xs font-bold mono">
+              <option value="CAD/CHF (OTC)">CAD/CHF (OTC) • 94%</option>
+              <option value="EUR/USD (OTC)">EUR/USD (OTC) • 92%</option>
+              <option value="GBP/USD (OTC)">GBP/USD (OTC) • 90%</option>
             </select>
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold mono">INVEXORA OTC</span>
           </div>
-          <div>
-            <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Investment</span><span id="otc-payout-amt" class="text-emerald-400 mono">$1.94</span></div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" id="otc-minus" class="px-3 py-2.5 rounded-xl bg-[#1b2232] border border-white/10 font-bold">-</button>
-              <input id="otc-amt" type="number" min="1" value="1" class="field !py-2.5 !rounded-xl bg-[#1b2232] mono text-center font-bold" />
-              <button type="button" id="otc-plus" class="px-3 py-2.5 rounded-xl bg-[#1b2232] border border-white/10 font-bold">+</button>
+          <div class="text-xs mono text-slate-300">Payout: <strong id="otc-payout-txt" class="text-emerald-400">94%</strong></div>
+        </div>
+
+        <div class="relative">
+          <canvas id="otc-canvas" width="960" height="430" class="w-full h-[380px] sm:h-[430px] block"></canvas>
+        </div>
+
+        <div class="p-4 bg-[#121723] border-t border-white/10 space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Time</span><span id="otc-exp-label" class="mono">60s</span></div>
+              <select id="otc-exp" class="field !py-2.5 !rounded-xl bg-[#1b2232] mono text-sm font-bold">
+                <option value="60">00:60 (1m)</option>
+                <option value="180">03:00 (3m)</option>
+                <option value="300">05:00 (5m)</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Investment</span><span id="otc-payout-amt" class="text-emerald-400 mono">$1.94</span></div>
+              <div class="flex items-center gap-1.5">
+                <button type="button" id="otc-minus" class="px-3 py-2.5 rounded-xl bg-[#1b2232] border border-white/10 font-bold">-</button>
+                <input id="otc-amt" type="number" min="1" value="1" class="field !py-2.5 !rounded-xl bg-[#1b2232] mono text-center font-bold" />
+                <button type="button" id="otc-plus" class="px-3 py-2.5 rounded-xl bg-[#1b2232] border border-white/10 font-bold">+</button>
+              </div>
             </div>
           </div>
+          <div class="grid grid-cols-2 gap-3">
+            <button type="button" id="otc-call-btn" class="py-3.5 rounded-xl bg-[#16a34a] hover:bg-[#22c55e] text-white font-extrabold text-sm">Buy ↑ (Green Line)</button>
+            <button type="button" id="otc-put-btn" class="py-3.5 rounded-xl bg-[#ef4444] hover:bg-[#f87171] text-white font-extrabold text-sm">Sell ↓ (Red Line)</button>
+          </div>
+          <div id="otc-active-box" class="text-xs mono text-sky-300 space-y-1"></div>
+          <div id="otc-trades" class="text-xs text-slate-400 space-y-1">No trades yet.</div>
         </div>
-        <div class="grid grid-cols-2 gap-3">
-          <button type="button" id="otc-call-btn" class="py-3.5 rounded-xl bg-[#16a34a] hover:bg-[#22c55e] text-white font-extrabold text-sm">Buy ↑ (Green Line)</button>
-          <button type="button" id="otc-put-btn" class="py-3.5 rounded-xl bg-[#ef4444] hover:bg-[#f87171] text-white font-extrabold text-sm">Sell ↓ (Red Line)</button>
+      </section>
+
+      <!-- Spin Wheel -->
+      <section id="view-spin" class="page hidden max-w-lg panel rounded-2xl p-6 text-center space-y-4">
+        <div class="rounded-2xl bg-sky-500/10 border border-sky-400/30 px-4 py-3 text-left">
+          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">How to Spin</div>
+          <p class="text-xs text-slate-200 mt-0.5">1 free spin every 24 hours with small micro-rewards ($0.01–$0.10).</p>
         </div>
-        <div id="otc-active-box" class="text-xs mono text-sky-300 space-y-1"></div>
-        <div id="otc-trades" class="text-xs text-slate-400 space-y-1">No trades yet.</div>
-      </div>
-    </section>
-
-    <!-- Spin Wheel -->
-    <section id="view-spin" class="page hidden max-w-lg panel rounded-2xl p-6 text-center space-y-4">
-      <div class="rounded-2xl bg-sky-500/10 border border-sky-400/30 px-4 py-3 text-left">
-        <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">How to Spin</div>
-        <p class="text-xs text-slate-200 mt-0.5">1 free spin every 24 hours with small micro-rewards ($0.01–$0.10).</p>
-      </div>
-      <h2 class="text-xl font-extrabold">Daily Free Spin Wheel</h2>
-      <div class="relative mx-auto w-72 h-72 flex items-center justify-center">
-        <div class="absolute -top-2 z-10 text-2xl text-amber-300">▼</div>
-        <canvas id="wheel-canvas" width="288" height="288" class="rounded-full border-4 border-emerald-400/40"></canvas>
-      </div>
-      <div id="spin-out" class="text-2xl font-black text-amber-300 mono">READY</div>
-      <button type="button" id="spin-btn" class="px-7 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Spin Now</button>
-    </section>
-
-    <!-- KYC -->
-    <section id="view-kyc" class="page hidden max-w-xl panel rounded-2xl p-6 space-y-4">
-      <h2 class="text-xl font-extrabold">$10 KYC Verification</h2>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Send $10 USDT to <strong class="text-white">UID: 1000095239</strong>.
-        <strong class="text-emerald-300">This $10 is NOT deducted — once approved, it is credited back to your balance.</strong>
-      </p>
-      <input id="kyc-name" class="field" placeholder="Full Name" />
-      <input id="kyc-ref" class="field" placeholder="Binance TxID / Order ID" />
-      <button type="button" id="kyc-submit-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Submit $10 KYC</button>
-      <div id="kyc-status-box" class="rounded-xl bg-[#080b0a] border border-white/10 p-3.5 text-xs mono text-slate-300">Status: Not Verified</div>
-    </section>
-
-    <!-- Deposit & Withdraw -->
-    <section id="view-wallet" class="page hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="panel rounded-2xl p-6 space-y-3">
-        <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3 text-xs text-slate-200 space-y-1">
-          <div class="font-extrabold text-emerald-300 uppercase">How to Deposit USDT</div>
-          <p>1. Open Binance Pay / Transfer and send USDT (minimum $10) to <strong>UID: 1000095239</strong>.</p>
-          <p>2. Copy your exact TxID or Order ID after payment completes.</p>
-          <p>3. Enter the amount and reference below, then tap Submit Deposit. Admin approval credits your balance.</p>
+        <h2 class="text-xl font-extrabold">Daily Free Spin Wheel</h2>
+        <div class="relative mx-auto w-72 h-72 flex items-center justify-center">
+          <div class="absolute -top-2 z-10 text-2xl text-amber-300">▼</div>
+          <canvas id="wheel-canvas" width="288" height="288" class="rounded-full border-4 border-emerald-400/40"></canvas>
         </div>
-        <h2 class="text-lg font-extrabold text-emerald-300">Deposit (UID: 1000095239)</h2>
-        <input id="dep-amt" type="number" min="10" value="20" class="field mono" />
-        <input id="dep-ref" class="field" placeholder="Binance TxID / Order ID" />
-        <button type="button" id="dep-btn" class="w-full py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Submit Deposit</button>
-      </div>
-      <div class="panel rounded-2xl p-6 space-y-3">
-        <h2 class="text-lg font-extrabold text-amber-300">Withdraw USDT</h2>
-        <p id="wd-lock-note" class="text-xs text-rose-300">Withdraw requires at least one approved deposit on your account.</p>
-        <input id="wd-amt" type="number" min="5" value="10" class="field mono" />
-        <input id="wd-addr" class="field" placeholder="Binance UID / TRC20 Address" />
-        <button type="button" id="wd-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Request Withdrawal</button>
-      </div>
-    </section>
+        <div id="spin-out" class="text-2xl font-black text-amber-300 mono">READY</div>
+        <button type="button" id="spin-btn" class="px-7 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Spin Now</button>
+      </section>
 
-    <!-- Affiliate -->
-    <section id="view-affiliate" class="page hidden panel rounded-2xl p-6 space-y-4">
-      <h2 class="text-xl font-extrabold">Affiliate (Referral Boost)</h2>
-      <div class="space-y-1.5">
-        <label class="text-xs text-slate-400">Your Referral Link</label>
+      <!-- KYC -->
+      <section id="view-kyc" class="page hidden max-w-xl panel rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-extrabold">$10 KYC Verification</h2>
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Send $10 USDT to <strong class="text-white">UID: 1000095239</strong>.
+          <strong class="text-emerald-300">This $10 is NOT deducted — once approved, it is credited back to your balance.</strong>
+        </p>
+        <input id="kyc-name" class="field" placeholder="Full Name" />
+        <input id="kyc-ref" class="field" placeholder="Binance TxID / Order ID" />
+        <button type="button" id="kyc-submit-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Submit $10 KYC</button>
+        <div id="kyc-status-box" class="rounded-xl bg-[#080b0a] border border-white/10 p-3.5 text-xs mono text-slate-300">Status: Not Verified</div>
+      </section>
+
+      <!-- Deposit & Withdraw -->
+      <section id="view-wallet" class="page hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="panel rounded-2xl p-6 space-y-3">
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3 text-xs text-slate-200 space-y-1">
+            <div class="font-extrabold text-emerald-300 uppercase">How to Deposit USDT</div>
+            <p>1. Open Binance Pay / Transfer and send USDT (minimum $10) to <strong>UID: 1000095239</strong>.</p>
+            <p>2. Copy your exact TxID or Order ID after payment completes.</p>
+            <p>3. Enter the amount and reference below, then tap Submit Deposit. Admin approval credits your balance.</p>
+          </div>
+          <h2 class="text-lg font-extrabold text-emerald-300">Deposit (UID: 1000095239)</h2>
+          <input id="dep-amt" type="number" min="10" value="20" class="field mono" />
+          <input id="dep-ref" class="field" placeholder="Binance TxID / Order ID" />
+          <button type="button" id="dep-btn" class="w-full py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Submit Deposit</button>
+        </div>
+        <div class="panel rounded-2xl p-6 space-y-3">
+          <h2 class="text-lg font-extrabold text-amber-300">Withdraw USDT</h2>
+          <p id="wd-lock-note" class="text-xs text-rose-300">Withdraw requires at least one approved deposit on your account.</p>
+          <input id="wd-amt" type="number" min="5" value="10" class="field mono" />
+          <input id="wd-addr" class="field" placeholder="Binance UID / TRC20 Address" />
+          <button type="button" id="wd-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Request Withdrawal</button>
+        </div>
+      </section>
+
+      <!-- Affiliate -->
+      <section id="view-affiliate" class="page hidden panel rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-extrabold">Affiliate (Referral Boost)</h2>
+        <div class="space-y-1.5">
+          <label class="text-xs text-slate-400">Your Referral Link</label>
+          <div class="flex gap-2">
+            <input id="aff-link-input" readonly class="field mono text-xs" />
+            <button type="button" id="aff-link-copy-btn" class="px-4 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-bold shrink-0">Copy Link</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label class="text-xs text-slate-400">Your Referral Code</label>
+          <div class="flex gap-2">
+            <input id="aff-input" readonly class="field mono" />
+            <button type="button" id="aff-copy-btn" class="px-4 rounded-xl bg-white/10 border border-white/15 text-sm font-bold shrink-0">Copy Code</button>
+          </div>
+        </div>
         <div class="flex gap-2">
-          <input id="aff-link-input" readonly class="field mono text-xs" />
-          <button type="button" id="aff-link-copy-btn" class="px-4 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-bold shrink-0">Copy Link</button>
+          <input id="aff-apply" class="field mono" placeholder="Enter friend's INVX- code" />
+          <button type="button" id="aff-apply-btn" class="px-4 rounded-xl bg-amber-400 text-[#090a0c] text-sm font-extrabold shrink-0">Apply</button>
         </div>
-      </div>
-      <div class="space-y-1.5">
-        <label class="text-xs text-slate-400">Your Referral Code</label>
-        <div class="flex gap-2">
-          <input id="aff-input" readonly class="field mono" />
-          <button type="button" id="aff-copy-btn" class="px-4 rounded-xl bg-white/10 border border-white/15 text-sm font-bold shrink-0">Copy Code</button>
+        <div id="aff-stats" class="text-sm text-slate-300">Referrals: 0</div>
+      </section>
+
+      <!-- Support Center -->
+      <section id="view-support" class="page hidden max-w-2xl panel rounded-2xl p-6 space-y-4">
+        <h2 class="text-xl font-extrabold text-sky-300">Support Center</h2>
+        <p class="text-xs text-slate-400">Describe your issue below. Admin will see it in Admin Control and reply here.</p>
+        <input id="sup-subject" class="field" placeholder="Subject (e.g. Deposit / KYC / Plan issue)" />
+        <textarea id="sup-msg" rows="4" class="field" placeholder="Write your message..."></textarea>
+        <button type="button" id="sup-send-btn" class="px-6 py-3 rounded-xl bg-sky-400 text-[#05101a] font-extrabold text-sm">Send Message</button>
+        <div id="sup-list" class="space-y-2.5 pt-3 border-t border-white/10 text-xs">No support tickets yet.</div>
+      </section>
+
+      <!-- Admin Control Center -->
+      <section id="view-admin" class="page hidden panel rounded-2xl p-6 space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h2 class="text-xl font-black text-amber-300">Admin Control Center</h2>
+          <button type="button" id="adm-refresh-btn" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Refresh Server</button>
         </div>
-      </div>
-      <div class="flex gap-2">
-        <input id="aff-apply" class="field mono" placeholder="Enter friend's INVX- code" />
-        <button type="button" id="aff-apply-btn" class="px-4 rounded-xl bg-amber-400 text-[#090a0c] text-sm font-extrabold shrink-0">Apply</button>
-      </div>
-      <div id="aff-stats" class="text-sm text-slate-300">Referrals: 0</div>
-    </section>
-
-    <!-- Support Center -->
-    <section id="view-support" class="page hidden max-w-2xl panel rounded-2xl p-6 space-y-4">
-      <h2 class="text-xl font-extrabold text-sky-300">Support Center</h2>
-      <p class="text-xs text-slate-400">Describe your issue below. Admin will see it in Admin Control and reply here.</p>
-      <input id="sup-subject" class="field" placeholder="Subject (e.g. Deposit / KYC / Plan issue)" />
-      <textarea id="sup-msg" rows="4" class="field" placeholder="Write your message..."></textarea>
-      <button type="button" id="sup-send-btn" class="px-6 py-3 rounded-xl bg-sky-400 text-[#05101a] font-extrabold text-sm">Send Message</button>
-      <div id="sup-list" class="space-y-2.5 pt-3 border-t border-white/10 text-xs">No support tickets yet.</div>
-    </section>
-
-    <!-- Admin Control Center -->
-    <section id="view-admin" class="page hidden panel rounded-2xl p-6 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="text-xl font-black text-amber-300">Admin Control Center</h2>
-        <button type="button" id="adm-refresh-btn" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Refresh Server</button>
-      </div>
-      <div class="space-y-2">
-        <div class="text-sm font-bold text-emerald-300">Live Requests (Deposit / Withdrawal / KYC)</div>
-        <div id="adm-notifs" class="space-y-2 text-xs mono">No pending requests.</div>
-      </div>
-      <div class="space-y-2">
-        <div class="text-sm font-bold text-sky-300">Support Messages</div>
-        <div id="adm-support" class="space-y-2 text-xs">No support messages.</div>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
-        <select id="adm-user-select" class="field text-xs mono"></select>
-        <input id="adm-bal" type="number" step="0.01" value="100" class="field mono" />
-        <button type="button" id="adm-set-bal" class="py-2.5 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Set Balance</button>
-        <button type="button" id="adm-ban-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Ban / Unban</button>
-      </div>
-      <div class="overflow-x-auto">
-        <table class="w-full text-left text-xs mono border-collapse">
-          <thead>
-            <tr class="border-b border-white/10 text-slate-400">
-              <th class="py-2 pr-3">User</th><th class="py-2 pr-3">Balance</th><th class="py-2 pr-3">Vault</th><th class="py-2 pr-3">Deposited</th><th class="py-2 pr-3">KYC</th><th class="py-2 pr-3">Refs</th><th class="py-2 pr-3">Status</th><th class="py-2 pr-3">IP</th><th class="py-2 pr-3">Device</th><th class="py-2">Last Login</th>
-            </tr>
-          </thead>
-          <tbody id="adm-users-tbody" class="divide-y divide-white/5"></tbody>
-        </table>
-      </div>
-    </section>
+        <div class="space-y-2">
+          <div class="text-sm font-bold text-emerald-300">Live Requests (Deposit / Withdrawal / KYC)</div>
+          <div id="adm-notifs" class="space-y-2 text-xs mono">No pending requests.</div>
+        </div>
+        <div class="space-y-2">
+          <div class="text-sm font-bold text-sky-300">Support Messages</div>
+          <div id="adm-support" class="space-y-2 text-xs">No support messages.</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
+          <select id="adm-user-select" class="field text-xs mono"></select>
+          <input id="adm-bal" type="number" step="0.01" value="100" class="field mono" />
+          <button type="button" id="adm-set-bal" class="py-2.5 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Set Balance</button>
+          <button type="button" id="adm-ban-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Ban / Unban</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs mono border-collapse">
+            <thead>
+              <tr class="border-b border-white/10 text-slate-400">
+                <th class="py-2 pr-3">User</th><th class="py-2 pr-3">Balance</th><th class="py-2 pr-3">Vault</th><th class="py-2 pr-3">Deposited</th><th class="py-2 pr-3">KYC</th><th class="py-2 pr-3">Refs</th><th class="py-2 pr-3">Status</th><th class="py-2 pr-3">IP</th><th class="py-2 pr-3">Device</th><th class="py-2">Last Login</th>
+              </tr>
+            </thead>
+            <tbody id="adm-users-tbody" class="divide-y divide-white/5"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <!-- Auth Modal -->
@@ -390,7 +411,7 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-extrabold"></div>
 
   <script>
-    const KEY = "invexora_v8";
+    const KEY = "invexora_v10";
     const SPIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
     const PLANS = [
       { id: "life500", name: "Lifetime VIP Plan", price: 500, isLifetime: true, lockDays: 60, commissionPct: 10, desc: "Lifetime access • 10% daily • 60-day vault lock" },
@@ -399,25 +420,45 @@
       { id: "p30_250", name: "Pro 30-Day", price: 250, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% daily • 30-day vault lock" }
     ];
 
-    let db = { view: "dashboard", loggedIn: true, activeEmail: "mraktim616@gmail.com", users: {}, notifications: [], support: [] };
+    let db = { view: "dashboard", loggedIn: false, activeEmail: "", users: {}, notifications: [], support: [] };
     try {
-      const saved = localStorage.getItem(KEY) || localStorage.getItem("invexora_v9") || localStorage.getItem("invexora_v7") || "{}";
-      db = Object.assign(db, JSON.parse(saved));
+      const saved = localStorage.getItem(KEY);
+      if (saved) {
+        const p = JSON.parse(saved);
+        db.view = p.view || "dashboard";
+        db.users = p.users || {};
+        db.notifications = p.notifications || [];
+        db.support = p.support || [];
+        if (p.loggedIn && p.activeEmail && p.activeEmail !== "guest@invexora.local") {
+          db.loggedIn = true;
+          db.activeEmail = String(p.activeEmail).toLowerCase();
+        }
+      }
     } catch {}
 
     const urlRef = new URLSearchParams(location.search).get("ref");
     if (urlRef && /^INVX-/i.test(urlRef)) {
-      document.getElementById("auth-ref").value = urlRef.toUpperCase();
-      document.getElementById("aff-apply").value = urlRef.toUpperCase();
+      const clean = urlRef.toUpperCase();
+      document.getElementById("auth-ref").value = clean;
+      document.getElementById("gate-ref").value = clean;
+      document.getElementById("aff-apply").value = clean;
+      const b = document.getElementById("gate-ref-banner");
+      b.textContent = `Referral code detected: ${clean} — Sign in or register below.`;
+      b.classList.remove("hidden");
+    }
+
+    function isAuthed() {
+      return Boolean(db.loggedIn && db.activeEmail && db.activeEmail !== "guest@invexora.local");
     }
 
     function ensureUser(email, name = "Member") {
-      const k = (email || "guest@invexora.local").toLowerCase();
+      const k = String(email || "").toLowerCase().trim();
+      if (!k || k === "guest@invexora.local") return null;
       if (!db.users[k]) {
         const uid = "IX-" + Math.abs([...k].reduce((a, c) => ((a * 31) + c.charCodeAt(0)) | 0, 7)).toString().slice(0, 6);
         db.users[k] = {
           uid, refCode: "INVX-" + uid, name, email: k,
-          available: 25, pending: 0, vaultBalance: 0, vaultItems: [],
+          available: 0, pending: 0, vaultBalance: 0, vaultItems: [],
           totalDeposited: 0, hasDeposited: false, lastSpinAt: 0,
           kycRefundable: 0, kyc: "Not Verified", kycProof: "",
           status: "Active", referrals: 0, referredBy: "", plans: [], tx: [], otcTrades: [],
@@ -433,13 +474,15 @@
       if (typeof usr.lastSpinAt !== "number") usr.lastSpinAt = 0;
       return usr;
     }
+
     const u = () => ensureUser(db.activeEmail);
     const fmt = n => "$" + Number(n || 0).toFixed(2);
     const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.add("hidden"), 2600); };
     const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(db));
 
     function settleMatureVault() {
-      const usr = u(), now = Date.now();
+      const usr = u(); if (!usr) return;
+      const now = Date.now();
       let released = 0;
       const stillLocked = [];
       for (const item of usr.vaultItems || []) {
@@ -458,48 +501,33 @@
 
     let pendingNotifs = [];
     async function pullServerUser() {
+      if (!isAuthed()) return;
       try {
         const r = await fetch("/api/state/user?email=" + encodeURIComponent(db.activeEmail));
-        if (r.ok) {
-          const d = await r.json();
-          if (d.user) {
-            const localU = ensureUser(db.activeEmail);
-            const keepLocalBal = (Number(d.user.available || 0) === 0 && Number(localU.available || 0) > 0 && (d.user.tx || []).length === 0);
-            const merged = keepLocalBal ? { ...d.user, ...localU } : { ...localU, ...d.user };
-            if (Number(localU.vaultBalance || 0) > Number(d.user.vaultBalance || 0)) {
-              merged.vaultBalance = localU.vaultBalance;
-              merged.vaultItems = localU.vaultItems;
-            }
-            merged.lastSpinAt = Math.max(Number(localU.lastSpinAt || 0), Number(d.user.lastSpinAt || 0));
-            merged.totalDeposited = Math.max(Number(localU.totalDeposited || 0), Number(d.user.totalDeposited || 0));
-            merged.hasDeposited = Boolean(localU.hasDeposited || d.user.hasDeposited || merged.totalDeposited > 0);
-
-            const srvOtc = Array.isArray(d.user.otcTrades) ? d.user.otcTrades : [];
-            const locOtc = Array.isArray(localU.otcTrades) ? localU.otcTrades : [];
-            const byId = new Map();
-            for (const t of [...srvOtc, ...locOtc]) {
-              if (!t || !t.id) continue;
-              const prev = byId.get(t.id);
-              if (!prev || (prev.status === "OPEN" && t.status !== "OPEN")) byId.set(t.id, t);
-            }
-            merged.otcTrades = [...byId.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 60);
-            db.users[db.activeEmail] = merged;
-            if (keepLocalBal) syncServer();
-          }
-          if (Array.isArray(d.support)) db.support = d.support;
-          settleMatureVault();
-          settleExpiredOtc();
-          saveLocal(); render();
+        if (!r.ok) return;
+        const d = await r.json();
+        if (d.user) {
+          const localU = ensureUser(db.activeEmail) || {};
+          const merged = { ...localU, ...d.user };
+          merged.lastSpinAt = Math.max(Number(localU.lastSpinAt || 0), Number(d.user.lastSpinAt || 0));
+          merged.totalDeposited = Math.max(Number(localU.totalDeposited || 0), Number(d.user.totalDeposited || 0));
+          merged.hasDeposited = Boolean(localU.hasDeposited || d.user.hasDeposited || merged.totalDeposited > 0);
+          db.users[db.activeEmail] = merged;
         }
+        if (Array.isArray(d.support)) db.support = d.support;
+        settleMatureVault();
+        settleExpiredOtc();
+        saveLocal(); render();
       } catch {}
     }
 
     async function syncServer() {
+      const usr = u(); if (!isAuthed() || !usr) return;
       try {
         const r = await fetch("/api/state/sync", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: db.activeEmail, user: u(), newNotifications: pendingNotifs })
+          body: JSON.stringify({ email: db.activeEmail, user: usr, newNotifications: pendingNotifs })
         });
         if (r.ok) {
           const d = await r.json();
@@ -511,45 +539,58 @@
       } catch { document.getElementById("sync-badge").textContent = "LOCAL"; }
     }
 
+    function applyAuthGate() {
+      const authed = isAuthed() || db.view === "admin";
+      document.getElementById("auth-gate").classList.toggle("hidden", authed);
+      document.getElementById("app-pages").classList.toggle("hidden", !authed);
+    }
+
     function go(view) {
+      if (view !== "admin" && !isAuthed()) {
+        db.view = "dashboard";
+        applyAuthGate();
+        return;
+      }
       db.view = view; saveLocal();
+      applyAuthGate();
       document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
       (document.getElementById("view-" + view) || document.getElementById("view-dashboard")).classList.remove("hidden");
       document.getElementById("drawer-wrap").classList.add("hidden");
-      settleMatureVault();
-      settleExpiredOtc();
       if (view === "admin") loadAdmin();
-      else pullServerUser();
-      render();
+      else { settleMatureVault(); settleExpiredOtc(); pullServerUser(); render(); }
     }
 
     function updateSpinUi() {
-      const usr = u(), now = Date.now(), rem = Math.max(0, SPIN_COOLDOWN_MS - (now - Number(usr.lastSpinAt || 0)));
+      const usr = u(); if (!usr) return;
+      const rem = Math.max(0, SPIN_COOLDOWN_MS - (Date.now() - Number(usr.lastSpinAt || 0)));
       const btn = document.getElementById("spin-btn"), out = document.getElementById("spin-out");
       if (rem > 0) {
         const h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000), s = Math.floor((rem % 60000) / 1000);
-        btn.disabled = true;
-        btn.className = "px-7 py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
-        btn.textContent = `Locked (${h}h ${m}m)`;
-        out.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+        btn.disabled = true; btn.className = "px-7 py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
+        btn.textContent = `Locked (${h}h ${m}m)`; out.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
       } else {
-        btn.disabled = false;
-        btn.className = "px-7 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
-        btn.textContent = "Spin Now";
-        if (!wSpin) out.textContent = "READY";
+        btn.disabled = false; btn.className = "px-7 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
+        btn.textContent = "Spin Now"; if (!wSpin) out.textContent = "READY";
       }
     }
 
     function render() {
-      const usr = u(), ok = usr.kyc === "Approved";
-      const isSigned = db.loggedIn && db.activeEmail && db.activeEmail !== "guest@invexora.local";
-      document.getElementById("top-auth-btn").classList.toggle("hidden", isSigned);
-      document.getElementById("top-user-chip").classList.toggle("hidden", !isSigned);
-      document.getElementById("top-user-chip").classList.toggle("flex", isSigned);
-      document.getElementById("top-avatar-btn").textContent = (usr.name || "MB").slice(0, 2).toUpperCase();
+      applyAuthGate();
+      const authed = isAuthed();
+      document.getElementById("top-auth-btn").classList.toggle("hidden", authed);
+      document.getElementById("top-user-chip").classList.toggle("hidden", !authed);
+      document.getElementById("top-user-chip").classList.toggle("flex", authed);
+      if (!authed) {
+        document.getElementById("top-avatar-btn").textContent = "?";
+        document.getElementById("sync-badge").textContent = "LOCKED";
+        return;
+      }
+      const usr = u(); if (!usr) return;
+      const ok = usr.kyc === "Approved";
+      document.getElementById("top-avatar-btn").textContent = (usr.name || usr.email).slice(0, 2).toUpperCase();
       document.getElementById("top-user-bal").textContent = fmt(usr.available);
       document.getElementById("crash-bal").textContent = fmt(usr.available);
-      document.getElementById("dash-user-line").textContent = isSigned ? `Signed in: ${usr.email} (${usr.uid})` : "Guest mode — Sign in to save";
+      document.getElementById("dash-user-line").textContent = `Signed in: ${usr.email} (${usr.uid})`;
       document.getElementById("d-avail").textContent = fmt(usr.available);
       document.getElementById("d-vault").textContent = fmt(usr.vaultBalance);
       document.getElementById("d-pend").textContent = fmt(usr.pending);
@@ -557,18 +598,13 @@
       document.getElementById("d-tx").innerHTML = usr.tx.length ? usr.tx.slice(0, 8).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${x.label}</span><span class="mono">${fmt(x.amt)}</span></div>`).join("") : "No transactions yet.";
 
       const canWd = Boolean(usr.hasDeposited || Number(usr.totalDeposited || 0) > 0);
-      const wdNote = document.getElementById("wd-lock-note");
-      const wdBtn = document.getElementById("wd-btn");
+      const wdNote = document.getElementById("wd-lock-note"), wdBtn = document.getElementById("wd-btn");
       if (canWd) {
-        wdNote.className = "text-xs text-emerald-300";
-        wdNote.textContent = `Deposit verified (${fmt(usr.totalDeposited)}). Withdrawal unlocked.`;
-        wdBtn.disabled = false;
-        wdBtn.className = "w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
+        wdNote.className = "text-xs text-emerald-300"; wdNote.textContent = `Deposit verified (${fmt(usr.totalDeposited)}). Withdrawal unlocked.`;
+        wdBtn.disabled = false; wdBtn.className = "w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
       } else {
-        wdNote.className = "text-xs text-rose-300";
-        wdNote.textContent = "Locked: You must complete at least one approved deposit before withdrawing.";
-        wdBtn.disabled = true;
-        wdBtn.className = "w-full py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
+        wdNote.className = "text-xs text-rose-300"; wdNote.textContent = "Locked: You must complete at least one approved deposit before withdrawing.";
+        wdBtn.disabled = true; wdBtn.className = "w-full py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
       }
 
       const kycBox = document.getElementById("kyc-status-box");
@@ -579,65 +615,33 @@
       const ownedIds = new Set((usr.plans || []).map(p => p.id));
       document.getElementById("plans-cards").innerHTML = PLANS.map(p => {
         const soldOut = ownedIds.has(p.id);
-        return `
-          <div class="card rounded-2xl p-5 space-y-3 ${soldOut ? "border-rose-400/40" : ""}">
-            <div class="flex justify-between items-center">
-              <span class="font-bold">${p.name}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded font-bold ${soldOut ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${soldOut ? "SOLD OUT" : p.isLifetime ? "60-DAY LOCK" : "30-DAY LOCK"}</span>
-            </div>
-            <div class="text-2xl font-black text-amber-300 mono">${fmt(p.price)}</div>
-            <div class="text-xs text-slate-400">${p.desc}</div>
-            <button type="button" ${soldOut ? "disabled" : ""} onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold ${soldOut ? "bg-rose-500/20 text-rose-200 cursor-not-allowed" : ok ? "bg-emerald-500 text-[#04110b]" : "bg-white/10 border border-amber-400/40 text-amber-200"}">
-              ${soldOut ? "SOLD OUT (Owned)" : ok ? `Buy Plan (${p.commissionPct}%)` : "🔒 Verify $10 KYC to Buy"}
-            </button>
-          </div>
-        `;
+        return `<div class="card rounded-2xl p-5 space-y-3 ${soldOut ? "border-rose-400/40" : ""}"><div class="flex justify-between items-center"><span class="font-bold">${p.name}</span><span class="text-[10px] px-2 py-0.5 rounded font-bold ${soldOut ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${soldOut ? "SOLD OUT" : p.isLifetime ? "60-DAY LOCK" : "30-DAY LOCK"}</span></div><div class="text-2xl font-black text-amber-300 mono">${fmt(p.price)}</div><div class="text-xs text-slate-400">${p.desc}</div><button type="button" ${soldOut ? "disabled" : ""} onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold ${soldOut ? "bg-rose-500/20 text-rose-200 cursor-not-allowed" : ok ? "bg-emerald-500 text-[#04110b]" : "bg-white/10 border border-amber-400/40 text-amber-200"}">${soldOut ? "SOLD OUT (Owned)" : ok ? `Buy Plan (${p.commissionPct}%)` : "🔒 Verify $10 KYC to Buy"}</button></div>`;
       }).join("");
 
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById("my-plans-box").innerHTML = (usr.plans || []).length ? usr.plans.map((p, idx) => {
-        const pct = p.isLifetime ? 10 : 8;
-        const lockDays = p.isLifetime ? 60 : 30;
-        const dailyReward = +(p.price * (pct / 100)).toFixed(2);
-        const claimedToday = p.lastClaimDate === today;
-        return `
-          <div class="p-4 rounded-xl bg-[#080b0a] border border-white/10 space-y-2">
-            <div class="flex justify-between font-bold"><span>${p.name}</span><span class="text-rose-300">SOLD OUT</span></div>
-            <div class="text-slate-400">Commission: <strong class="text-emerald-300">${pct}%</strong> • Lock: <strong class="text-sky-300">${lockDays}d</strong> • Daily: <strong class="text-amber-300">${fmt(dailyReward)}</strong></div>
-            <button type="button" ${claimedToday ? "disabled" : ""} onclick="claimPlanDaily(${idx},${dailyReward},${lockDays})" class="w-full py-2 rounded-lg text-xs font-extrabold ${claimedToday ? "bg-white/10 text-slate-400" : "bg-emerald-500 text-[#04110b]"}">${claimedToday ? "Claimed Today ✓" : "Claim to Vault"}</button>
-          </div>
-        `;
+        const pct = p.isLifetime ? 10 : 8, lockDays = p.isLifetime ? 60 : 30, dailyReward = +(p.price * (pct / 100)).toFixed(2), claimedToday = p.lastClaimDate === today;
+        return `<div class="p-4 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${p.name}</span><span class="text-rose-300">SOLD OUT</span></div><div class="text-slate-400">Commission: <strong class="text-emerald-300">${pct}%</strong> • Lock: <strong class="text-sky-300">${lockDays}d</strong> • Daily: <strong class="text-amber-300">${fmt(dailyReward)}</strong></div><button type="button" ${claimedToday ? "disabled" : ""} onclick="claimPlanDaily(${idx},${dailyReward},${lockDays})" class="w-full py-2 rounded-lg text-xs font-extrabold ${claimedToday ? "bg-white/10 text-slate-400" : "bg-emerald-500 text-[#04110b]"}">${claimedToday ? "Claimed Today ✓" : "Claim to Vault"}</button></div>`;
       }).join("") : "No active plan yet.";
 
       document.getElementById("vault-total-badge").textContent = fmt(usr.vaultBalance);
       const now = Date.now();
-      document.getElementById("vault-items-box").innerHTML = (usr.vaultItems || []).length
-        ? usr.vaultItems.map(v => {
-            const daysLeft = Math.max(0, Math.ceil((v.unlockAt - now) / 86400000));
-            return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-[#080b0a] border border-white/10"><span>${v.planName}</span><span class="text-sky-300">${fmt(v.amount)} • ${daysLeft}d left</span></div>`;
-          }).join("")
-        : "No locked vault rewards yet.";
+      document.getElementById("vault-items-box").innerHTML = (usr.vaultItems || []).length ? usr.vaultItems.map(v => `<div class="flex justify-between items-center p-2.5 rounded-xl bg-[#080b0a] border border-white/10"><span>${v.planName}</span><span class="text-sky-300">${fmt(v.amount)} • ${Math.max(0, Math.ceil((v.unlockAt - now) / 86400000))}d left</span></div>`).join("") : "No locked vault rewards yet.";
 
-      const refLink = `${location.origin}${location.pathname}?ref=${encodeURIComponent(usr.refCode)}`;
-      document.getElementById("aff-link-input").value = refLink;
+      document.getElementById("aff-link-input").value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(usr.refCode)}`;
       document.getElementById("aff-input").value = usr.refCode;
       document.getElementById("aff-stats").textContent = `Referrals: ${usr.referrals} • Referral Boost Active`;
 
       const myTickets = (db.support || []).filter(t => t.email === db.activeEmail);
-      document.getElementById("sup-list").innerHTML = myTickets.length ? myTickets.map(t => `
-        <div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-1">
-          <div class="flex justify-between font-bold"><span>${t.subject}</span><span class="text-sky-300">${t.status}</span></div>
-          <div class="text-slate-300">${t.message}</div>
-          ${t.reply ? `<div class="text-emerald-300 pt-1 border-t border-white/10">Admin Reply: ${t.reply}</div>` : ""}
-        </div>
-      `).join("") : "No support tickets yet.";
+      document.getElementById("sup-list").innerHTML = myTickets.length ? myTickets.map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-1"><div class="flex justify-between font-bold"><span>${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div>${t.reply ? `<div class="text-emerald-300 pt-1 border-t border-white/10">Admin Reply: ${t.reply}</div>` : ""}</div>`).join("") : "No support tickets yet.";
 
       updateSpinUi();
       renderOtcLists();
     }
 
     window.buyPlan = (id) => {
-      const usr = u(), p = PLANS.find(x => x.id === id);
+      const usr = u(); if (!usr) return;
+      const p = PLANS.find(x => x.id === id);
       if (usr.status === "Banned") return toast("Account banned");
       if (usr.kyc !== "Approved") { toast("$10 KYC required"); return go("kyc"); }
       if ((usr.plans || []).some(x => x.id === id)) return toast("Already SOLD OUT");
@@ -649,33 +653,35 @@
     };
 
     window.claimPlanDaily = (idx, amt, lockDays) => {
-      const usr = u(), p = usr.plans[idx], today = new Date().toISOString().slice(0, 10);
+      const usr = u(); if (!usr) return;
+      const p = usr.plans[idx], today = new Date().toISOString().slice(0, 10);
       if (!p || p.lastClaimDate === today) return toast("Already claimed today");
-      p.lastClaimDate = today;
-      p.totalClaimed = +(Number(p.totalClaimed || 0) + amt).toFixed(2);
-      const unlockAt = Date.now() + Number(lockDays || 30) * 86400000;
-      usr.vaultItems.push({ planName: p.name, amount: amt, unlockAt });
+      p.lastClaimDate = today; p.totalClaimed = +(Number(p.totalClaimed || 0) + amt).toFixed(2);
+      usr.vaultItems.push({ planName: p.name, amount: amt, unlockAt: Date.now() + Number(lockDays || 30) * 86400000 });
       usr.vaultBalance = +usr.vaultItems.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
       usr.tx.unshift({ label: `Vault Claim (${lockDays}d lock): ${p.name}`, amt });
       saveLocal(); syncServer(); render(); toast(`Added ${fmt(amt)} to Locked Vault (${lockDays}d)`);
     };
 
     document.getElementById("kyc-submit-btn").onclick = () => {
-      const usr = u(), name = (document.getElementById("kyc-name").value || "").trim(), ref = (document.getElementById("kyc-ref").value || "").trim();
+      const usr = u(); if (!usr) return;
+      const name = (document.getElementById("kyc-name").value || "").trim(), ref = (document.getElementById("kyc-ref").value || "").trim();
       if (!name || !ref) return toast("Enter name & TxID");
       usr.kyc = "Pending Review"; usr.kycProof = `${name} / ${ref}`; usr.kycRefundable = 10; usr.pending = +(usr.pending + 10).toFixed(2);
       pendingNotifs.push({ type: "KYC", amount: 10, meta: `${name} | ${ref}` });
       saveLocal(); syncServer(); render(); toast("KYC submitted — Review Pending");
     };
     document.getElementById("dep-btn").onclick = () => {
-      const usr = u(), amt = parseFloat(document.getElementById("dep-amt").value) || 0, ref = (document.getElementById("dep-ref").value || "").trim();
+      const usr = u(); if (!usr) return;
+      const amt = parseFloat(document.getElementById("dep-amt").value) || 0, ref = (document.getElementById("dep-ref").value || "").trim();
       if (amt < 10 || !ref) return toast("Min $10 & TxID");
       usr.pending = +(usr.pending + amt).toFixed(2);
       pendingNotifs.push({ type: "DEPOSIT", amount: amt, meta: ref });
       saveLocal(); syncServer(); render(); toast("Deposit sent to Admin");
     };
     document.getElementById("wd-btn").onclick = () => {
-      const usr = u(), amt = parseFloat(document.getElementById("wd-amt").value) || 0, addr = (document.getElementById("wd-addr").value || "").trim();
+      const usr = u(); if (!usr) return;
+      const amt = parseFloat(document.getElementById("wd-amt").value) || 0, addr = (document.getElementById("wd-addr").value || "").trim();
       if (!usr.hasDeposited && Number(usr.totalDeposited || 0) <= 0) return toast("Deposit required before withdraw");
       if (amt < 5 || !addr || usr.available < amt) return toast("Check balance & address");
       usr.available = +(usr.available - amt).toFixed(2);
@@ -685,7 +691,8 @@
     document.getElementById("aff-link-copy-btn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("aff-link-input").value).catch(() => {}); toast("Referral link copied"); };
     document.getElementById("aff-copy-btn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("aff-input").value).catch(() => {}); toast("Referral code copied"); };
     document.getElementById("aff-apply-btn").onclick = () => {
-      const usr = u(), code = (document.getElementById("aff-apply").value || "").trim().toUpperCase();
+      const usr = u(); if (!usr) return;
+      const code = (document.getElementById("aff-apply").value || "").trim().toUpperCase();
       if (!code.startsWith("INVX-") || usr.referredBy || code === usr.refCode) return toast("Invalid/duplicate code");
       usr.referredBy = code;
       const refUser = Object.values(db.users).find(x => x.refCode === code);
@@ -694,6 +701,7 @@
     };
 
     document.getElementById("sup-send-btn").onclick = async () => {
+      if (!isAuthed()) return;
       const subject = (document.getElementById("sup-subject").value || "Support").trim();
       const message = (document.getElementById("sup-msg").value || "").trim();
       if (!message) return toast("Write a message");
@@ -705,7 +713,6 @@
       toast("Sent to Support Center");
     };
 
-    // Spin Wheel (24h limit + micro rewards)
     const SEGMENTS = [
       { label: "$0.01", amt: 0.01, color: "#0f766e" }, { label: "$0.02", amt: 0.02, color: "#15803d" },
       { label: "$0.03", amt: 0.03, color: "#b45309" }, { label: "$0.05", amt: 0.05, color: "#be123c" },
@@ -722,12 +729,10 @@
       });
     })();
     document.getElementById("spin-btn").onclick = () => {
-      const usr = u(), now = Date.now();
-      if (wSpin) return;
+      const usr = u(); if (!usr || wSpin) return;
+      const now = Date.now();
       if (now - Number(usr.lastSpinAt || 0) < SPIN_COOLDOWN_MS) { updateSpinUi(); return toast("1 spin per 24 hours"); }
-      wSpin = true;
-      usr.lastSpinAt = now;
-      saveLocal();
+      wSpin = true; usr.lastSpinAt = now; saveLocal();
       const idx = Math.floor(Math.random() * SEGMENTS.length), seg = SEGMENTS[idx];
       wAngle += 360 * 5 + (360 - (idx * 60 + 30));
       document.getElementById("wheel-canvas").style.transform = `rotate(${wAngle}deg)`;
@@ -739,7 +744,6 @@
       }, 4250);
     };
 
-    // INVEXORA OTC Chart (Timestamp-based expiresAt)
     let candles = Array.from({ length: 46 }, (_, i) => {
       const base = 0.603 + Math.sin(i * 0.25) * 0.0014;
       const c = base + (Math.random() - 0.5) * 0.0008;
@@ -748,31 +752,27 @@
     let otcSec = 50, otcTradeCount = 0;
 
     function getOtcList() {
-      const usr = u();
+      const usr = u(); if (!usr) return [];
       if (!Array.isArray(usr.otcTrades)) usr.otcTrades = [];
       return usr.otcTrades;
     }
 
     function settleExpiredOtc() {
-      const usr = u(), list = getOtcList(), now = Date.now();
+      const usr = u(); if (!usr) return false;
+      const list = getOtcList(), now = Date.now();
       let changed = false;
       for (const t of list) {
         if (t.status !== "OPEN") continue;
         const expAt = Number(t.expiresAt || (new Date(t.createdAt || now).getTime() + Number(t.rem || 60) * 1000));
-        const left = Math.max(0, Math.ceil((expAt - now) / 1000));
-        t.rem = left;
+        t.rem = Math.max(0, Math.ceil((expAt - now) / 1000));
         if (now >= expAt) {
           changed = true;
           if (t.plannedWin) {
             const ret = +(Number(t.amt || 0) * 1.94).toFixed(2);
-            t.status = "WIN";
-            t.pnl = ret;
+            t.status = "WIN"; t.pnl = ret;
             usr.available = +(Number(usr.available || 0) + ret).toFixed(2);
             usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret });
-          } else {
-            t.status = "LOSS";
-            t.pnl = 0;
-          }
+          } else { t.status = "LOSS"; t.pnl = 0; }
         }
       }
       if (changed) { saveLocal(); syncServer(); }
@@ -780,30 +780,15 @@
     }
 
     function renderOtcLists() {
+      if (!isAuthed()) return;
       const list = getOtcList(), now = Date.now();
       const active = list.filter(t => t.status === "OPEN");
       const closed = list.filter(t => t.status !== "OPEN");
-
-      document.getElementById("otc-active-box").innerHTML = active.length
-        ? active.map(t => {
-            const expAt = Number(t.expiresAt || now);
-            const left = Math.max(0, Math.ceil((expAt - now) / 1000));
-            return `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.pair || "OTC"} ${t.dir} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${left}s left</div>`;
-          }).join("")
-        : "";
-
-      document.getElementById("otc-trades").innerHTML = closed.length
-        ? closed.slice(0, 20).map(t => {
-            const isWin = t.status === "WIN";
-            return `<div class="${isWin ? "text-emerald-400" : "text-rose-400"} mono">${t.pair ? t.pair + " • " : ""}${t.dir} $${Number(t.amt).toFixed(2)} @ ${Number(t.entry).toFixed(5)} → ${t.status} ${isWin ? `+$${Number(t.pnl).toFixed(2)}` : `-$${Number(t.amt).toFixed(2)}`}</div>`;
-          }).join("")
-        : "No trades yet.";
+      document.getElementById("otc-active-box").innerHTML = active.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.pair || "OTC"} ${t.dir} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${Math.max(0, Math.ceil((Number(t.expiresAt || now) - now) / 1000))}s left</div>`).join("");
+      document.getElementById("otc-trades").innerHTML = closed.length ? closed.slice(0, 20).map(t => `<div class="${t.status === "WIN" ? "text-emerald-400" : "text-rose-400"} mono">${t.pair ? t.pair + " • " : ""}${t.dir} $${Number(t.amt).toFixed(2)} @ ${Number(t.entry).toFixed(5)} → ${t.status} ${t.status === "WIN" ? `+$${Number(t.pnl).toFixed(2)}` : `-$${Number(t.amt).toFixed(2)}`}</div>`).join("") : "No trades yet.";
     }
 
-    function updatePayoutPreview() {
-      const amt = parseFloat(document.getElementById("otc-amt").value) || 0;
-      document.getElementById("otc-payout-amt").textContent = fmt(amt * 1.94);
-    }
+    function updatePayoutPreview() { const amt = parseFloat(document.getElementById("otc-amt").value) || 0; document.getElementById("otc-payout-amt").textContent = fmt(amt * 1.94); }
     document.getElementById("otc-amt").oninput = updatePayoutPreview;
     document.getElementById("otc-minus").onclick = () => { const el = document.getElementById("otc-amt"); el.value = Math.max(1, (parseFloat(el.value) || 1) - 1); updatePayoutPreview(); };
     document.getElementById("otc-plus").onclick = () => { const el = document.getElementById("otc-amt"); el.value = (parseFloat(el.value) || 1) + 1; updatePayoutPreview(); };
@@ -814,119 +799,56 @@
       const c = document.getElementById("otc-canvas"), ctx = c.getContext("2d");
       const activeTrades = getOtcList().filter(t => t.status === "OPEN");
       ctx.fillStyle = "#161d2b"; ctx.fillRect(0, 0, c.width, c.height);
-
-      ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 1;
-      for (let x = 0; x < c.width - 82; x += 78) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, c.height - 28); ctx.stroke(); }
-      for (let y = 20; y < c.height - 28; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(c.width - 82, y); ctx.stroke(); }
-
       const vals = candles.flatMap(k => [k.h, k.l]).concat(activeTrades.map(t => t.entry));
       const min = Math.min(...vals), max = Math.max(...vals) || 1;
       const yOf = v => c.height - 46 - ((v - min) / (max - min || 1)) * (c.height - 95);
       const plotW = c.width - 140, w = plotW / candles.length;
-
       candles.forEach((k, i) => {
         const x = 12 + i * w, up = k.c >= k.o;
         ctx.strokeStyle = up ? "#22c55e" : "#ef4444"; ctx.fillStyle = up ? "#22c55e" : "#ef4444";
         ctx.beginPath(); ctx.moveTo(x + w * 0.5, yOf(k.h)); ctx.lineTo(x + w * 0.5, yOf(k.l)); ctx.stroke();
         ctx.fillRect(x + 2, Math.min(yOf(k.o), yOf(k.c)), Math.max(3, w - 5), Math.max(2, Math.abs(yOf(k.c) - yOf(k.o))));
       });
-
-      for (const t of activeTrades) {
-        const ty = yOf(t.entry), isCall = t.dir === "CALL";
-        ctx.save(); ctx.strokeStyle = isCall ? "#22c55e" : "#ef4444"; ctx.lineWidth = 2; ctx.setLineDash([7, 4]);
-        ctx.beginPath(); ctx.moveTo(t.entryX, ty); ctx.lineTo(c.width - 82, ty); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = isCall ? "#16a34a" : "#dc2626"; ctx.fillRect(c.width - 158, ty - 11, 74, 22);
-        ctx.fillStyle = "#fff"; ctx.font = "bold 10px JetBrains Mono"; ctx.fillText(`${isCall ? "BUY" : "SELL"} $${Number(t.amt).toFixed(0)}`, c.width - 152, ty + 4);
-        ctx.restore();
-      }
-
       const last = candles[candles.length - 1], ly = yOf(last.c), cx = 12 + plotW;
-      ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(255,255,255,0.45)";
-      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, c.height - 28); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(c.width - 82, ly); ctx.stroke(); ctx.setLineDash([]);
-
-      ctx.fillStyle = "#1e293b"; ctx.fillRect(cx - 26, ly - 12, 52, 24);
-      ctx.fillStyle = "#fff"; ctx.font = "bold 11px JetBrains Mono"; ctx.fillText(`00:${String(otcSec).padStart(2, "0")}`, cx - 19, ly + 4);
-
       ctx.fillStyle = "#2563eb"; ctx.fillRect(c.width - 78, ly - 13, 74, 26);
-      ctx.fillStyle = "#fff"; ctx.fillText(last.c.toFixed(5), c.width - 72, ly + 4);
-
-      ctx.fillStyle = "#94a3b8"; ctx.font = "11px JetBrains Mono";
-      const nowD = new Date();
-      for (let i = 0; i < 6; i++) {
-        const d = new Date(nowD.getTime() - (5 - i) * 180000);
-        ctx.fillText(d.toTimeString().slice(0, 5), 14 + i * 130, c.height - 8);
-      }
+      ctx.fillStyle = "#fff"; ctx.font = "bold 11px JetBrains Mono"; ctx.fillText(last.c.toFixed(5), c.width - 72, ly + 4);
     }
 
     function placeOtc(dir) {
-      const usr = u(), amt = parseFloat(document.getElementById("otc-amt").value) || 0;
+      const usr = u(); if (!usr) return;
+      const amt = parseFloat(document.getElementById("otc-amt").value) || 0;
       const exp = parseInt(document.getElementById("otc-exp").value, 10) || 60;
       const pair = document.getElementById("otc-pair").value || "CAD/CHF (OTC)";
       if (amt <= 0 || usr.available < amt) return toast("Insufficient balance");
       usr.available = +(usr.available - amt).toFixed(2);
-      const entry = candles[candles.length - 1].c;
-      const plotW = 960 - 140, entryX = 12 + (candles.length - 1) * (plotW / candles.length);
+      const entry = candles[candles.length - 1].c, now = Date.now(), list = getOtcList();
       otcTradeCount += 1;
-      const plannedWin = (otcTradeCount % 5 === 0) || Math.random() < 0.14;
-      const now = Date.now();
-      const list = getOtcList();
-      list.unshift({
-        id: "OTC-" + now + "-" + Math.floor(Math.random() * 999),
-        pair, dir, amt, entry, entryX,
-        rem: exp, expiresAt: now + exp * 1000,
-        plannedWin, status: "OPEN", pnl: 0,
-        createdAt: new Date(now).toISOString()
-      });
+      list.unshift({ id: "OTC-" + now + "-" + Math.floor(Math.random() * 999), pair, dir, amt, entry, entryX: 12 + (candles.length - 1) * ((960 - 140) / candles.length), rem: exp, expiresAt: now + exp * 1000, plannedWin: (otcTradeCount % 5 === 0) || Math.random() < 0.14, status: "OPEN", pnl: 0, createdAt: new Date(now).toISOString() });
       usr.otcTrades = list.slice(0, 60);
       usr.tx.unshift({ label: `OTC ${dir} Opened`, amt: -amt });
-      saveLocal(); syncServer(); render();
-      toast(`${dir} trade opened (${list.filter(t => t.status === "OPEN").length} active)`);
+      saveLocal(); syncServer(); render(); toast(`${dir} trade opened`);
     }
     document.getElementById("otc-call-btn").onclick = () => placeOtc("CALL");
     document.getElementById("otc-put-btn").onclick = () => placeOtc("PUT");
 
     setInterval(() => {
+      if (!isAuthed()) return;
       const last = candles[candles.length - 1];
-      let next = last.c + (Math.random() - 0.5) * 0.00038;
-      const now = Date.now();
-      const openList = getOtcList().filter(t => t.status === "OPEN");
-      const urgent = openList.find(t => Math.ceil((Number(t.expiresAt || now) - now) / 1000) <= 4);
-      if (urgent) {
-        next = urgent.plannedWin
-          ? (urgent.dir === "CALL" ? Math.max(last.c, urgent.entry + 0.00035) : Math.min(last.c, urgent.entry - 0.00035))
-          : (urgent.dir === "CALL" ? Math.min(last.c, urgent.entry - 0.00032) : Math.max(last.c, urgent.entry + 0.00032));
-      }
-      next = +next.toFixed(5);
+      const next = +(last.c + (Math.random() - 0.5) * 0.00038).toFixed(5);
       last.c = next; last.h = Math.max(last.h, next); last.l = Math.min(last.l, next);
       otcSec -= 1;
-      if (otcSec <= 0) {
-        otcSec = 50; candles.push({ o: next, c: next, h: next + 0.0002, l: next - 0.0002 }); candles.shift();
-        for (const t of openList) t.entryX = Math.max(12, t.entryX - (960 - 140) / candles.length);
-      }
+      if (otcSec <= 0) { otcSec = 50; candles.push({ o: next, c: next, h: next + 0.0002, l: next - 0.0002 }); candles.shift(); }
       if (settleExpiredOtc()) render();
-      updateSpinUi();
-      renderOtcLists();
-      drawOtc();
+      updateSpinUi(); renderOtcLists(); drawOtc();
     }, 1000);
 
     // Aviator
     let cPhase = "CD", cCd = 10, cTick = 0, cMult = 1.0, cCrash = 2.5, cHist = [1.02, 4.8, 1.15, 2.3, 1.00];
     let cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } };
-    let noBetStreak = 0, userRoundCount = 0;
     const NAMES = ["ar***1", "ix***4", "tr***7", "mk***2", "nv***9", "rd***5", "al***8", "fx***3"];
     let livePlayers = Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.5 + Math.random() * 20).toFixed(2), target: +(1.15 + Math.random() * 4).toFixed(2), status: "BET", outMult: null, pnl: 0 }));
-    function pickCrashPoint(hasBet) {
-      const r = Math.random();
-      if (!hasBet) { noBetStreak += 1; return (noBetStreak >= 2 && r < 0.55) ? +(15 + Math.random() * 55).toFixed(2) : (r < 0.35 ? +(1.12 + Math.random() * 1.4).toFixed(2) : +(5.5 + Math.random() * 18).toFixed(2)); }
-      noBetStreak = 0; userRoundCount += 1;
-      if (userRoundCount % 6 === 0 || r < 0.11) return +(5.2 + Math.random() * 6.5).toFixed(2);
-      if (r < 0.36) return 1.00;
-      if (r < 0.76) return +(1.09 + Math.random() * 0.62).toFixed(2);
-      return +(1.85 + Math.random() * 1.6).toFixed(2);
-    }
     function handleAviator(s) {
-      const usr = u();
+      const usr = u(); if (!usr) return;
       if (cPhase === "FLY" && cSlots[s].bet > 0 && !cSlots[s].out) { cSlots[s].out = true; const win = +(cSlots[s].bet * cMult).toFixed(2); usr.available = +(usr.available + win).toFixed(2); saveLocal(); syncServer(); render(); return toast(`Cash out ${fmt(win)}`); }
       if (cPhase !== "CD" || cSlots[s].bet > 0) return toast("Bet in cooldown");
       const stake = parseFloat(document.getElementById("c-stake-" + s).value) || 0;
@@ -937,62 +859,117 @@
     }
     document.getElementById("c-btn-1").onclick = () => handleAviator(1);
     document.getElementById("c-btn-2").onclick = () => handleAviator(2);
-
     const cCanvas = document.getElementById("crash-canvas"), cCtx = cCanvas.getContext("2d");
     setInterval(() => {
+      if (!isAuthed()) return;
       if (cPhase === "FLY") {
         cMult = +(cMult + (0.03 + cMult * 0.009)).toFixed(2);
-        for (const p of livePlayers) if (!p.isMe && p.status === "BET" && cMult >= p.target) { p.status = "OUT"; p.outMult = p.target; p.pnl = +(p.bet * p.target - p.bet).toFixed(2); }
-        if (cMult >= cCrash) { cHist.unshift(cCrash); cHist = cHist.slice(0, 10); for (const p of livePlayers) { if (p.status === "BET") { p.status = "LOSS"; p.pnl = -p.bet; } if (p.isMe && !cSlots[p.slot]?.out) { p.status = "LOSS"; p.pnl = -p.bet; } } cPhase = "CD"; cCd = 10; cTick = 0; cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } }; }
+        if (cMult >= cCrash) { cHist.unshift(cCrash); cHist = cHist.slice(0, 10); cPhase = "CD"; cCd = 10; cTick = 0; cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } }; }
       } else {
         cTick += 180;
-        if (cTick >= 1000) { cTick = 0; cCd -= 1; if (cCd <= 0) { cCrash = pickCrashPoint(cSlots[1].bet > 0 || cSlots[2].bet > 0); cMult = 1.00; cPhase = "FLY"; livePlayers = livePlayers.filter(x => x.isMe).concat(Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.2 + Math.random() * 35).toFixed(2), target: +(1.1 + Math.random() * 5).toFixed(2), status: "BET", outMult: null, pnl: 0 }))); } }
+        if (cTick >= 1000) { cTick = 0; cCd -= 1; if (cCd <= 0) { cCrash = +(1.1 + Math.random() * 6).toFixed(2); cMult = 1.00; cPhase = "FLY"; } }
       }
       cCtx.fillStyle = "#070a09"; cCtx.fillRect(0, 0, cCanvas.width, cCanvas.height);
-      const t = Math.min(1, (cMult - 1) / 4), px = 80 + t * (cCanvas.width - 150), py = cCanvas.height - 30 - Math.pow(t, 0.78) * (cCanvas.height - 105);
-      cCtx.strokeStyle = cPhase === "CD" ? "#64748b" : "#f43f5e"; cCtx.lineWidth = 4; cCtx.beginPath(); cCtx.moveTo(40, cCanvas.height - 22); cCtx.quadraticCurveTo(px * 0.6, cCanvas.height - 22, px, py); cCtx.stroke();
       document.getElementById("crash-mult").textContent = cPhase === "CD" ? `${cCd}s` : cMult.toFixed(2) + "x";
       document.getElementById("crash-phase").textContent = cPhase === "FLY" ? "FLYING" : `COOLDOWN ${cCd}s`;
       document.getElementById("crash-hist").innerHTML = cHist.map(x => `<span class="px-2 py-0.5 rounded-full ${x <= 1.2 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${x.toFixed(2)}x</span>`).join("");
-      document.getElementById("crash-top-ticker").innerHTML = livePlayers.slice(0, 6).map(p => `<div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 shrink-0">${p.user}: $${p.bet.toFixed(2)} → <span class="${p.status === "OUT" ? "text-emerald-400" : p.status === "LOSS" ? "text-rose-400" : "text-amber-300"}">${p.status}</span></div>`).join("");
-      document.getElementById("crash-live-list").innerHTML = livePlayers.map(p => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111715]"><span>${p.user}</span><span>$${p.bet.toFixed(2)}</span><span class="${p.status === "OUT" ? "text-emerald-400" : p.status === "LOSS" ? "text-rose-400" : "text-amber-300"}">${p.status === "OUT" ? p.outMult + "x" : p.status}</span></div>`).join("");
+      document.getElementById("crash-live-list").innerHTML = livePlayers.map(p => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111715]"><span>${p.user}</span><span>$${p.bet.toFixed(2)}</span><span>${p.status}</span></div>`).join("");
     }, 180);
 
     // Admin
     async function loadAdmin() {
       let users = Object.values(db.users), notifs = db.notifications || [], support = db.support || [];
-      try { const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "raktim" } }); if (r.ok) { const d = await r.json(); users = d.users || users; notifs = d.notifications || notifs; support = d.support || support; db.support = support; } } catch {}
+      try { const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "" } }); if (r.ok) { const d = await r.json(); users = d.users || users; notifs = d.notifications || notifs; support = d.support || support; db.support = support; } } catch {}
       document.getElementById("admin-badge").textContent = String(notifs.filter(n => n.status === "Pending").length);
       document.getElementById("adm-user-select").innerHTML = users.map(x => `<option value="${x.email}">${x.email} (${x.uid})</option>`).join("");
       document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 20).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${n.type}</strong> • ${n.email} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${n.meta || ""} • <span class="text-slate-400">${n.status}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${n.id}','${n.email}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${n.id}','${n.email}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
       document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 15).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${t.email} • ${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div><div class="flex gap-2"><input id="rep-${t.id}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${t.reply || ""}" /><button onclick="admReply('${t.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
       document.getElementById("adm-users-tbody").innerHTML = users.map(x => `<tr><td class="py-2 pr-3">${x.email} (${x.uid})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-sky-300">${fmt(x.vaultBalance)}</td><td class="py-2 pr-3 text-amber-300">${fmt(x.totalDeposited)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${x.status || "Active"}</td><td class="py-2 pr-3">${x.lastIp || "-"}</td><td class="py-2 pr-3">${x.lastDevice || "-"}</td><td class="py-2">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td></tr>`).join("");
     }
-    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action, notifId }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
-    window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); } catch {} loadAdmin(); toast("Reply saved"); };
+    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action, notifId }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
+    window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); } catch {} loadAdmin(); toast("Reply saved"); };
     document.getElementById("adm-refresh-btn").onclick = loadAdmin;
-    document.getElementById("adm-set-bal").onclick = async () => { const email = document.getElementById("adm-user-select").value || db.activeEmail, bal = parseFloat(document.getElementById("adm-bal").value) || 0; const t = ensureUser(email); t.available = bal; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); } catch {} loadAdmin(); pullServerUser(); toast("Balance updated"); };
-    document.getElementById("adm-ban-btn").onclick = async () => { const email = document.getElementById("adm-user-select").value || db.activeEmail; const t = ensureUser(email); t.status = t.status === "Banned" ? "Active" : "Banned"; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action: "toggle_ban" }) }); } catch {} loadAdmin(); pullServerUser(); toast("Ban updated"); };
+    document.getElementById("adm-set-bal").onclick = async () => { const email = document.getElementById("adm-user-select").value; const bal = parseFloat(document.getElementById("adm-bal").value) || 0; const t = ensureUser(email); if (!t) return; t.available = bal; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); } catch {} loadAdmin(); pullServerUser(); toast("Balance updated"); };
+    document.getElementById("adm-ban-btn").onclick = async () => { const email = document.getElementById("adm-user-select").value; const t = ensureUser(email); if (!t) return; t.status = t.status === "Banned" ? "Active" : "Banned"; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "toggle_ban" }) }); } catch {} loadAdmin(); pullServerUser(); toast("Ban updated"); };
 
-    // Auth
+    async function sendOtp(email) {
+      if (!email.includes("@")) return toast("Valid email required");
+      try {
+        const r = await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) });
+        if (!r.ok) return toast("OTP failed");
+      } catch { return toast("Server error"); }
+      return true;
+    }
+
+    async function verifyOtp(email, name, refCode, code) {
+      if (!email || !code) return toast("Email & OTP required");
+      try {
+        const r = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name, code, refCode }) });
+        const d = await r.json();
+        if (!r.ok || !d.user) return toast(d.error || "Invalid OTP");
+        db.users[email] = d.user;
+        db.activeEmail = email;
+        db.loggedIn = true;
+        saveLocal();
+        document.getElementById("auth-modal").classList.add("hidden");
+        go("dashboard");
+        toast("Logged in");
+      } catch { toast("Verification failed"); }
+    }
+
+    document.getElementById("gate-send-otp").onclick = async () => {
+      const ok = await sendOtp((document.getElementById("gate-email").value || "").trim().toLowerCase());
+      if (ok) { document.getElementById("gate-otp-wrap").classList.remove("hidden"); toast("OTP sent"); }
+    };
+    document.getElementById("gate-verify-otp").onclick = () => verifyOtp(
+      (document.getElementById("gate-email").value || "").trim().toLowerCase(),
+      (document.getElementById("gate-name").value || "").trim(),
+      (document.getElementById("gate-ref").value || "").trim().toUpperCase(),
+      (document.getElementById("gate-otp").value || "").trim()
+    );
+
     document.getElementById("top-auth-btn").onclick = () => document.getElementById("auth-modal").classList.remove("hidden");
     document.getElementById("auth-close-btn").onclick = () => document.getElementById("auth-modal").classList.add("hidden");
-    document.getElementById("auth-send-otp").onclick = async () => { const email = (document.getElementById("auth-email").value || "").trim().toLowerCase(); if (!email.includes("@")) return toast("Valid email required"); try { await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }); } catch {} document.getElementById("otp-wrap").classList.remove("hidden"); toast("OTP sent"); };
-    document.getElementById("auth-verify-otp").onclick = async () => { const email = (document.getElementById("auth-email").value || "").trim().toLowerCase(); const name = (document.getElementById("auth-name").value || "").trim() || email.split("@")[0]; const refCode = (document.getElementById("auth-ref").value || "").trim().toUpperCase(); const code = (document.getElementById("auth-otp").value || "").trim(); ensureUser(email, name); db.activeEmail = email; db.loggedIn = true; try { const r = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name, code, refCode }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; } } catch {} saveLocal(); syncServer(); document.getElementById("auth-modal").classList.add("hidden"); go("dashboard"); toast("Logged in"); };
+    document.getElementById("auth-send-otp").onclick = async () => {
+      const ok = await sendOtp((document.getElementById("auth-email").value || "").trim().toLowerCase());
+      if (ok) { document.getElementById("otp-wrap").classList.remove("hidden"); toast("OTP sent"); }
+    };
+    document.getElementById("auth-verify-otp").onclick = () => verifyOtp(
+      (document.getElementById("auth-email").value || "").trim().toLowerCase(),
+      (document.getElementById("auth-name").value || "").trim(),
+      (document.getElementById("auth-ref").value || "").trim().toUpperCase(),
+      (document.getElementById("auth-otp").value || "").trim()
+    );
+
+    function signOut() {
+      db.loggedIn = false;
+      db.activeEmail = "";
+      saveLocal();
+      applyAuthGate();
+      render();
+      toast("Signed out");
+    }
 
     document.getElementById("menu-open-btn").onclick = () => document.getElementById("drawer-wrap").classList.remove("hidden");
     document.getElementById("menu-close-btn").onclick = () => document.getElementById("drawer-wrap").classList.add("hidden");
     document.getElementById("drawer-backdrop").onclick = () => document.getElementById("drawer-wrap").classList.add("hidden");
     document.getElementById("brand-home-btn").onclick = () => go("dashboard");
     document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => go(b.dataset.go));
-    document.getElementById("drawer-signout-btn").onclick = () => { db.loggedIn = false; db.activeEmail = "guest@invexora.local"; saveLocal(); go("dashboard"); };
-    document.getElementById("drawer-admin-btn").onclick = () => { const p = prompt("Admin password:"); if (p === "raktim") { window.__adminPass = p; go("admin"); } else toast("Invalid"); };
+    document.getElementById("drawer-signout-btn").onclick = signOut;
+    document.getElementById("drawer-admin-btn").onclick = () => {
+      const p = prompt("Admin password:");
+      if (p) { window.__adminPass = p; go("admin"); }
+      else toast("Invalid");
+    };
 
     drawOtc();
-    settleMatureVault();
-    settleExpiredOtc();
-    pullServerUser();
-    go(db.view || "dashboard");
+    applyAuthGate();
+    if (isAuthed()) {
+      settleMatureVault();
+      settleExpiredOtc();
+      pullServerUser();
+      go(db.view || "dashboard");
+    }
   </script>
 </body>
 </html>
