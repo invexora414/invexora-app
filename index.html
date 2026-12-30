@@ -417,12 +417,13 @@
           uid, refCode: "INVX-" + uid, name, email: k,
           available: 25, pending: 0, vaultBalance: 0, vaultItems: [],
           kycRefundable: 0, kyc: "Not Verified", kycProof: "",
-          status: "Active", referrals: 0, referredBy: "", plans: [], tx: [],
+          status: "Active", referrals: 0, referredBy: "", plans: [], tx: [], otcTrades: [],
           lastIp: "local", lastDevice: navigator.platform || "Browser", lastLogin: new Date().toISOString(), loginHistory: []
         };
       }
       if (!Array.isArray(db.users[k].vaultItems)) db.users[k].vaultItems = [];
       if (typeof db.users[k].vaultBalance !== "number") db.users[k].vaultBalance = 0;
+      if (!Array.isArray(db.users[k].otcTrades)) db.users[k].otcTrades = [];
       return db.users[k];
     }
     const u = () => ensureUser(db.activeEmail);
@@ -465,6 +466,15 @@
               merged.vaultBalance = localU.vaultBalance;
               merged.vaultItems = localU.vaultItems;
             }
+            const srvOtc = Array.isArray(d.user.otcTrades) ? d.user.otcTrades : [];
+            const locOtc = Array.isArray(localU.otcTrades) ? localU.otcTrades : [];
+            const byId = new Map();
+            for (const t of [...srvOtc, ...locOtc]) {
+              if (!t || !t.id) continue;
+              const prev = byId.get(t.id);
+              if (!prev || (prev.status === "OPEN" && t.status !== "OPEN")) byId.set(t.id, t);
+            }
+            merged.otcTrades = [...byId.values()].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 60);
             db.users[db.activeEmail] = merged;
             if (keepLocalBal) syncServer();
           }
@@ -579,6 +589,8 @@
           ${t.reply ? `<div class="text-emerald-300 pt-1 border-t border-white/10">Admin Reply: ${t.reply}</div>` : ""}
         </div>
       `).join("") : "No support tickets yet.";
+
+      renderOtcLists();
     }
 
     window.buyPlan = (id) => {
@@ -678,13 +690,36 @@
       }, 4250);
     };
 
-    // INVEXORA OTC Chart
+    // INVEXORA OTC Chart (Persistent Trades + History)
     let candles = Array.from({ length: 46 }, (_, i) => {
       const base = 0.603 + Math.sin(i * 0.25) * 0.0014;
       const c = base + (Math.random() - 0.5) * 0.0008;
       return { o: base, c, h: Math.max(base, c) + 0.0004, l: Math.min(base, c) - 0.0004 };
     });
-    let otcSec = 50, activeTrades = [], otcTradeCount = 0;
+    let otcSec = 50, otcTradeCount = 0;
+
+    function getOtcList() {
+      const usr = u();
+      if (!Array.isArray(usr.otcTrades)) usr.otcTrades = [];
+      return usr.otcTrades;
+    }
+
+    function renderOtcLists() {
+      const list = getOtcList();
+      const active = list.filter(t => t.status === "OPEN");
+      const closed = list.filter(t => t.status !== "OPEN");
+
+      document.getElementById("otc-active-box").innerHTML = active.length
+        ? active.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.pair || "OTC"} ${t.dir} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${t.rem}s left</div>`).join("")
+        : "";
+
+      document.getElementById("otc-trades").innerHTML = closed.length
+        ? closed.slice(0, 20).map(t => {
+            const isWin = t.status === "WIN";
+            return `<div class="${isWin ? "text-emerald-400" : "text-rose-400"} mono">${t.pair ? t.pair + " • " : ""}${t.dir} $${Number(t.amt).toFixed(2)} @ ${Number(t.entry).toFixed(5)} → ${t.status} ${isWin ? `+$${Number(t.pnl).toFixed(2)}` : `-$${Number(t.amt).toFixed(2)}`}</div>`;
+          }).join("")
+        : "No trades yet.";
+    }
 
     function updatePayoutPreview() {
       const amt = parseFloat(document.getElementById("otc-amt").value) || 0;
@@ -698,6 +733,7 @@
 
     function drawOtc() {
       const c = document.getElementById("otc-canvas"), ctx = c.getContext("2d");
+      const activeTrades = getOtcList().filter(t => t.status === "OPEN");
       ctx.fillStyle = "#161d2b"; ctx.fillRect(0, 0, c.width, c.height);
 
       ctx.strokeStyle = "rgba(255,255,255,0.06)"; ctx.lineWidth = 1;
@@ -721,7 +757,7 @@
         ctx.save(); ctx.strokeStyle = isCall ? "#22c55e" : "#ef4444"; ctx.lineWidth = 2; ctx.setLineDash([7, 4]);
         ctx.beginPath(); ctx.moveTo(t.entryX, ty); ctx.lineTo(c.width - 82, ty); ctx.stroke(); ctx.setLineDash([]);
         ctx.fillStyle = isCall ? "#16a34a" : "#dc2626"; ctx.fillRect(c.width - 158, ty - 11, 74, 22);
-        ctx.fillStyle = "#fff"; ctx.font = "bold 10px JetBrains Mono"; ctx.fillText(`${isCall ? "BUY" : "SELL"} $${t.amt.toFixed(0)}`, c.width - 152, ty + 4);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px JetBrains Mono"; ctx.fillText(`${isCall ? "BUY" : "SELL"} $${Number(t.amt).toFixed(0)}`, c.width - 152, ty + 4);
         ctx.restore();
       }
 
@@ -747,15 +783,24 @@
     function placeOtc(dir) {
       const usr = u(), amt = parseFloat(document.getElementById("otc-amt").value) || 0;
       const exp = parseInt(document.getElementById("otc-exp").value, 10) || 60;
+      const pair = document.getElementById("otc-pair").value || "CAD/CHF (OTC)";
       if (amt <= 0 || usr.available < amt) return toast("Insufficient balance");
       usr.available = +(usr.available - amt).toFixed(2);
       const entry = candles[candles.length - 1].c;
       const plotW = 960 - 140, entryX = 12 + (candles.length - 1) * (plotW / candles.length);
       otcTradeCount += 1;
       const plannedWin = (otcTradeCount % 5 === 0) || Math.random() < 0.14;
-      activeTrades.push({ id: Date.now() + Math.random(), dir, amt, entry, entryX, rem: exp, plannedWin });
+      const list = getOtcList();
+      list.unshift({
+        id: "OTC-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+        pair, dir, amt, entry, entryX,
+        rem: exp, plannedWin, status: "OPEN", pnl: 0,
+        createdAt: new Date().toISOString()
+      });
+      usr.otcTrades = list.slice(0, 60);
       usr.tx.unshift({ label: `OTC ${dir} Opened`, amt: -amt });
-      saveLocal(); syncServer(); render(); toast(`${dir} trade opened (${activeTrades.length} active)`);
+      saveLocal(); syncServer(); render();
+      toast(`${dir} trade opened (${list.filter(t => t.status === "OPEN").length} active)`);
     }
     document.getElementById("otc-call-btn").onclick = () => placeOtc("CALL");
     document.getElementById("otc-put-btn").onclick = () => placeOtc("PUT");
@@ -763,7 +808,10 @@
     setInterval(() => {
       const last = candles[candles.length - 1];
       let next = last.c + (Math.random() - 0.5) * 0.00038;
-      const urgent = activeTrades.find(t => t.rem <= 4);
+      const usr = u();
+      const list = getOtcList();
+      const openList = list.filter(t => t.status === "OPEN");
+      const urgent = openList.find(t => t.rem <= 4);
       if (urgent) {
         next = urgent.plannedWin
           ? (urgent.dir === "CALL" ? Math.max(last.c, urgent.entry + 0.00035) : Math.min(last.c, urgent.entry - 0.00035))
@@ -774,25 +822,29 @@
       otcSec -= 1;
       if (otcSec <= 0) {
         otcSec = 50; candles.push({ o: next, c: next, h: next + 0.0002, l: next - 0.0002 }); candles.shift();
-        for (const t of activeTrades) t.entryX = Math.max(12, t.entryX - (960 - 140) / candles.length);
+        for (const t of openList) t.entryX = Math.max(12, t.entryX - (960 - 140) / candles.length);
       }
-      const usr = u(), still = [];
-      for (const t of activeTrades) {
+      let changed = false;
+      for (const t of openList) {
         t.rem -= 1;
+        changed = true;
         if (t.rem <= 0) {
+          t.rem = 0;
           if (t.plannedWin) {
             const ret = +(t.amt * 1.94).toFixed(2);
+            t.status = "WIN";
+            t.pnl = ret;
             usr.available = +(usr.available + ret).toFixed(2);
             usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret });
-            document.getElementById("otc-trades").innerHTML = `<div class="text-emerald-400 mono">${t.dir} $${t.amt.toFixed(2)} @ ${t.entry.toFixed(5)} → WIN +$${ret.toFixed(2)}</div>` + document.getElementById("otc-trades").innerHTML;
           } else {
-            document.getElementById("otc-trades").innerHTML = `<div class="text-rose-400 mono">${t.dir} $${t.amt.toFixed(2)} @ ${t.entry.toFixed(5)} → LOSS -$${t.amt.toFixed(2)}</div>` + document.getElementById("otc-trades").innerHTML;
+            t.status = "LOSS";
+            t.pnl = 0;
           }
           saveLocal(); syncServer(); render();
-        } else still.push(t);
+        }
       }
-      activeTrades = still;
-      document.getElementById("otc-active-box").innerHTML = activeTrades.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.dir} $${t.amt.toFixed(2)} • Entry ${t.entry.toFixed(5)} • ${t.rem}s left</div>`).join("");
+      if (changed) saveLocal();
+      renderOtcLists();
       drawOtc();
     }, 1000);
 
