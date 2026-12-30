@@ -54,13 +54,13 @@
         </div>
         <nav class="space-y-1 text-sm">
           <button type="button" data-go="dashboard" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Dashboard</span><span class="text-xs text-emerald-400">HOME</span></button>
-          <button type="button" data-go="plans" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Plans (20%+ &amp; $500 Life)</span><span class="text-xs text-amber-300">VIP</span></button>
+          <button type="button" data-go="plans" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Plans (8% / 10% Vault)</span><span class="text-xs text-amber-300">VIP</span></button>
           <button type="button" data-go="otc" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>INVEXORA OTC Chart</span><span class="text-xs text-emerald-400">PRO</span></button>
           <button type="button" data-go="crash" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Aviator (Min $0.10)</span><span class="text-xs text-rose-400">LIVE</span></button>
           <button type="button" data-go="spin" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Daily Spin Wheel</span><span class="text-xs text-amber-300">DAILY</span></button>
           <button type="button" data-go="kyc" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>$10 KYC (Refundable)</span><span class="text-xs text-emerald-300">KYC</span></button>
           <button type="button" data-go="wallet" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Deposit &amp; Withdraw</span><span class="text-xs text-slate-400">USDT</span></button>
-          <button type="button" data-go="affiliate" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Affiliate (20%+)</span><span class="text-xs text-emerald-300">REF</span></button>
+          <button type="button" data-go="affiliate" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Affiliate (Boost)</span><span class="text-xs text-emerald-300">REF</span></button>
           <button type="button" data-go="support" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Support Center</span><span class="text-xs text-sky-300">HELP</span></button>
           <button type="button" id="drawer-admin-btn" class="w-full flex justify-between px-3.5 py-2.5 rounded-xl text-amber-300 hover:bg-amber-500/10 font-semibold"><span>Admin Control</span><span id="admin-badge" class="text-xs">0</span></button>
         </nav>
@@ -86,16 +86,16 @@
 
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Available</div><div id="d-avail" class="text-2xl font-extrabold text-emerald-400 mono mt-1">$0.00</div></div>
+        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Locked Vault</div><div id="d-vault" class="text-2xl font-extrabold text-sky-300 mono mt-1">$0.00</div></div>
         <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Pending</div><div id="d-pend" class="text-2xl font-extrabold text-amber-300 mono mt-1">$0.00</div></div>
-        <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">KYC Status</div><div id="d-kyc" class="text-sm font-bold text-white mt-2">Not Verified</div></div>
         <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Referrals</div><div id="d-refs" class="text-2xl font-extrabold text-white mono mt-1">0</div></div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <button type="button" data-go="plans" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-amber-500/20 via-[#111815] to-[#0b100e] border-amber-400/35 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase text-amber-300">20%+ Daily Commission • $500 Lifetime</div>
-          <div class="text-xl font-black text-white">Investment Plans &amp; Daily Claim →</div>
-          <p class="text-xs text-slate-300">View SOLD OUT plans &amp; claim daily login commission.</p>
+          <div class="text-[11px] font-extrabold uppercase text-amber-300">8% (30d) • 10% ($500 / 60d) • Vault Lock</div>
+          <div class="text-xl font-black text-white">Investment Plans &amp; Reward Vault →</div>
+          <p class="text-xs text-slate-300">Claim daily rewards into your separate lock vault.</p>
         </button>
 
         <button type="button" data-go="crash" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-rose-500/20 via-[#111815] to-[#0b100e] border-rose-400/35 space-y-2">
@@ -127,15 +127,31 @@
     <section id="view-plans" class="page hidden space-y-5">
       <div class="panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-2xl font-extrabold">Lifetime &amp; 30-Day Plans (Min 20% Commission)</h2>
-          <p class="text-xs text-amber-300 mt-1">$10 KYC is NOT deducted — after approval it is credited back to your balance.</p>
+          <h2 class="text-2xl font-extrabold">Lifetime &amp; 30-Day Plans (8% &amp; 10% Commission)</h2>
+          <p class="text-xs text-amber-300 mt-1">30-Day plans pay 8% (unlocked after 30 days). $500 Lifetime pays 10% (unlocked after 60 days).</p>
         </div>
         <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Verify $10 KYC</button>
       </div>
       <div id="plans-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-      <div class="panel rounded-2xl p-5 space-y-3">
-        <div class="font-bold text-emerald-300">My Active Plans (Daily Commission Claim)</div>
-        <div id="my-plans-box" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">No active plan yet.</div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
+          <div class="font-bold text-emerald-300">My Active Plans (Daily Reward Claim)</div>
+          <div id="my-plans-box" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">No active plan yet.</div>
+        </div>
+
+        <div class="lg:col-span-5 panel rounded-2xl p-5 space-y-3 border-sky-400/30 bg-sky-500/5">
+          <div class="flex items-center justify-between">
+            <div class="font-bold text-sky-300">Locked Reward Vault Wallet</div>
+            <span id="vault-total-badge" class="text-lg font-black text-sky-300 mono">$0.00</span>
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            <strong>Vault Rules:</strong> Every daily reward you claim from an active plan is stored inside this separate Locked Reward Vault.
+            <strong>30-Day plans (8%)</strong> automatically credit to your Real Available Balance only after <strong>30 days</strong>.
+            The <strong>$500 Lifetime Plan (10%)</strong> automatically credits to your Real Available Balance only after <strong>60 days</strong>. Early transfer is locked.
+          </p>
+          <div id="vault-items-box" class="space-y-2 text-xs mono">No locked vault rewards yet.</div>
+        </div>
       </div>
     </section>
 
@@ -269,6 +285,12 @@
     <!-- Deposit & Withdraw -->
     <section id="view-wallet" class="page hidden grid grid-cols-1 md:grid-cols-2 gap-4">
       <div class="panel rounded-2xl p-6 space-y-3">
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3 text-xs text-slate-200 space-y-1">
+          <div class="font-extrabold text-emerald-300 uppercase">How to Deposit USDT</div>
+          <p>1. Open Binance Pay / Transfer and send USDT (minimum $10) to <strong>UID: 1000095239</strong>.</p>
+          <p>2. Copy your exact TxID or Order ID after payment completes.</p>
+          <p>3. Enter the amount and reference below, then tap Submit Deposit. Admin approval credits your balance.</p>
+        </div>
         <h2 class="text-lg font-extrabold text-emerald-300">Deposit (UID: 1000095239)</h2>
         <input id="dep-amt" type="number" min="10" value="20" class="field mono" />
         <input id="dep-ref" class="field" placeholder="Binance TxID / Order ID" />
@@ -284,7 +306,7 @@
 
     <!-- Affiliate -->
     <section id="view-affiliate" class="page hidden panel rounded-2xl p-6 space-y-4">
-      <h2 class="text-xl font-extrabold">Affiliate (20% Base + Referral Boost)</h2>
+      <h2 class="text-xl font-extrabold">Affiliate (Referral Boost)</h2>
       <div class="space-y-1.5">
         <label class="text-xs text-slate-400">Your Referral Link</label>
         <div class="flex gap-2">
@@ -367,27 +389,20 @@
   <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-extrabold"></div>
 
   <script>
-    // স্থায়ী KEY — যাতে আপডেট দিলেও ডেটা না হারায়
     const KEY = "invexora_v8";
     const PLANS = [
-      { id: "life500", name: "Lifetime VIP Plan", price: 500, isLifetime: true, baseCommissionPct: 20, desc: "Lifetime access • 20%+ daily commission" },
-      { id: "p30_50", name: "Starter 30-Day", price: 50, isLifetime: false, baseCommissionPct: 20, desc: "30-day plan • 20% minimum commission" },
-      { id: "p30_100", name: "Growth 30-Day", price: 100, isLifetime: false, baseCommissionPct: 20, desc: "30-day plan • 20% minimum commission" },
-      { id: "p30_250", name: "Pro 30-Day", price: 250, isLifetime: false, baseCommissionPct: 20, desc: "30-day plan • 20% minimum commission" }
+      { id: "life500", name: "Lifetime VIP Plan", price: 500, isLifetime: true, lockDays: 60, commissionPct: 10, desc: "Lifetime access • 10% commission • 60-day vault lock" },
+      { id: "p30_50", name: "Starter 30-Day", price: 50, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% commission • 30-day vault lock" },
+      { id: "p30_100", name: "Growth 30-Day", price: 100, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% commission • 30-day vault lock" },
+      { id: "p30_250", name: "Pro 30-Day", price: 250, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% commission • 30-day vault lock" }
     ];
 
     let db = { view: "dashboard", loggedIn: true, activeEmail: "mraktim616@gmail.com", users: {}, notifications: [], support: [] };
-    // পুরনো ভার্সনের (v8, v9, v7) যেকোনো ডেটা অটো-মাইগ্রেশন
     try {
-      const saved =
-        localStorage.getItem(KEY) ||
-        localStorage.getItem("invexora_v9") ||
-        localStorage.getItem("invexora_v7") ||
-        "{}";
+      const saved = localStorage.getItem(KEY) || localStorage.getItem("invexora_v9") || localStorage.getItem("invexora_v7") || "{}";
       db = Object.assign(db, JSON.parse(saved));
     } catch {}
 
-    // URL ?ref=INVX-... অটো-ফিল
     const urlRef = new URLSearchParams(location.search).get("ref");
     if (urlRef && /^INVX-/i.test(urlRef)) {
       document.getElementById("auth-ref").value = urlRef.toUpperCase();
@@ -400,17 +415,41 @@
         const uid = "IX-" + Math.abs([...k].reduce((a, c) => ((a * 31) + c.charCodeAt(0)) | 0, 7)).toString().slice(0, 6);
         db.users[k] = {
           uid, refCode: "INVX-" + uid, name, email: k,
-          available: 25, pending: 0, kycRefundable: 0, kyc: "Not Verified", kycProof: "",
+          available: 25, pending: 0, vaultBalance: 0, vaultItems: [],
+          kycRefundable: 0, kyc: "Not Verified", kycProof: "",
           status: "Active", referrals: 0, referredBy: "", plans: [], tx: [],
           lastIp: "local", lastDevice: navigator.platform || "Browser", lastLogin: new Date().toISOString(), loginHistory: []
         };
       }
+      if (!Array.isArray(db.users[k].vaultItems)) db.users[k].vaultItems = [];
+      if (typeof db.users[k].vaultBalance !== "number") db.users[k].vaultBalance = 0;
       return db.users[k];
     }
     const u = () => ensureUser(db.activeEmail);
     const fmt = n => "$" + Number(n || 0).toFixed(2);
     const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.add("hidden"), 2600); };
     const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(db));
+
+    function settleMatureVault() {
+      const usr = u(), now = Date.now();
+      let released = 0;
+      const stillLocked = [];
+      for (const item of usr.vaultItems || []) {
+        if (now >= item.unlockAt) {
+          released = +(released + Number(item.amount || 0)).toFixed(2);
+        } else {
+          stillLocked.push(item);
+        }
+      }
+      if (released > 0) {
+        usr.vaultItems = stillLocked;
+        usr.vaultBalance = +stillLocked.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
+        usr.available = +(Number(usr.available || 0) + released).toFixed(2);
+        usr.tx.unshift({ label: "Vault Matured → Real Balance", amt: released });
+        saveLocal(); syncServer();
+        toast(`Vault unlocked: +${fmt(released)} added to balance`);
+      }
+    }
 
     let pendingNotifs = [];
     async function pullServerUser() {
@@ -420,14 +459,12 @@
           const d = await r.json();
           if (d.user) {
             const localU = ensureUser(db.activeEmail);
-            // সার্ভার যদি রিসেট হয়ে $0.00 দেখায়, তাহলে লোকাল ব্যালেন্স ওভাররাইট করবে না
             const keepLocalBal = (Number(d.user.available || 0) === 0 && Number(localU.available || 0) > 0 && (d.user.tx || []).length === 0);
-            db.users[db.activeEmail] = keepLocalBal
-              ? { ...d.user, ...localU }
-              : { ...localU, ...d.user };
+            db.users[db.activeEmail] = keepLocalBal ? { ...d.user, ...localU } : { ...localU, ...d.user };
             if (keepLocalBal) syncServer();
           }
           if (Array.isArray(d.support)) db.support = d.support;
+          settleMatureVault();
           saveLocal(); render();
         }
       } catch {}
@@ -455,6 +492,7 @@
       document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
       (document.getElementById("view-" + view) || document.getElementById("view-dashboard")).classList.remove("hidden");
       document.getElementById("drawer-wrap").classList.add("hidden");
+      settleMatureVault();
       if (view === "admin") loadAdmin();
       else pullServerUser();
       render();
@@ -471,8 +509,8 @@
       document.getElementById("crash-bal").textContent = fmt(usr.available);
       document.getElementById("dash-user-line").textContent = isSigned ? `Signed in: ${usr.email} (${usr.uid})` : "Guest mode — Sign in to save";
       document.getElementById("d-avail").textContent = fmt(usr.available);
+      document.getElementById("d-vault").textContent = fmt(usr.vaultBalance);
       document.getElementById("d-pend").textContent = fmt(usr.pending);
-      document.getElementById("d-kyc").textContent = usr.kyc;
       document.getElementById("d-refs").textContent = String(usr.referrals);
       document.getElementById("d-tx").innerHTML = usr.tx.length ? usr.tx.slice(0, 8).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${x.label}</span><span class="mono">${fmt(x.amt)}</span></div>`).join("") : "No transactions yet.";
 
@@ -488,12 +526,12 @@
           <div class="card rounded-2xl p-5 space-y-3 ${soldOut ? "border-rose-400/40" : ""}">
             <div class="flex justify-between items-center">
               <span class="font-bold">${p.name}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded font-bold ${soldOut ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${soldOut ? "SOLD OUT" : p.isLifetime ? "LIFETIME" : "30-DAY"}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded font-bold ${soldOut ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${soldOut ? "SOLD OUT" : p.isLifetime ? "60-DAY LOCK" : "30-DAY LOCK"}</span>
             </div>
             <div class="text-2xl font-black text-amber-300 mono">${fmt(p.price)}</div>
             <div class="text-xs text-slate-400">${p.desc}</div>
             <button type="button" ${soldOut ? "disabled" : ""} onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold ${soldOut ? "bg-rose-500/20 text-rose-200 cursor-not-allowed" : ok ? "bg-emerald-500 text-[#04110b]" : "bg-white/10 border border-amber-400/40 text-amber-200"}">
-              ${soldOut ? "SOLD OUT (Owned)" : ok ? "Buy Plan (20%+)" : "🔒 Verify $10 KYC to Buy"}
+              ${soldOut ? "SOLD OUT (Owned)" : ok ? `Buy Plan (${p.commissionPct}%)` : "🔒 Verify $10 KYC to Buy"}
             </button>
           </div>
         `;
@@ -501,22 +539,32 @@
 
       const today = new Date().toISOString().slice(0, 10);
       document.getElementById("my-plans-box").innerHTML = (usr.plans || []).length ? usr.plans.map((p, idx) => {
-        const totalPct = (p.baseCommissionPct || 20) + (p.bonusCommissionPct || 0) + (usr.referrals * 2);
-        const claimAmt = +(p.price * (totalPct / 100) / 30).toFixed(2);
+        const pct = p.isLifetime ? 10 : 8;
+        const lockDays = p.isLifetime ? 60 : 30;
+        const dailyReward = +(p.price * (pct / 100) / lockDays).toFixed(2);
         const claimedToday = p.lastClaimDate === today;
         return `
           <div class="p-4 rounded-xl bg-[#080b0a] border border-white/10 space-y-2">
             <div class="flex justify-between font-bold"><span>${p.name}</span><span class="text-rose-300">SOLD OUT</span></div>
-            <div class="text-slate-400">Commission: <strong class="text-emerald-300">${totalPct}%</strong> • Daily: <strong class="text-amber-300">${fmt(claimAmt)}</strong></div>
-            <button type="button" ${claimedToday ? "disabled" : ""} onclick="claimPlanDaily(${idx},${claimAmt})" class="w-full py-2 rounded-lg text-xs font-extrabold ${claimedToday ? "bg-white/10 text-slate-400" : "bg-emerald-500 text-[#04110b]"}">${claimedToday ? "Claimed Today ✓" : "Claim Daily Commission"}</button>
+            <div class="text-slate-400">Commission: <strong class="text-emerald-300">${pct}%</strong> • Lock: <strong class="text-sky-300">${lockDays}d</strong> • Daily: <strong class="text-amber-300">${fmt(dailyReward)}</strong></div>
+            <button type="button" ${claimedToday ? "disabled" : ""} onclick="claimPlanDaily(${idx},${dailyReward},${lockDays})" class="w-full py-2 rounded-lg text-xs font-extrabold ${claimedToday ? "bg-white/10 text-slate-400" : "bg-emerald-500 text-[#04110b]"}">${claimedToday ? "Claimed Today ✓" : "Claim to Vault"}</button>
           </div>
         `;
       }).join("") : "No active plan yet.";
 
+      document.getElementById("vault-total-badge").textContent = fmt(usr.vaultBalance);
+      const now = Date.now();
+      document.getElementById("vault-items-box").innerHTML = (usr.vaultItems || []).length
+        ? usr.vaultItems.map(v => {
+            const daysLeft = Math.max(0, Math.ceil((v.unlockAt - now) / 86400000));
+            return `<div class="flex justify-between items-center p-2.5 rounded-xl bg-[#080b0a] border border-white/10"><span>${v.planName}</span><span class="text-sky-300">${fmt(v.amount)} • ${daysLeft}d left</span></div>`;
+          }).join("")
+        : "No locked vault rewards yet.";
+
       const refLink = `${location.origin}${location.pathname}?ref=${encodeURIComponent(usr.refCode)}`;
       document.getElementById("aff-link-input").value = refLink;
       document.getElementById("aff-input").value = usr.refCode;
-      document.getElementById("aff-stats").textContent = `Referrals: ${usr.referrals} • Bonus Commission: +${usr.referrals * 2}% (Base 20%)`;
+      document.getElementById("aff-stats").textContent = `Referrals: ${usr.referrals} • Referral Boost Active`;
 
       const myTickets = (db.support || []).filter(t => t.email === db.activeEmail);
       document.getElementById("sup-list").innerHTML = myTickets.length ? myTickets.map(t => `
@@ -535,17 +583,21 @@
       if ((usr.plans || []).some(x => x.id === id)) return toast("Already SOLD OUT");
       if (usr.available < p.price) return toast("Insufficient balance");
       usr.available = +(usr.available - p.price).toFixed(2);
-      usr.plans.push({ id: p.id, name: p.name, price: p.price, isLifetime: p.isLifetime, baseCommissionPct: 20, bonusCommissionPct: 0, lastClaimDate: "", totalClaimed: 0 });
+      usr.plans.push({ id: p.id, name: p.name, price: p.price, isLifetime: p.isLifetime, lockDays: p.lockDays, commissionPct: p.commissionPct, lastClaimDate: "", totalClaimed: 0 });
       usr.tx.unshift({ label: `Bought ${p.name} (SOLD OUT)`, amt: -p.price });
       saveLocal(); syncServer(); render(); toast("Plan activated (SOLD OUT)");
     };
-    window.claimPlanDaily = (idx, amt) => {
+
+    window.claimPlanDaily = (idx, amt, lockDays) => {
       const usr = u(), p = usr.plans[idx], today = new Date().toISOString().slice(0, 10);
       if (!p || p.lastClaimDate === today) return toast("Already claimed today");
-      p.lastClaimDate = today; p.totalClaimed = +(Number(p.totalClaimed || 0) + amt).toFixed(2);
-      usr.available = +(usr.available + amt).toFixed(2);
-      usr.tx.unshift({ label: `Daily Claim: ${p.name}`, amt });
-      saveLocal(); syncServer(); render(); toast(`Claimed ${fmt(amt)}`);
+      p.lastClaimDate = today;
+      p.totalClaimed = +(Number(p.totalClaimed || 0) + amt).toFixed(2);
+      const unlockAt = Date.now() + Number(lockDays || 30) * 86400000;
+      usr.vaultItems.push({ planName: p.name, amount: amt, unlockAt });
+      usr.vaultBalance = +usr.vaultItems.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
+      usr.tx.unshift({ label: `Vault Claim (${lockDays}d lock): ${p.name}`, amt });
+      saveLocal(); syncServer(); render(); toast(`Added ${fmt(amt)} to Locked Vault (${lockDays}d)`);
     };
 
     document.getElementById("kyc-submit-btn").onclick = () => {
@@ -621,7 +673,7 @@
       }, 4250);
     };
 
-    // INVEXORA OTC Chart (Multi-Trade + Green/Red Entry Lines + Psychological Settlement)
+    // INVEXORA OTC Chart
     let candles = Array.from({ length: 46 }, (_, i) => {
       const base = 0.603 + Math.sin(i * 0.25) * 0.0014;
       const c = base + (Math.random() - 0.5) * 0.0008;
@@ -660,31 +712,18 @@
       });
 
       for (const t of activeTrades) {
-        const ty = yOf(t.entry);
-        const isCall = t.dir === "CALL";
-        ctx.save();
-        ctx.strokeStyle = isCall ? "#22c55e" : "#ef4444";
-        ctx.lineWidth = 2;
-        ctx.setLineDash([7, 4]);
-        ctx.beginPath();
-        ctx.moveTo(t.entryX, ty);
-        ctx.lineTo(c.width - 82, ty);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = isCall ? "#16a34a" : "#dc2626";
-        ctx.fillRect(c.width - 158, ty - 11, 74, 22);
-        ctx.fillStyle = "#fff";
-        ctx.font = "bold 10px JetBrains Mono";
-        ctx.fillText(`${isCall ? "BUY" : "SELL"} $${t.amt.toFixed(0)}`, c.width - 152, ty + 4);
+        const ty = yOf(t.entry), isCall = t.dir === "CALL";
+        ctx.save(); ctx.strokeStyle = isCall ? "#22c55e" : "#ef4444"; ctx.lineWidth = 2; ctx.setLineDash([7, 4]);
+        ctx.beginPath(); ctx.moveTo(t.entryX, ty); ctx.lineTo(c.width - 82, ty); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = isCall ? "#16a34a" : "#dc2626"; ctx.fillRect(c.width - 158, ty - 11, 74, 22);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px JetBrains Mono"; ctx.fillText(`${isCall ? "BUY" : "SELL"} $${t.amt.toFixed(0)}`, c.width - 152, ty + 4);
         ctx.restore();
       }
 
       const last = candles[candles.length - 1], ly = yOf(last.c), cx = 12 + plotW;
       ctx.setLineDash([5, 5]); ctx.strokeStyle = "rgba(255,255,255,0.45)";
       ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, c.height - 28); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(c.width - 82, ly); ctx.stroke();
-      ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(c.width - 82, ly); ctx.stroke(); ctx.setLineDash([]);
 
       ctx.fillStyle = "#1e293b"; ctx.fillRect(cx - 26, ly - 12, 52, 24);
       ctx.fillStyle = "#fff"; ctx.font = "bold 11px JetBrains Mono"; ctx.fillText(`00:${String(otcSec).padStart(2, "0")}`, cx - 19, ly + 4);
@@ -693,9 +732,9 @@
       ctx.fillStyle = "#fff"; ctx.fillText(last.c.toFixed(5), c.width - 72, ly + 4);
 
       ctx.fillStyle = "#94a3b8"; ctx.font = "11px JetBrains Mono";
-      const now = new Date();
+      const nowD = new Date();
       for (let i = 0; i < 6; i++) {
-        const d = new Date(now.getTime() - (5 - i) * 180000);
+        const d = new Date(nowD.getTime() - (5 - i) * 180000);
         ctx.fillText(d.toTimeString().slice(0, 5), 14 + i * 130, c.height - 8);
       }
     }
@@ -706,8 +745,7 @@
       if (amt <= 0 || usr.available < amt) return toast("Insufficient balance");
       usr.available = +(usr.available - amt).toFixed(2);
       const entry = candles[candles.length - 1].c;
-      const plotW = 960 - 140;
-      const entryX = 12 + (candles.length - 1) * (plotW / candles.length);
+      const plotW = 960 - 140, entryX = 12 + (candles.length - 1) * (plotW / candles.length);
       otcTradeCount += 1;
       const plannedWin = (otcTradeCount % 5 === 0) || Math.random() < 0.14;
       activeTrades.push({ id: Date.now() + Math.random(), dir, amt, entry, entryX, rem: exp, plannedWin });
@@ -720,32 +758,24 @@
     setInterval(() => {
       const last = candles[candles.length - 1];
       let next = last.c + (Math.random() - 0.5) * 0.00038;
-
       const urgent = activeTrades.find(t => t.rem <= 4);
       if (urgent) {
-        if (urgent.plannedWin) {
-          next = urgent.dir === "CALL" ? Math.max(last.c, urgent.entry + 0.00035) : Math.min(last.c, urgent.entry - 0.00035);
-        } else {
-          next = urgent.dir === "CALL" ? Math.min(last.c, urgent.entry - 0.00032) : Math.max(last.c, urgent.entry + 0.00032);
-        }
+        next = urgent.plannedWin
+          ? (urgent.dir === "CALL" ? Math.max(last.c, urgent.entry + 0.00035) : Math.min(last.c, urgent.entry - 0.00035))
+          : (urgent.dir === "CALL" ? Math.min(last.c, urgent.entry - 0.00032) : Math.max(last.c, urgent.entry + 0.00032));
       }
       next = +next.toFixed(5);
       last.c = next; last.h = Math.max(last.h, next); last.l = Math.min(last.l, next);
-
       otcSec -= 1;
       if (otcSec <= 0) {
-        otcSec = 50;
-        candles.push({ o: next, c: next, h: next + 0.0002, l: next - 0.0002 });
-        candles.shift();
+        otcSec = 50; candles.push({ o: next, c: next, h: next + 0.0002, l: next - 0.0002 }); candles.shift();
         for (const t of activeTrades) t.entryX = Math.max(12, t.entryX - (960 - 140) / candles.length);
       }
-
       const usr = u(), still = [];
       for (const t of activeTrades) {
         t.rem -= 1;
         if (t.rem <= 0) {
-          const isWin = t.plannedWin;
-          if (isWin) {
+          if (t.plannedWin) {
             const ret = +(t.amt * 1.94).toFixed(2);
             usr.available = +(usr.available + ret).toFixed(2);
             usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret });
@@ -754,48 +784,35 @@
             document.getElementById("otc-trades").innerHTML = `<div class="text-rose-400 mono">${t.dir} $${t.amt.toFixed(2)} @ ${t.entry.toFixed(5)} → LOSS -$${t.amt.toFixed(2)}</div>` + document.getElementById("otc-trades").innerHTML;
           }
           saveLocal(); syncServer(); render();
-        } else {
-          still.push(t);
-        }
+        } else still.push(t);
       }
       activeTrades = still;
       document.getElementById("otc-active-box").innerHTML = activeTrades.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.dir} $${t.amt.toFixed(2)} • Entry ${t.entry.toFixed(5)} • ${t.rem}s left</div>`).join("");
       drawOtc();
     }, 1000);
 
-    // Aviator Psychological Engine
+    // Aviator
     let cPhase = "CD", cCd = 10, cTick = 0, cMult = 1.0, cCrash = 2.5, cHist = [1.02, 4.8, 1.15, 2.3, 1.00];
     let cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } };
     let noBetStreak = 0, userRoundCount = 0;
     const NAMES = ["ar***1", "ix***4", "tr***7", "mk***2", "nv***9", "rd***5", "al***8", "fx***3"];
     let livePlayers = Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.5 + Math.random() * 20).toFixed(2), target: +(1.15 + Math.random() * 4).toFixed(2), status: "BET", outMult: null, pnl: 0 }));
-
     function pickCrashPoint(hasBet) {
       const r = Math.random();
-      if (!hasBet) {
-        noBetStreak += 1;
-        if (noBetStreak >= 2 && r < 0.55) return +(15 + Math.random() * 55).toFixed(2);
-        return r < 0.35 ? +(1.12 + Math.random() * 1.4).toFixed(2) : +(5.5 + Math.random() * 18).toFixed(2);
-      }
-      noBetStreak = 0;
-      userRoundCount += 1;
+      if (!hasBet) { noBetStreak += 1; return (noBetStreak >= 2 && r < 0.55) ? +(15 + Math.random() * 55).toFixed(2) : (r < 0.35 ? +(1.12 + Math.random() * 1.4).toFixed(2) : +(5.5 + Math.random() * 18).toFixed(2)); }
+      noBetStreak = 0; userRoundCount += 1;
       if (userRoundCount % 6 === 0 || r < 0.11) return +(5.2 + Math.random() * 6.5).toFixed(2);
       if (r < 0.36) return 1.00;
       if (r < 0.76) return +(1.09 + Math.random() * 0.62).toFixed(2);
       return +(1.85 + Math.random() * 1.6).toFixed(2);
     }
-
     function handleAviator(s) {
       const usr = u();
-      if (cPhase === "FLY" && cSlots[s].bet > 0 && !cSlots[s].out) {
-        cSlots[s].out = true; const win = +(cSlots[s].bet * cMult).toFixed(2);
-        usr.available = +(usr.available + win).toFixed(2); saveLocal(); syncServer(); render(); return toast(`Cash out ${fmt(win)}`);
-      }
+      if (cPhase === "FLY" && cSlots[s].bet > 0 && !cSlots[s].out) { cSlots[s].out = true; const win = +(cSlots[s].bet * cMult).toFixed(2); usr.available = +(usr.available + win).toFixed(2); saveLocal(); syncServer(); render(); return toast(`Cash out ${fmt(win)}`); }
       if (cPhase !== "CD" || cSlots[s].bet > 0) return toast("Bet in cooldown");
       const stake = parseFloat(document.getElementById("c-stake-" + s).value) || 0;
       if (stake < 0.10 || usr.available < stake) return toast("Min $0.10 & sufficient balance");
-      usr.available = +(usr.available - stake).toFixed(2);
-      cSlots[s] = { bet: stake, out: false };
+      usr.available = +(usr.available - stake).toFixed(2); cSlots[s] = { bet: stake, out: false };
       livePlayers.unshift({ user: usr.uid, bet: stake, target: 99, status: "YOU", outMult: null, pnl: -stake, isMe: true, slot: s });
       saveLocal(); syncServer(); render();
     }
@@ -807,26 +824,14 @@
       if (cPhase === "FLY") {
         cMult = +(cMult + (0.03 + cMult * 0.009)).toFixed(2);
         for (const p of livePlayers) if (!p.isMe && p.status === "BET" && cMult >= p.target) { p.status = "OUT"; p.outMult = p.target; p.pnl = +(p.bet * p.target - p.bet).toFixed(2); }
-        if (cMult >= cCrash) {
-          cHist.unshift(cCrash); cHist = cHist.slice(0, 10);
-          for (const p of livePlayers) { if (p.status === "BET") { p.status = "LOSS"; p.pnl = -p.bet; } if (p.isMe && !cSlots[p.slot]?.out) { p.status = "LOSS"; p.pnl = -p.bet; } }
-          cPhase = "CD"; cCd = 10; cTick = 0; cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } };
-        }
+        if (cMult >= cCrash) { cHist.unshift(cCrash); cHist = cHist.slice(0, 10); for (const p of livePlayers) { if (p.status === "BET") { p.status = "LOSS"; p.pnl = -p.bet; } if (p.isMe && !cSlots[p.slot]?.out) { p.status = "LOSS"; p.pnl = -p.bet; } } cPhase = "CD"; cCd = 10; cTick = 0; cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } }; }
       } else {
         cTick += 180;
-        if (cTick >= 1000) {
-          cTick = 0; cCd -= 1;
-          if (cCd <= 0) {
-            cCrash = pickCrashPoint(cSlots[1].bet > 0 || cSlots[2].bet > 0);
-            cMult = 1.00; cPhase = "FLY";
-            livePlayers = livePlayers.filter(x => x.isMe).concat(Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.2 + Math.random() * 35).toFixed(2), target: +(1.1 + Math.random() * 5).toFixed(2), status: "BET", outMult: null, pnl: 0 })));
-          }
-        }
+        if (cTick >= 1000) { cTick = 0; cCd -= 1; if (cCd <= 0) { cCrash = pickCrashPoint(cSlots[1].bet > 0 || cSlots[2].bet > 0); cMult = 1.00; cPhase = "FLY"; livePlayers = livePlayers.filter(x => x.isMe).concat(Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.2 + Math.random() * 35).toFixed(2), target: +(1.1 + Math.random() * 5).toFixed(2), status: "BET", outMult: null, pnl: 0 }))); } }
       }
       cCtx.fillStyle = "#070a09"; cCtx.fillRect(0, 0, cCanvas.width, cCanvas.height);
       const t = Math.min(1, (cMult - 1) / 4), px = 80 + t * (cCanvas.width - 150), py = cCanvas.height - 30 - Math.pow(t, 0.78) * (cCanvas.height - 105);
-      cCtx.strokeStyle = cPhase === "CD" ? "#64748b" : "#f43f5e"; cCtx.lineWidth = 4;
-      cCtx.beginPath(); cCtx.moveTo(40, cCanvas.height - 22); cCtx.quadraticCurveTo(px * 0.6, cCanvas.height - 22, px, py); cCtx.stroke();
+      cCtx.strokeStyle = cPhase === "CD" ? "#64748b" : "#f43f5e"; cCtx.lineWidth = 4; cCtx.beginPath(); cCtx.moveTo(40, cCanvas.height - 22); cCtx.quadraticCurveTo(px * 0.6, cCanvas.height - 22, px, py); cCtx.stroke();
       document.getElementById("crash-mult").textContent = cPhase === "CD" ? `${cCd}s` : cMult.toFixed(2) + "x";
       document.getElementById("crash-phase").textContent = cPhase === "FLY" ? "FLYING" : `COOLDOWN ${cCd}s`;
       document.getElementById("crash-hist").innerHTML = cHist.map(x => `<span class="px-2 py-0.5 rounded-full ${x <= 1.2 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${x.toFixed(2)}x</span>`).join("");
@@ -837,81 +842,24 @@
     // Admin
     async function loadAdmin() {
       let users = Object.values(db.users), notifs = db.notifications || [], support = db.support || [];
-      try {
-        const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "raktim" } });
-        if (r.ok) { const d = await r.json(); users = d.users || users; notifs = d.notifications || notifs; support = d.support || support; db.support = support; }
-      } catch {}
+      try { const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "raktim" } }); if (r.ok) { const d = await r.json(); users = d.users || users; notifs = d.notifications || notifs; support = d.support || support; db.support = support; } } catch {}
       document.getElementById("admin-badge").textContent = String(notifs.filter(n => n.status === "Pending").length);
       document.getElementById("adm-user-select").innerHTML = users.map(x => `<option value="${x.email}">${x.email} (${x.uid})</option>`).join("");
-      document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 20).map(n => `
-        <div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2">
-          <div><strong class="text-amber-300">${n.type}</strong> • ${n.email} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${n.meta || ""} • <span class="text-slate-400">${n.status}</span></div>
-          ${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${n.id}','${n.email}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${n.id}','${n.email}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}
-        </div>
-      `).join("") : "No requests yet.";
-      document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 15).map(t => `
-        <div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2">
-          <div class="flex justify-between font-bold"><span>${t.email} • ${t.subject}</span><span class="text-sky-300">${t.status}</span></div>
-          <div class="text-slate-300">${t.message}</div>
-          <div class="flex gap-2">
-            <input id="rep-${t.id}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${t.reply || ""}" />
-            <button onclick="admReply('${t.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button>
-          </div>
-        </div>
-      `).join("") : "No support messages.";
-      document.getElementById("adm-users-tbody").innerHTML = users.map(x => `
-        <tr>
-          <td class="py-2 pr-3">${x.email} (${x.uid})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${x.status || "Active"}</td><td class="py-2 pr-3">${x.lastIp || "-"}</td><td class="py-2 pr-3">${x.lastDevice || "-"}</td><td class="py-2">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td>
-        </tr>
-      `).join("");
+      document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 20).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${n.type}</strong> • ${n.email} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${n.meta || ""} • <span class="text-slate-400">${n.status}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${n.id}','${n.email}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${n.id}','${n.email}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
+      document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 15).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${t.email} • ${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div><div class="flex gap-2"><input id="rep-${t.id}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${t.reply || ""}" /><button onclick="admReply('${t.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
+      document.getElementById("adm-users-tbody").innerHTML = users.map(x => `<tr><td class="py-2 pr-3">${x.email} (${x.uid})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${x.status || "Active"}</td><td class="py-2 pr-3">${x.lastIp || "-"}</td><td class="py-2 pr-3">${x.lastDevice || "-"}</td><td class="py-2">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td></tr>`).join("");
     }
-    window.admNotif = async (notifId, email, action) => {
-      try {
-        const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action, notifId }) });
-        if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; saveLocal(); }
-      } catch {}
-      loadAdmin(); pullServerUser(); toast("Updated");
-    };
-    window.admReply = async (ticketId) => {
-      const reply = document.getElementById("rep-" + ticketId)?.value || "";
-      try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); } catch {}
-      loadAdmin(); toast("Reply saved");
-    };
+    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action, notifId }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
+    window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); } catch {} loadAdmin(); toast("Reply saved"); };
     document.getElementById("adm-refresh-btn").onclick = loadAdmin;
-    document.getElementById("adm-set-bal").onclick = async () => {
-      const email = document.getElementById("adm-user-select").value || db.activeEmail, bal = parseFloat(document.getElementById("adm-bal").value) || 0;
-      const t = ensureUser(email); t.available = bal; saveLocal();
-      try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); } catch {}
-      loadAdmin(); pullServerUser(); toast("Balance updated");
-    };
-    document.getElementById("adm-ban-btn").onclick = async () => {
-      const email = document.getElementById("adm-user-select").value || db.activeEmail;
-      const t = ensureUser(email); t.status = t.status === "Banned" ? "Active" : "Banned"; saveLocal();
-      try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action: "toggle_ban" }) }); } catch {}
-      loadAdmin(); pullServerUser(); toast("Ban updated");
-    };
+    document.getElementById("adm-set-bal").onclick = async () => { const email = document.getElementById("adm-user-select").value || db.activeEmail, bal = parseFloat(document.getElementById("adm-bal").value) || 0; const t = ensureUser(email); t.available = bal; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); } catch {} loadAdmin(); pullServerUser(); toast("Balance updated"); };
+    document.getElementById("adm-ban-btn").onclick = async () => { const email = document.getElementById("adm-user-select").value || db.activeEmail; const t = ensureUser(email); t.status = t.status === "Banned" ? "Active" : "Banned"; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action: "toggle_ban" }) }); } catch {} loadAdmin(); pullServerUser(); toast("Ban updated"); };
 
     // Auth
     document.getElementById("top-auth-btn").onclick = () => document.getElementById("auth-modal").classList.remove("hidden");
     document.getElementById("auth-close-btn").onclick = () => document.getElementById("auth-modal").classList.add("hidden");
-    document.getElementById("auth-send-otp").onclick = async () => {
-      const email = (document.getElementById("auth-email").value || "").trim().toLowerCase();
-      if (!email.includes("@")) return toast("Valid email required");
-      try { await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }); } catch {}
-      document.getElementById("otp-wrap").classList.remove("hidden"); toast("OTP sent");
-    };
-    document.getElementById("auth-verify-otp").onclick = async () => {
-      const email = (document.getElementById("auth-email").value || "").trim().toLowerCase();
-      const name = (document.getElementById("auth-name").value || "").trim() || email.split("@")[0];
-      const refCode = (document.getElementById("auth-ref").value || "").trim().toUpperCase();
-      const code = (document.getElementById("auth-otp").value || "").trim();
-      ensureUser(email, name); db.activeEmail = email; db.loggedIn = true;
-      try {
-        const r = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name, code, refCode }) });
-        if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; }
-      } catch {}
-      saveLocal(); syncServer(); document.getElementById("auth-modal").classList.add("hidden"); go("dashboard"); toast("Logged in");
-    };
+    document.getElementById("auth-send-otp").onclick = async () => { const email = (document.getElementById("auth-email").value || "").trim().toLowerCase(); if (!email.includes("@")) return toast("Valid email required"); try { await fetch("/api/auth/request-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email }) }); } catch {} document.getElementById("otp-wrap").classList.remove("hidden"); toast("OTP sent"); };
+    document.getElementById("auth-verify-otp").onclick = async () => { const email = (document.getElementById("auth-email").value || "").trim().toLowerCase(); const name = (document.getElementById("auth-name").value || "").trim() || email.split("@")[0]; const refCode = (document.getElementById("auth-ref").value || "").trim().toUpperCase(); const code = (document.getElementById("auth-otp").value || "").trim(); ensureUser(email, name); db.activeEmail = email; db.loggedIn = true; try { const r = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name, code, refCode }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; } } catch {} saveLocal(); syncServer(); document.getElementById("auth-modal").classList.add("hidden"); go("dashboard"); toast("Logged in"); };
 
     document.getElementById("menu-open-btn").onclick = () => document.getElementById("drawer-wrap").classList.remove("hidden");
     document.getElementById("menu-close-btn").onclick = () => document.getElementById("drawer-wrap").classList.add("hidden");
@@ -922,6 +870,7 @@
     document.getElementById("drawer-admin-btn").onclick = () => { const p = prompt("Admin password:"); if (p === "raktim") { window.__adminPass = p; go("admin"); } else toast("Invalid"); };
 
     drawOtc();
+    settleMatureVault();
     pullServerUser();
     go(db.view || "dashboard");
   </script>
