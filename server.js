@@ -12,13 +12,14 @@ const DB_FILE = path.join(__dirname, "db.json");
 let state = {
   users: {},
   otps: {},
-  notifications: [] // deposit, withdrawal, kyc requests
+  notifications: [],
+  support: []
 };
 
 if (fs.existsSync(DB_FILE)) {
   try {
     const parsed = JSON.parse(fs.readFileSync(DB_FILE, "utf8"));
-    state = Object.assign({ users: {}, otps: {}, notifications: [] }, parsed);
+    state = Object.assign({ users: {}, otps: {}, notifications: [], support: [] }, parsed);
   } catch {}
 }
 
@@ -66,7 +67,7 @@ function ensureUser(email, name = "Member", req = null) {
       status: "Active",
       referrals: 0,
       referredBy: "",
-      plans: [], // { id, name, price, isLifetime, baseCommissionPct, bonusCommissionPct, dailyClaimAmt, lastClaimDate, totalClaimed }
+      plans: [],
       tx: [],
       lastIp: req ? getClientIp(req) : "unknown",
       lastDevice: req ? parseDevice(req.headers["user-agent"]) : "Unknown",
@@ -80,17 +81,16 @@ function ensureUser(email, name = "Member", req = null) {
 function pushNotif(type, email, amount, meta = "") {
   state.notifications.unshift({
     id: "NTF-" + Date.now() + "-" + Math.floor(Math.random() * 999),
-    type, // DEPOSIT | WITHDRAWAL | KYC
+    type,
     email: String(email || "").toLowerCase().trim(),
     amount: Number(amount || 0),
     meta,
     status: "Pending",
     createdAt: new Date().toISOString()
   });
-  state.notifications = state.notifications.slice(0, 200);
+  state.notifications = state.notifications.slice(0, 250);
 }
 
-// CORS (যদি ফ্রন্টএন্ড আলাদা ডোমেইনে থাকে)
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-pass");
@@ -130,14 +130,13 @@ app.post("/api/auth/verify-otp", (req, res) => {
   const device = parseDevice(req.headers["user-agent"]);
   const u = ensureUser(email, req.body.name || email.split("@")[0], req);
 
-  // রেফারাল ক্রেডিট (প্রথমবার)
   if (refCode && !u.referredBy && refCode !== u.refCode) {
     const referrer = Object.values(state.users).find(x => x.refCode === refCode && x.email !== email);
     if (referrer) {
       u.referredBy = refCode;
       referrer.referrals = Number(referrer.referrals || 0) + 1;
       referrer.available = +(Number(referrer.available || 0) + 2).toFixed(2);
-      referrer.tx.unshift({ label: `Referral Bonus (20%+) from ${u.uid}`, amt: 2 });
+      referrer.tx.unshift({ label: `Referral Bonus from ${u.uid}`, amt: 2 });
       for (const p of referrer.plans || []) {
         p.bonusCommissionPct = +(Number(p.bonusCommissionPct || 0) + 2).toFixed(2);
       }
@@ -156,8 +155,10 @@ app.post("/api/auth/verify-otp", (req, res) => {
 
 app.get("/api/state/user", (req, res) => {
   const email = String(req.query.email || "").toLowerCase().trim();
-  if (!email || !state.users[email]) return res.status(404).json({ error: "User not found" });
-  res.json({ user: state.users[email] });
+  if (!email) return res.status(400).json({ error: "Email required" });
+  const u = ensureUser(email);
+  const tickets = state.support.filter(t => t.email === email);
+  res.json({ user: u, support: tickets });
 });
 
 app.post("/api/state/sync", (req, res) => {
@@ -167,14 +168,12 @@ app.post("/api/state/sync", (req, res) => {
 
   const prev = ensureUser(email, incoming.name, req);
 
-  // নতুন নোটিফিকেশন কিউ (client পাঠালে)
   if (Array.isArray(req.body.newNotifications)) {
     for (const n of req.body.newNotifications) {
       if (n && n.type) pushNotif(n.type, email, n.amount, n.meta);
     }
   }
 
-  // রেফারাল কোড সার্ভার সাইডেও কাউন্ট করো
   const code = String(incoming.referredBy || "").toUpperCase().trim();
   if (code && !prev.referredBy && code !== prev.refCode) {
     const referrer = Object.values(state.users).find(x => x.refCode === code && x.email !== email);
@@ -189,12 +188,16 @@ app.post("/api/state/sync", (req, res) => {
     }
   }
 
+  // সার্ভার যদি ইতিমধ্যে KYC Approved করে থাকে, ক্লায়েন্টের পুরনো Pending Review ওভাররাইট হতে দেবে না
+  const kycFinal = prev.kyc === "Approved" && incoming.kyc !== "Pending Review" ? "Approved" : incoming.kyc || prev.kyc;
+
   state.users[email] = {
     ...prev,
     ...incoming,
     email,
     uid: prev.uid,
     refCode: prev.refCode,
+    kyc: kycFinal,
     lastIp: prev.lastIp,
     lastDevice: prev.lastDevice,
     lastLogin: prev.lastLogin,
@@ -204,22 +207,56 @@ app.post("/api/state/sync", (req, res) => {
   res.json({ ok: true, user: state.users[email] });
 });
 
+// Support Center endpoints
+app.get("/api/support", (req, res) => {
+  const email = String(req.query.email || "").toLowerCase().trim();
+  const list = email ? state.support.filter(t => t.email === email) : state.support;
+  res.json({ tickets: list });
+});
+
+app.post("/api/support", (req, res) => {
+  const email = String(req.body.email || "").toLowerCase().trim();
+  const subject = String(req.body.subject || "General Support").trim();
+  const message = String(req.body.message || "").trim();
+  if (!email || !message) return res.status(400).json({ error: "Email and message required" });
+  const ticket = {
+    id: "SUP-" + Date.now().toString().slice(-6),
+    email,
+    subject,
+    message,
+    reply: "",
+    status: "Open",
+    createdAt: new Date().toISOString()
+  };
+  state.support.unshift(ticket);
+  state.support = state.support.slice(0, 300);
+  saveDb();
+  res.json({ ok: true, ticket });
+});
+
 app.get("/api/admin/overview", (req, res) => {
   if (req.headers["x-admin-pass"] !== ADMIN_PASS) return res.status(401).json({ error: "Unauthorized" });
   res.json({
     users: Object.values(state.users),
-    notifications: state.notifications
+    notifications: state.notifications,
+    support: state.support
   });
-});
-
-app.get("/api/admin/users", (req, res) => {
-  if (req.headers["x-admin-pass"] !== ADMIN_PASS) return res.status(401).json({ error: "Unauthorized" });
-  res.json({ users: Object.values(state.users), notifications: state.notifications });
 });
 
 app.post("/api/admin/mutate", (req, res) => {
   if (req.headers["x-admin-pass"] !== ADMIN_PASS) return res.status(401).json({ error: "Unauthorized" });
-  const { email, action, balance, status, referrals, notifId } = req.body || {};
+  const { email, action, balance, status, referrals, notifId, ticketId, reply } = req.body || {};
+
+  if (action === "reply_support" && ticketId) {
+    const t = state.support.find(x => x.id === ticketId);
+    if (t) {
+      t.reply = String(reply || "").trim();
+      t.status = "Answered";
+      saveDb();
+    }
+    return res.json({ ok: true, support: state.support });
+  }
+
   const target = state.users[String(email || "").toLowerCase().trim()];
   if (!target) return res.status(404).json({ error: "Target user not found" });
 
@@ -235,7 +272,6 @@ app.post("/api/admin/mutate", (req, res) => {
   } else if (action === "add_ref") {
     target.referrals = Number(target.referrals || 0) + 1;
     target.available = +(Number(target.available || 0) + 2).toFixed(2);
-    for (const p of target.plans || []) p.bonusCommissionPct = +(Number(p.bonusCommissionPct || 0) + 2).toFixed(2);
   } else if (action === "toggle_ban") {
     target.status = target.status === "Banned" ? "Active" : "Banned";
   } else if (action === "approve_notif" && notifId) {
@@ -270,7 +306,7 @@ app.post("/api/admin/mutate", (req, res) => {
   if (typeof referrals === "number") target.referrals = referrals;
 
   saveDb();
-  res.json({ ok: true, user: target, notifications: state.notifications });
+  res.json({ ok: true, user: target, notifications: state.notifications, support: state.support });
 });
 
 const PORT = process.env.PORT || 3000;
