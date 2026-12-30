@@ -320,6 +320,11 @@
           <input id="wd-amt" type="number" min="5" value="10" class="field mono" />
           <input id="wd-addr" class="field" placeholder="Binance UID / TRC20 Address" />
           <button type="button" id="wd-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Request Withdrawal</button>
+          <div id="wd-status-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-xs text-amber-200 mono"></div>
+          <div class="pt-2 border-t border-white/10 space-y-1.5">
+            <div class="text-xs font-bold text-slate-300">Wallet History (Pending / Approved)</div>
+            <div id="wallet-history" class="text-xs mono text-slate-400 space-y-1">No wallet history yet.</div>
+          </div>
         </div>
       </section>
 
@@ -487,7 +492,7 @@
         usr.vaultItems = stillLocked;
         usr.vaultBalance = +stillLocked.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
         usr.available = +(Number(usr.available || 0) + released).toFixed(2);
-        usr.tx.unshift({ label: "Vault Matured → Real Balance", amt: released });
+        usr.tx.unshift({ label: "Vault Matured → Real Balance", amt: released, status: "Approved" });
         saveLocal(); syncServer();
         toast(`Vault unlocked: +${fmt(released)} added to balance`);
       }
@@ -589,7 +594,17 @@
       document.getElementById("d-vault").textContent = fmt(usr.vaultBalance);
       document.getElementById("d-pend").textContent = fmt(usr.pending);
       document.getElementById("d-refs").textContent = String(usr.referrals);
-      document.getElementById("d-tx").innerHTML = usr.tx.length ? usr.tx.slice(0, 8).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${x.label}</span><span class="mono">${fmt(x.amt)}</span></div>`).join("") : "No transactions yet.";
+      document.getElementById("d-tx").innerHTML = usr.tx.length
+        ? usr.tx.slice(0, 10).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${x.label}</span><span class="mono">${x.status ? x.status + " • " : ""}${fmt(x.amt)}</span></div>`).join("")
+        : "No transactions yet.";
+
+      const walletTx = (usr.tx || []).filter(x => /deposit|withdrawal|kyc/i.test(x.label || x.type || ""));
+      const wh = document.getElementById("wallet-history");
+      if (wh) {
+        wh.innerHTML = walletTx.length
+          ? walletTx.slice(0, 10).map(x => `<div class="flex justify-between py-1 border-b border-white/10"><span>${x.label}</span><span class="text-amber-300">${x.status || "Pending"} • ${fmt(x.amt)}</span></div>`).join("")
+          : "No wallet history yet.";
+      }
 
       const canWd = Boolean(usr.hasDeposited || Number(usr.totalDeposited || 0) > 0);
       const wdNote = document.getElementById("wd-lock-note"), wdBtn = document.getElementById("wd-btn");
@@ -602,7 +617,7 @@
       }
 
       const kycBox = document.getElementById("kyc-status-box");
-      if (usr.kyc === "Pending Review") kycBox.innerHTML = `<span class="text-amber-300 font-bold">Review Pending</span> — Proof: ${usr.kycProof || "-"}`;
+      if (usr.kyc === "Pending Review") kycBox.innerHTML = `<span class="text-amber-300 font-bold">Pending</span> — Proof: ${usr.kycProof || "-"}`;
       else if (usr.kyc === "Approved") kycBox.innerHTML = `<span class="text-emerald-400 font-bold">Approved ✓</span> — $10 credited back to balance.`;
       else kycBox.textContent = "Status: Not Verified";
 
@@ -642,7 +657,7 @@
       if (usr.available < p.price) return toast("Insufficient balance");
       usr.available = +(usr.available - p.price).toFixed(2);
       usr.plans.push({ id: p.id, name: p.name, price: p.price, isLifetime: p.isLifetime, lockDays: p.lockDays, commissionPct: p.commissionPct, lastClaimDate: "", totalClaimed: 0 });
-      usr.tx.unshift({ label: `Bought ${p.name} (SOLD OUT)`, amt: -p.price });
+      usr.tx.unshift({ label: `Bought ${p.name} (SOLD OUT)`, amt: -p.price, status: "Approved" });
       saveLocal(); syncServer(); render(); toast("Plan activated (SOLD OUT)");
     };
 
@@ -653,39 +668,72 @@
       p.lastClaimDate = today; p.totalClaimed = +(Number(p.totalClaimed || 0) + amt).toFixed(2);
       usr.vaultItems.push({ planName: p.name, amount: amt, unlockAt: Date.now() + Number(lockDays || 30) * 86400000 });
       usr.vaultBalance = +usr.vaultItems.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
-      usr.tx.unshift({ label: `Vault Claim (${lockDays}d lock): ${p.name}`, amt });
+      usr.tx.unshift({ label: `Vault Claim (${lockDays}d lock): ${p.name}`, amt, status: "Locked" });
       saveLocal(); syncServer(); render(); toast(`Added ${fmt(amt)} to Locked Vault (${lockDays}d)`);
     };
 
-    document.getElementById("kyc-submit-btn").onclick = () => {
+    async function submitWalletRequest(type, amount, meta, statusBoxId, successMsg) {
       const usr = u(); if (!usr) return;
-      const name = (document.getElementById("kyc-name").value || "").trim(), ref = (document.getElementById("kyc-ref").value || "").trim();
-      if (!name || !ref) return toast("Enter name & TxID");
-      usr.kyc = "Pending Review"; usr.kycProof = `${name} / ${ref}`; usr.kycRefundable = 10; usr.pending = +(usr.pending + 10).toFixed(2);
-      pendingNotifs.push({ type: "KYC", amount: 10, meta: `${name} | ${ref}` });
-      saveLocal(); syncServer(); render(); toast("KYC submitted — Review Pending");
-    };
-    document.getElementById("dep-btn").onclick = () => {
-      const usr = u(); if (!usr) return;
-      const amt = parseFloat(document.getElementById("dep-amt").value) || 0, ref = (document.getElementById("dep-ref").value || "").trim();
-      if (amt < 10 || !ref) return toast("Min $10 & TxID");
-      usr.pending = +(usr.pending + amt).toFixed(2);
-      pendingNotifs.push({ type: "DEPOSIT", amount: amt, meta: ref });
-      const box = document.getElementById("dep-status-box");
+      const reqId = "REQ-" + Date.now();
+      const signedAmt = type === "WITHDRAWAL" ? -amount : amount;
+
+      if (type === "DEPOSIT") {
+        usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
+      } else if (type === "WITHDRAWAL") {
+        usr.available = +(Number(usr.available || 0) - amount).toFixed(2);
+        usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
+      } else if (type === "KYC") {
+        usr.kyc = "Pending Review";
+        usr.kycProof = meta;
+        usr.kycRefundable = 10;
+        usr.pending = +(Number(usr.pending || 0) + 10).toFixed(2);
+      }
+
+      usr.tx.unshift({ id: reqId, type, status: "Pending", label: `${type} Pending (${meta})`, amt: signedAmt, at: new Date().toISOString() });
+      db.notifications.unshift({ id: reqId, type, email: db.activeEmail, amount, meta, status: "Pending", createdAt: new Date().toISOString() });
+
+      const box = document.getElementById(statusBoxId);
       if (box) {
         box.classList.remove("hidden");
-        box.innerHTML = `<div><strong>Deposit pending</strong> — $${amt.toFixed(2)}</div><div class="text-slate-200 mt-0.5">Your deposit will be completed within 5–30 minutes.</div>`;
+        box.innerHTML = `<div><strong>${type} Pending</strong> — $${Number(amount).toFixed(2)}</div><div class="text-slate-200 mt-0.5">Status: Pending • Ref: ${meta}</div>`;
       }
-      saveLocal(); syncServer(); render(); toast("Deposit pending");
+
+      saveLocal(); render(); toast(successMsg);
+
+      try {
+        const r = await fetch("/api/wallet/request", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: db.activeEmail, type, amount, meta })
+        });
+        if (r.ok) {
+          const d = await r.json();
+          if (d.user) db.users[db.activeEmail] = d.user;
+          if (Array.isArray(d.notifications)) db.notifications = d.notifications;
+          saveLocal(); render();
+        }
+      } catch {
+        pendingNotifs.push({ type, amount, meta });
+        syncServer();
+      }
+    }
+
+    document.getElementById("kyc-submit-btn").onclick = () => {
+      const name = (document.getElementById("kyc-name").value || "").trim(), ref = (document.getElementById("kyc-ref").value || "").trim();
+      if (!name || !ref) return toast("Enter name & TxID");
+      submitWalletRequest("KYC", 10, `${name} | ${ref}`, "kyc-status-box", "KYC Pending");
+    };
+    document.getElementById("dep-btn").onclick = () => {
+      const amt = parseFloat(document.getElementById("dep-amt").value) || 0, ref = (document.getElementById("dep-ref").value || "").trim();
+      if (amt < 10 || !ref) return toast("Min $10 & TxID");
+      submitWalletRequest("DEPOSIT", amt, ref, "dep-status-box", "Deposit Pending");
     };
     document.getElementById("wd-btn").onclick = () => {
       const usr = u(); if (!usr) return;
       const amt = parseFloat(document.getElementById("wd-amt").value) || 0, addr = (document.getElementById("wd-addr").value || "").trim();
       if (!usr.hasDeposited && Number(usr.totalDeposited || 0) <= 0) return toast("Deposit required before withdraw");
       if (amt < 5 || !addr || usr.available < amt) return toast("Check balance & address");
-      usr.available = +(usr.available - amt).toFixed(2);
-      pendingNotifs.push({ type: "WITHDRAWAL", amount: amt, meta: addr });
-      saveLocal(); syncServer(); render(); toast("Withdrawal sent to Admin");
+      submitWalletRequest("WITHDRAWAL", amt, addr, "wd-status-box", "Withdrawal Pending");
     };
     document.getElementById("aff-link-copy-btn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("aff-link-input").value).catch(() => {}); toast("Referral link copied"); };
     document.getElementById("aff-copy-btn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("aff-input").value).catch(() => {}); toast("Referral code copied"); };
@@ -737,7 +785,7 @@
       document.getElementById("wheel-canvas").style.transform = `rotate(${wAngle}deg)`;
       setTimeout(() => {
         usr.available = +(Number(usr.available || 0) + seg.amt).toFixed(2);
-        usr.tx.unshift({ label: `Daily Spin (${seg.label})`, amt: seg.amt });
+        usr.tx.unshift({ label: `Daily Spin (${seg.label})`, amt: seg.amt, status: "Approved" });
         document.getElementById("spin-out").textContent = `+${fmt(seg.amt)}`;
         wSpin = false; saveLocal(); syncServer(); render(); toast(`Won ${fmt(seg.amt)}`);
       }, 4250);
@@ -770,7 +818,7 @@
             const ret = +(Number(t.amt || 0) * 1.94).toFixed(2);
             t.status = "WIN"; t.pnl = ret;
             usr.available = +(Number(usr.available || 0) + ret).toFixed(2);
-            usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret });
+            usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret, status: "Approved" });
           } else { t.status = "LOSS"; t.pnl = 0; }
         }
       }
@@ -844,7 +892,7 @@
       otcTradeCount += 1;
       list.unshift({ id: "OTC-" + now + "-" + Math.floor(Math.random() * 999), pair, dir, amt, entry, entryX: 12 + (candles.length - 1) * ((960 - 140) / candles.length), rem: exp, expiresAt: now + exp * 1000, plannedWin: (otcTradeCount % 5 === 0) || Math.random() < 0.14, status: "OPEN", pnl: 0, createdAt: new Date(now).toISOString() });
       usr.otcTrades = list.slice(0, 60);
-      usr.tx.unshift({ label: `OTC ${dir} Opened`, amt: -amt });
+      usr.tx.unshift({ label: `OTC ${dir} Opened`, amt: -amt, status: "Open" });
       saveLocal(); syncServer(); render(); toast(`${dir} trade opened`);
     }
     document.getElementById("otc-call-btn").onclick = () => placeOtc("CALL");
@@ -956,14 +1004,25 @@
 
     async function loadAdmin() {
       let users = Object.values(db.users), notifs = db.notifications || [], support = db.support || [];
-      try { const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "" } }); if (r.ok) { const d = await r.json(); users = d.users || users; notifs = d.notifications || notifs; support = d.support || support; db.support = support; } } catch {}
+      try {
+        const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "" } });
+        if (r.ok) {
+          const d = await r.json();
+          users = d.users || users;
+          notifs = d.notifications || notifs;
+          support = d.support || support;
+          db.notifications = notifs;
+          db.support = support;
+          saveLocal();
+        }
+      } catch {}
       document.getElementById("admin-badge").textContent = String(notifs.filter(n => n.status === "Pending").length);
       document.getElementById("adm-user-select").innerHTML = users.map(x => `<option value="${x.email}">${x.email} (${x.uid})</option>`).join("");
-      document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 20).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${n.type}</strong> • ${n.email} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${n.meta || ""} • <span class="text-slate-400">${n.status}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${n.id}','${n.email}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${n.id}','${n.email}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
-      document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 15).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${t.email} • ${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div><div class="flex gap-2"><input id="rep-${t.id}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${t.reply || ""}" /><button onclick="admReply('${t.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
+      document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 30).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${n.type}</strong> • ${n.email} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${n.meta || ""} • <span class="text-slate-400">${n.status}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${n.id}','${n.email}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${n.id}','${n.email}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
+      document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 20).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${t.email} • ${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div><div class="flex gap-2"><input id="rep-${t.id}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${t.reply || ""}" /><button onclick="admReply('${t.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
       document.getElementById("adm-users-tbody").innerHTML = users.map(x => `<tr><td class="py-2 pr-3">${x.email} (${x.uid})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-sky-300">${fmt(x.vaultBalance)}</td><td class="py-2 pr-3 text-amber-300">${fmt(x.totalDeposited)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${x.status || "Active"}</td><td class="py-2 pr-3">${x.lastIp || "-"}</td><td class="py-2 pr-3">${x.lastDevice || "-"}</td><td class="py-2">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td></tr>`).join("");
     }
-    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action, notifId }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
+    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action, notifId }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; if (Array.isArray(d.notifications)) db.notifications = d.notifications; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
     window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); } catch {} loadAdmin(); toast("Reply saved"); };
     document.getElementById("adm-refresh-btn").onclick = loadAdmin;
     document.getElementById("adm-set-bal").onclick = async () => { const email = document.getElementById("adm-user-select").value; const bal = parseFloat(document.getElementById("adm-bal").value) || 0; const t = ensureUser(email); if (!t) return; t.available = bal; saveLocal(); try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); } catch {} loadAdmin(); pullServerUser(); toast("Balance updated"); };
