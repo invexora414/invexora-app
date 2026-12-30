@@ -8,6 +8,27 @@ app.use(express.json());
 
 const ADMIN_PASS = process.env.ADMIN_PASS || "raktim";
 const DB_FILE = path.join(__dirname, "db.json");
+const ADMIN_URL = (process.env.ADMIN_URL || process.env.ADMIN_PANEL_URL || "https://invexora-app.onrender.com/").trim();
+
+async function sendTelegramAlert(text) {
+  const token = (process.env.TELEGRAM_BOT_TOKEN || "").trim();
+  const chatId = (process.env.ADMIN_TELEGRAM_CHAT_ID || "").trim();
+  if (!token || !chatId) return;
+
+  try {
+    await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text,
+        disable_web_page_preview: true
+      })
+    });
+  } catch (err) {
+    console.error("[TG ALERT ERROR]", err.message);
+  }
+}
 
 let state = { users: {}, otps: {}, notifications: [], support: [] };
 if (fs.existsSync(DB_FILE)) {
@@ -73,16 +94,21 @@ function ensureUser(email, name = "Member", req = null) {
 }
 
 function pushNotif(type, email, amount, meta = "") {
+  const cleanEmail = String(email || "").toLowerCase().trim();
+  const amt = Number(amount || 0);
   state.notifications.unshift({
     id: "NTF-" + Date.now() + "-" + Math.floor(Math.random() * 999),
     type,
-    email: String(email || "").toLowerCase().trim(),
-    amount: Number(amount || 0),
+    email: cleanEmail,
+    amount: amt,
     meta,
     status: "Pending",
     createdAt: new Date().toISOString()
   });
   state.notifications = state.notifications.slice(0, 250);
+  sendTelegramAlert(
+    `📥 ${type} Pending\nUser: ${cleanEmail}\nAmount: $${amt.toFixed(2)}\nRef: ${meta || "-"}\nAdmin: ${ADMIN_URL}`
+  );
 }
 
 async function sendViaBrevo(toEmail, code) {
@@ -226,6 +252,11 @@ app.post("/api/auth/verify-otp", (req, res) => {
   u.loginHistory.unshift({ ip, device, at: u.lastLogin });
   u.loginHistory = u.loginHistory.slice(0, 40);
   saveDb();
+
+  sendTelegramAlert(
+    `🔐 User Login\nEmail: ${email}\nIP: ${ip}\nDevice: ${device}\nAdmin: ${ADMIN_URL}`
+  );
+
   res.json({ ok: true, ip, device, user: u });
 });
 
@@ -267,6 +298,11 @@ app.post("/api/support", (req, res) => {
   state.support.unshift(ticket);
   state.support = state.support.slice(0, 300);
   saveDb();
+
+  sendTelegramAlert(
+    `🆘 Support Ticket\nUser: ${email}\nSubject: ${subject}\nAdmin: ${ADMIN_URL}`
+  );
+
   res.json({ ok: true, ticket });
 });
 
