@@ -64,6 +64,51 @@ function pushNotif(type, email, amount, meta = "") {
   state.notifications = state.notifications.slice(0, 250);
 }
 
+async function sendOtpEmail(toEmail, code) {
+  const brevoKey = process.env.BREVO_API_KEY;
+  const sender = process.env.SENDER_EMAIL || process.env.GMAIL_USER;
+
+  if (brevoKey && sender) {
+    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+      method: "POST",
+      headers: {
+        "accept": "application/json",
+        "api-key": brevoKey,
+        "content-type": "application/json"
+      },
+      body: JSON.stringify({
+        sender: { name: "INVEXORA", email: sender },
+        to: [{ email: toEmail }],
+        subject: "Your INVEXORA OTP Code",
+        textContent: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+      })
+    });
+    if (r.ok) return true;
+    const errText = await r.text();
+    console.error("[BREVO ERROR]", r.status, errText);
+  }
+
+  if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
+    const nodemailer = require("nodemailer");
+    const mailer = nodemailer.createTransport({
+      service: "gmail",
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD
+      }
+    });
+    await mailer.sendMail({
+      from: `"INVEXORA" <${process.env.GMAIL_USER}>`,
+      to: toEmail,
+      subject: "Your INVEXORA OTP Code",
+      text: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+    });
+    return true;
+  }
+
+  return false;
+}
+
 app.use((req, res, next) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-pass");
@@ -76,14 +121,22 @@ if (fs.existsSync(path.join(__dirname, "index.html"))) {
   app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
 }
 
-app.post("/api/auth/request-otp", (req, res) => {
+app.post("/api/auth/request-otp", async (req, res) => {
   const email = String(req.body.email || "").toLowerCase().trim();
   if (!email.includes("@")) return res.status(400).json({ error: "Valid email required" });
   const code = String(Math.floor(100000 + Math.random() * 900000));
   state.otps[email] = { code, expiresAt: Date.now() + 5 * 60 * 1000 };
   saveDb();
   console.log(`[OTP] ${email} => ${code}`);
-  res.json({ ok: true });
+
+  try {
+    const sent = await sendOtpEmail(email, code);
+    if (!sent) return res.status(500).json({ error: "Email provider not configured" });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error("[OTP MAIL ERROR]", err.message);
+    res.status(500).json({ error: "Failed to send OTP email" });
+  }
 });
 
 app.post("/api/auth/verify-otp", (req, res) => {
