@@ -294,14 +294,14 @@
         <h2 class="text-xl font-extrabold">$10 KYC Verification</h2>
         <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 text-xs text-slate-200 space-y-1">
           <div class="font-extrabold text-emerald-300 uppercase">Why $10 KYC?</div>
-          <p>Fake/bot accounts, multi-account abuse, and referral farming ঠেকাতে এই ভেরিফিকেশন রাখা হয়েছে। এটি কোনো ফি নয়—অ্যাডমিন অ্যাপ্রুভ করলে পুরো <strong>$10 আপনার ব্যালেন্সে ফেরত (credit back)</strong> দেওয়া হয়।</p>
+          <p>This verification prevents fake/bot accounts, multi-account abuse, and referral farming. It is not a fee — once approved by admin, the full <strong>$10 is credited back to your balance</strong>.</p>
         </div>
         <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 p-3.5 text-xs text-slate-200 space-y-1">
           <div class="font-extrabold text-amber-300 uppercase">How to Pay via Binance</div>
-          <p>1. <strong>Binance App</strong> খুলে <strong>Pay</strong> (বা <strong>Transfer / Send</strong>)-এ যান।</p>
-          <p>2. Receiver হিসেবে <strong>UID: 1000095239</strong> দিন এবং <strong>$10 USDT</strong> পাঠান।</p>
-          <p>3. পেমেন্টের <strong>TxID / Order ID</strong> কপি করুন।</p>
-          <p>4. নিচে নাম ও TxID বসিয়ে <strong>Submit $10 KYC</strong> চাপুন।</p>
+          <p>1. Open the <strong>Binance App</strong> and go to <strong>Pay</strong> (or <strong>Transfer / Send</strong>).</p>
+          <p>2. Enter Receiver <strong>UID: 1000095239</strong> and send <strong>$10 USDT</strong>.</p>
+          <p>3. Copy the payment <strong>TxID / Order ID</strong>.</p>
+          <p>4. Enter your name and TxID below, then tap <strong>Submit $10 KYC</strong>.</p>
         </div>
         <input id="kyc-name" class="field" placeholder="Full Name" />
         <input id="kyc-ref" class="field" placeholder="Binance TxID / Order ID" />
@@ -929,6 +929,20 @@
       cCtx.beginPath(); cCtx.moveTo(18, 0); cCtx.lineTo(-12, -8); cCtx.lineTo(-6, 0); cCtx.lineTo(-12, 8); cCtx.closePath(); cCtx.fill();
       cCtx.restore();
 
+      [1, 2].forEach((s) => {
+        const btn = document.getElementById("c-btn-" + s);
+        const slot = cSlots[s];
+        if (cPhase === "FLY" && slot.bet > 0 && !slot.out) {
+          const liveWin = (slot.bet * cMult).toFixed(2);
+          const liveProfit = (slot.bet * cMult - slot.bet).toFixed(2);
+          btn.textContent = `Cash Out $${liveWin} (+$${liveProfit})`;
+        } else if (slot.bet > 0 && !slot.out) {
+          btn.textContent = `Bet Placed ($${slot.bet.toFixed(2)})`;
+        } else {
+          btn.textContent = `Bet ${s}`;
+        }
+      });
+
       const totalBet = livePlayers.reduce((s, p) => s + Number(p.bet || 0), 0);
       const outCount = livePlayers.filter(p => p.status === "OUT").length;
       document.getElementById("crash-stats-summary").textContent = `${livePlayers.length} live • $${totalBet.toFixed(2)} • ${outCount} out`;
@@ -1036,3 +1050,4 @@
   </script>
 </body>
 </html>
+
