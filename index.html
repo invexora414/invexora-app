@@ -292,10 +292,17 @@
       <!-- KYC -->
       <section id="view-kyc" class="page hidden max-w-xl panel rounded-2xl p-6 space-y-4">
         <h2 class="text-xl font-extrabold">$10 KYC Verification</h2>
-        <p class="text-xs text-slate-400 leading-relaxed">
-          Send $10 USDT to <strong class="text-white">UID: 1000095239</strong>.
-          <strong class="text-emerald-300">This $10 is NOT deducted — once approved, it is credited back to your balance.</strong>
-        </p>
+        <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 text-xs text-slate-200 space-y-1">
+          <div class="font-extrabold text-emerald-300 uppercase">Why $10 KYC?</div>
+          <p>Fake/bot accounts, multi-account abuse, and referral farming ঠেকাতে এই ভেরিফিকেশন রাখা হয়েছে। এটি কোনো ফি নয়—অ্যাডমিন অ্যাপ্রুভ করলে পুরো <strong>$10 আপনার ব্যালেন্সে ফেরত (credit back)</strong> দেওয়া হয়।</p>
+        </div>
+        <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 p-3.5 text-xs text-slate-200 space-y-1">
+          <div class="font-extrabold text-amber-300 uppercase">How to Pay via Binance</div>
+          <p>1. <strong>Binance App</strong> খুলে <strong>Pay</strong> (বা <strong>Transfer / Send</strong>)-এ যান।</p>
+          <p>2. Receiver হিসেবে <strong>UID: 1000095239</strong> দিন এবং <strong>$10 USDT</strong> পাঠান।</p>
+          <p>3. পেমেন্টের <strong>TxID / Order ID</strong> কপি করুন।</p>
+          <p>4. নিচে নাম ও TxID বসিয়ে <strong>Submit $10 KYC</strong> চাপুন।</p>
+        </div>
         <input id="kyc-name" class="field" placeholder="Full Name" />
         <input id="kyc-ref" class="field" placeholder="Binance TxID / Order ID" />
         <button type="button" id="kyc-submit-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Submit $10 KYC</button>
@@ -809,6 +816,26 @@
         ctx.beginPath(); ctx.moveTo(x + w * 0.5, yOf(k.h)); ctx.lineTo(x + w * 0.5, yOf(k.l)); ctx.stroke();
         ctx.fillRect(x + 2, Math.min(yOf(k.o), yOf(k.c)), Math.max(3, w - 5), Math.max(2, Math.abs(yOf(k.c) - yOf(k.o))));
       });
+
+      activeTrades.forEach((t, idx) => {
+        const ty = yOf(t.entry);
+        const isCall = t.dir === "CALL";
+        const color = isCall ? "#22c55e" : "#ef4444";
+        const ex = Math.max(18, Math.min(c.width - 165, Number(t.entryX || (12 + plotW - 24))));
+        ctx.save();
+        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([7, 4]);
+        ctx.beginPath(); ctx.moveTo(ex, ty); ctx.lineTo(c.width - 82, ty); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(ex, ty, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = isCall ? "#15803d" : "#b91c1c";
+        ctx.fillRect(c.width - 166, ty - 11, 82, 22);
+        ctx.fillStyle = "#fff"; ctx.font = "bold 10px JetBrains Mono";
+        ctx.fillText(`${isCall ? "▲ BUY" : "▼ SELL"} $${Number(t.amt).toFixed(0)}`, c.width - 160, ty + 4);
+        ctx.fillStyle = color;
+        ctx.fillText(`${isCall ? "▲" : "▼"} ${Number(t.entry).toFixed(5)}`, Math.max(12, ex - 22), ty + (idx % 2 === 0 ? -24 : 12));
+        ctx.restore();
+      });
+
       const last = candles[candles.length - 1], ly = yOf(last.c), cx = 12 + plotW;
       ctx.fillStyle = "#2563eb"; ctx.fillRect(c.width - 78, ly - 13, 74, 26);
       ctx.fillStyle = "#fff"; ctx.font = "bold 11px JetBrains Mono"; ctx.fillText(last.c.toFixed(5), c.width - 72, ly + 4);
@@ -864,16 +891,52 @@
       if (!isAuthed()) return;
       if (cPhase === "FLY") {
         cMult = +(cMult + (0.03 + cMult * 0.009)).toFixed(2);
-        if (cMult >= cCrash) { cHist.unshift(cCrash); cHist = cHist.slice(0, 10); cPhase = "CD"; cCd = 10; cTick = 0; cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } }; }
+        for (const p of livePlayers) {
+          if (!p.isMe && p.status === "BET" && cMult >= p.target) { p.status = "OUT"; p.outMult = p.target; }
+        }
+        if (cMult >= cCrash) {
+          cHist.unshift(cCrash); cHist = cHist.slice(0, 10);
+          for (const p of livePlayers) { if (p.status === "BET") p.status = "LOSS"; }
+          cPhase = "CD"; cCd = 10; cTick = 0; cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } };
+        }
       } else {
         cTick += 180;
-        if (cTick >= 1000) { cTick = 0; cCd -= 1; if (cCd <= 0) { cCrash = +(1.1 + Math.random() * 6).toFixed(2); cMult = 1.00; cPhase = "FLY"; } }
+        if (cTick >= 1000) {
+          cTick = 0; cCd -= 1;
+          if (cCd <= 0) {
+            cCrash = +(1.1 + Math.random() * 6).toFixed(2); cMult = 1.00; cPhase = "FLY";
+            livePlayers = livePlayers.filter(x => x.isMe).concat(Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.5 + Math.random() * 20).toFixed(2), target: +(1.15 + Math.random() * 4).toFixed(2), status: "BET", outMult: null, pnl: 0 })));
+          }
+        }
       }
+
       cCtx.fillStyle = "#070a09"; cCtx.fillRect(0, 0, cCanvas.width, cCanvas.height);
+      cCtx.strokeStyle = "rgba(255,255,255,0.06)"; cCtx.lineWidth = 1;
+      for (let x = 40; x < cCanvas.width; x += 80) { cCtx.beginPath(); cCtx.moveTo(x, 0); cCtx.lineTo(x, cCanvas.height); cCtx.stroke(); }
+      for (let y = 30; y < cCanvas.height; y += 55) { cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(cCanvas.width, y); cCtx.stroke(); }
+
+      const t = Math.min(1, (cMult - 1) / 4);
+      const px = 70 + t * (cCanvas.width - 140);
+      const py = cCanvas.height - 28 - Math.pow(t, 0.78) * (cCanvas.height - 105);
+
+      cCtx.strokeStyle = cPhase === "CD" ? "#64748b" : "#f43f5e"; cCtx.lineWidth = 4;
+      cCtx.beginPath(); cCtx.moveTo(40, cCanvas.height - 22); cCtx.quadraticCurveTo(px * 0.62, cCanvas.height - 22, px, py); cCtx.stroke();
+
+      cCtx.save();
+      cCtx.translate(px, py);
+      cCtx.rotate(cPhase === "FLY" ? -0.35 : 0);
+      cCtx.fillStyle = cPhase === "FLY" ? "#fb7185" : "#94a3b8";
+      cCtx.beginPath(); cCtx.moveTo(18, 0); cCtx.lineTo(-12, -8); cCtx.lineTo(-6, 0); cCtx.lineTo(-12, 8); cCtx.closePath(); cCtx.fill();
+      cCtx.restore();
+
+      const totalBet = livePlayers.reduce((s, p) => s + Number(p.bet || 0), 0);
+      const outCount = livePlayers.filter(p => p.status === "OUT").length;
+      document.getElementById("crash-stats-summary").textContent = `${livePlayers.length} live • $${totalBet.toFixed(2)} • ${outCount} out`;
+      document.getElementById("crash-top-ticker").innerHTML = livePlayers.slice(0, 6).map(p => `<div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 shrink-0">${p.user}: $${p.bet.toFixed(2)} → <span class="${p.status === "OUT" ? "text-emerald-400" : p.status === "LOSS" ? "text-rose-400" : "text-amber-300"}">${p.outMult ? p.outMult + "x" : p.status}</span></div>`).join("");
       document.getElementById("crash-mult").textContent = cPhase === "CD" ? `${cCd}s` : cMult.toFixed(2) + "x";
       document.getElementById("crash-phase").textContent = cPhase === "FLY" ? "FLYING" : `COOLDOWN ${cCd}s`;
       document.getElementById("crash-hist").innerHTML = cHist.map(x => `<span class="px-2 py-0.5 rounded-full ${x <= 1.2 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${x.toFixed(2)}x</span>`).join("");
-      document.getElementById("crash-live-list").innerHTML = livePlayers.map(p => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111715]"><span>${p.user}</span><span>$${p.bet.toFixed(2)}</span><span>${p.status}</span></div>`).join("");
+      document.getElementById("crash-live-list").innerHTML = livePlayers.map(p => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111715]"><span>${p.user}</span><span>$${p.bet.toFixed(2)}</span><span>${p.outMult ? p.outMult + "x" : p.status}</span></div>`).join("");
     }, 180);
 
     // Admin
