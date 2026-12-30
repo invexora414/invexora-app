@@ -4,7 +4,7 @@ const path = require("path");
 
 const app = express();
 app.set("trust proxy", true);
-app.use(express.json());
+app.use(express.json({ limit: "2mb" }));
 
 const ADMIN_PASS = process.env.ADMIN_PASS || "raktim";
 const DB_FILE = path.join(__dirname, "db.json");
@@ -320,6 +320,40 @@ app.post("/api/support", (req, res) => {
 app.get("/api/admin/overview", (req, res) => {
   if (req.headers["x-admin-pass"] !== ADMIN_PASS) return res.status(401).json({ error: "Unauthorized" });
   res.json({ users: Object.values(state.users), notifications: state.notifications, support: state.support });
+});
+
+app.post("/api/admin/import-users", (req, res) => {
+  if (req.headers["x-admin-pass"] !== ADMIN_PASS) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  const incomingUsers = req.body?.users;
+  if (!incomingUsers || typeof incomingUsers !== "object") {
+    return res.status(400).json({ error: "Invalid users object" });
+  }
+
+  let imported = 0;
+  for (const [email, usr] of Object.entries(incomingUsers)) {
+    const k = String(email || "").toLowerCase().trim();
+    if (!k || k === "guest@invexora.local" || !usr) continue;
+    const existing = state.users[k] || {};
+    state.users[k] = {
+      ...existing,
+      ...usr,
+      email: k
+    };
+    imported += 1;
+  }
+
+  if (Array.isArray(req.body?.notifications) && req.body.notifications.length) {
+    const map = new Map((state.notifications || []).map(n => [n.id, n]));
+    for (const n of req.body.notifications) {
+      if (n && n.id && !map.has(n.id)) map.set(n.id, n);
+    }
+    state.notifications = Array.from(map.values()).slice(0, 300);
+  }
+
+  saveDb();
+  res.json({ ok: true, imported, totalUsers: Object.keys(state.users).length });
 });
 
 app.post("/api/admin/mutate", (req, res) => {
