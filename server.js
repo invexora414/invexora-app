@@ -12,11 +12,16 @@ const DB_FILE = path.join(__dirname, "db.json");
 let state = { users: {}, otps: {}, notifications: [], support: [] };
 if (fs.existsSync(DB_FILE)) {
   try {
-    state = Object.assign({ users: {}, otps: {}, notifications: [], support: [] }, JSON.parse(fs.readFileSync(DB_FILE, "utf8")));
+    state = Object.assign(
+      { users: {}, otps: {}, notifications: [], support: [] },
+      JSON.parse(fs.readFileSync(DB_FILE, "utf8"))
+    );
   } catch {}
 }
 
-function saveDb() { fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2)); }
+function saveDb() {
+  fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2));
+}
 
 function getClientIp(req) {
   const xf = req.headers["x-forwarded-for"];
@@ -28,8 +33,16 @@ function getClientIp(req) {
 
 function parseDevice(ua = "") {
   const s = String(ua);
-  const os = /android/i.test(s) ? "Android" : /iphone|ipad|ios/i.test(s) ? "iOS" : /windows/i.test(s) ? "Windows" : /mac os/i.test(s) ? "macOS" : /linux/i.test(s) ? "Linux" : "Unknown OS";
-  const br = /edg/i.test(s) ? "Edge" : /opr|opera/i.test(s) ? "Opera" : /chrome/i.test(s) ? "Chrome" : /firefox/i.test(s) ? "Firefox" : /safari/i.test(s) ? "Safari" : "Browser";
+  const os = /android/i.test(s) ? "Android"
+    : /iphone|ipad|ios/i.test(s) ? "iOS"
+    : /windows/i.test(s) ? "Windows"
+    : /mac os/i.test(s) ? "macOS"
+    : /linux/i.test(s) ? "Linux" : "Unknown OS";
+  const br = /edg/i.test(s) ? "Edge"
+    : /opr|opera/i.test(s) ? "Opera"
+    : /chrome/i.test(s) ? "Chrome"
+    : /firefox/i.test(s) ? "Firefox"
+    : /safari/i.test(s) ? "Safari" : "Browser";
   return `${os} • ${br}`;
 }
 
@@ -60,54 +73,87 @@ function ensureUser(email, name = "Member", req = null) {
 }
 
 function pushNotif(type, email, amount, meta = "") {
-  state.notifications.unshift({ id: "NTF-" + Date.now() + "-" + Math.floor(Math.random() * 999), type, email: String(email || "").toLowerCase().trim(), amount: Number(amount || 0), meta, status: "Pending", createdAt: new Date().toISOString() });
+  state.notifications.unshift({
+    id: "NTF-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+    type,
+    email: String(email || "").toLowerCase().trim(),
+    amount: Number(amount || 0),
+    meta,
+    status: "Pending",
+    createdAt: new Date().toISOString()
+  });
   state.notifications = state.notifications.slice(0, 250);
 }
 
-async function sendOtpEmail(toEmail, code) {
-  const brevoKey = process.env.BREVO_API_KEY;
-  const sender = process.env.SENDER_EMAIL || process.env.GMAIL_USER;
+async function sendViaBrevo(toEmail, code) {
+  const brevoKey = (process.env.BREVO_API_KEY || "").trim();
+  const sender = (process.env.SENDER_EMAIL || process.env.GMAIL_USER || "").trim();
+  if (!brevoKey || !sender) return { ok: false, error: "Brevo env missing" };
 
-  if (brevoKey && sender) {
-    const r = await fetch("https://api.brevo.com/v3/smtp/email", {
-      method: "POST",
-      headers: {
-        "accept": "application/json",
-        "api-key": brevoKey,
-        "content-type": "application/json"
-      },
-      body: JSON.stringify({
-        sender: { name: "INVEXORA", email: sender },
-        to: [{ email: toEmail }],
-        subject: "Your INVEXORA OTP Code",
-        textContent: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
-      })
-    });
-    if (r.ok) return { sent: true };
-    const errText = await r.text();
-    console.error("[BREVO ERROR]", r.status, errText);
-    return { sent: false, error: `Brevo error (${r.status})` };
-  }
-
-  if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
-    const nodemailer = require("nodemailer");
-    const mailer = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD
-      }
-    });
-    await mailer.sendMail({
-      from: `"INVEXORA" <${process.env.GMAIL_USER}>`,
-      to: toEmail,
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": brevoKey,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({
+      sender: { name: "INVEXORA", email: sender },
+      to: [{ email: toEmail }],
       subject: "Your INVEXORA OTP Code",
-      text: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
-    });
-    return { sent: true };
+      textContent: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+    })
+  });
+
+  if (r.ok) return { ok: true, provider: "brevo" };
+  const errText = await r.text();
+  console.error("[BREVO ERROR]", r.status, errText);
+  return { ok: false, error: `Brevo error (${r.status})` };
+}
+
+async function sendViaGmail(toEmail, code) {
+  const user = (process.env.GMAIL_USER || "").trim();
+  const pass = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
+  if (!user || !pass) return { ok: false, error: "Gmail env missing" };
+
+  const nodemailer = require("nodemailer");
+  const mailer = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass }
+  });
+  await mailer.sendMail({
+    from: `"INVEXORA" <${user}>`,
+    to: toEmail,
+    subject: "Your INVEXORA OTP Code",
+    text: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+  });
+  return { ok: true, provider: "gmail" };
+}
+
+async function sendOtpEmail(toEmail, code) {
+  const prefer = (process.env.MAIL_PROVIDER || "auto").toLowerCase();
+
+  if (prefer === "gmail") {
+    const g = await sendViaGmail(toEmail, code);
+    if (g.ok) return { sent: true, provider: g.provider };
+    return { sent: false, error: g.error };
   }
 
-  return { sent: false, error: "Email provider not configured" };
+  const b = await sendViaBrevo(toEmail, code);
+  if (b.ok) return { sent: true, provider: b.provider };
+
+  if (prefer === "brevo") {
+    return { sent: false, error: b.error };
+  }
+
+  try {
+    const g = await sendViaGmail(toEmail, code);
+    if (g.ok) return { sent: true, provider: g.provider };
+    return { sent: false, error: `${b.error}; ${g.error}` };
+  } catch (err) {
+    console.error("[GMAIL ERROR]", err.message);
+    return { sent: false, error: `${b.error}; Gmail: ${err.message}` };
+  }
 }
 
 app.use((req, res, next) => {
@@ -125,6 +171,7 @@ if (fs.existsSync(path.join(__dirname, "index.html"))) {
 app.post("/api/auth/request-otp", async (req, res) => {
   const email = String(req.body.email || "").toLowerCase().trim();
   if (!email.includes("@")) return res.status(400).json({ error: "Valid email required" });
+
   const code = String(Math.floor(100000 + Math.random() * 900000));
   state.otps[email] = { code, expiresAt: Date.now() + 5 * 60 * 1000 };
   saveDb();
@@ -138,7 +185,8 @@ app.post("/api/auth/request-otp", async (req, res) => {
       }
       return res.status(500).json({ error: result.error || "Email provider not configured" });
     }
-    res.json({ ok: true });
+    console.log(`[OTP SENT] ${email} via ${result.provider}`);
+    res.json({ ok: true, provider: result.provider });
   } catch (err) {
     console.error("[OTP MAIL ERROR]", err.message);
     res.status(500).json({ error: err.message || "Failed to send OTP email" });
@@ -172,7 +220,9 @@ app.post("/api/auth/verify-otp", (req, res) => {
     }
   }
 
-  u.lastIp = ip; u.lastDevice = device; u.lastLogin = new Date().toISOString();
+  u.lastIp = ip;
+  u.lastDevice = device;
+  u.lastLogin = new Date().toISOString();
   u.loginHistory.unshift({ ip, device, at: u.lastLogin });
   u.loginHistory = u.loginHistory.slice(0, 40);
   saveDb();
