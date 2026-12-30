@@ -71,6 +71,7 @@ function ensureUser(email, name = "Member", req = null) {
       referredBy: "",
       plans: [],
       tx: [],
+      otcTrades: [],
       lastIp: req ? getClientIp(req) : "unknown",
       lastDevice: req ? parseDevice(req.headers["user-agent"]) : "Unknown",
       lastLogin: new Date().toISOString(),
@@ -79,6 +80,7 @@ function ensureUser(email, name = "Member", req = null) {
   }
   if (!Array.isArray(state.users[k].vaultItems)) state.users[k].vaultItems = [];
   if (typeof state.users[k].vaultBalance !== "number") state.users[k].vaultBalance = 0;
+  if (!Array.isArray(state.users[k].otcTrades)) state.users[k].otcTrades = [];
   return state.users[k];
 }
 
@@ -202,6 +204,18 @@ app.post("/api/state/sync", (req, res) => {
     ? incoming.vaultBalance
     : +safeVaultItems.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
 
+  const prevOtc = Array.isArray(prev.otcTrades) ? prev.otcTrades : [];
+  const incOtc = Array.isArray(incoming.otcTrades) ? incoming.otcTrades : [];
+  const otcMap = new Map();
+  for (const t of [...prevOtc, ...incOtc]) {
+    if (!t || !t.id) continue;
+    const old = otcMap.get(t.id);
+    if (!old || (old.status === "OPEN" && t.status !== "OPEN")) otcMap.set(t.id, t);
+  }
+  const safeOtcTrades = [...otcMap.values()]
+    .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
+    .slice(0, 60);
+
   state.users[email] = {
     ...prev,
     ...incoming,
@@ -212,6 +226,7 @@ app.post("/api/state/sync", (req, res) => {
     vaultItems: safeVaultItems,
     vaultBalance: safeVaultBalance,
     plans: safePlans,
+    otcTrades: safeOtcTrades,
     kyc: kycFinal,
     lastIp: prev.lastIp,
     lastDevice: prev.lastDevice,
