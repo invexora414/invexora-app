@@ -83,9 +83,10 @@ async function sendOtpEmail(toEmail, code) {
         textContent: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
       })
     });
-    if (r.ok) return true;
+    if (r.ok) return { sent: true };
     const errText = await r.text();
     console.error("[BREVO ERROR]", r.status, errText);
+    return { sent: false, error: `Brevo error (${r.status})` };
   }
 
   if (process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD) {
@@ -103,10 +104,10 @@ async function sendOtpEmail(toEmail, code) {
       subject: "Your INVEXORA OTP Code",
       text: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
     });
-    return true;
+    return { sent: true };
   }
 
-  return false;
+  return { sent: false, error: "Email provider not configured" };
 }
 
 app.use((req, res, next) => {
@@ -130,12 +131,17 @@ app.post("/api/auth/request-otp", async (req, res) => {
   console.log(`[OTP] ${email} => ${code}`);
 
   try {
-    const sent = await sendOtpEmail(email, code);
-    if (!sent) return res.status(500).json({ error: "Email provider not configured" });
+    const result = await sendOtpEmail(email, code);
+    if (!result.sent) {
+      if (process.env.ALLOW_DEV_OTP === "true") {
+        return res.json({ ok: true, devMode: true, devOtp: code });
+      }
+      return res.status(500).json({ error: result.error || "Email provider not configured" });
+    }
     res.json({ ok: true });
   } catch (err) {
     console.error("[OTP MAIL ERROR]", err.message);
-    res.status(500).json({ error: "Failed to send OTP email" });
+    res.status(500).json({ error: err.message || "Failed to send OTP email" });
   }
 });
 
