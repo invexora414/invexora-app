@@ -188,8 +188,12 @@ app.post("/api/state/sync", (req, res) => {
     }
   }
 
-  // সার্ভার যদি ইতিমধ্যে KYC Approved করে থাকে, ক্লায়েন্টের পুরনো Pending Review ওভাররাইট হতে দেবে না
-  const kycFinal = prev.kyc === "Approved" && incoming.kyc !== "Pending Review" ? "Approved" : incoming.kyc || prev.kyc;
+  // সার্ভারের Approved KYC, ব্যালেন্স ও প্ল্যান নিরাপদ রাখা
+  const kycFinal = prev.kyc === "Approved" && incoming.kyc !== "Pending Review" ? "Approved" : (incoming.kyc || prev.kyc);
+  const safeAvailable = (Number(incoming.available || 0) === 0 && Number(prev.available || 0) > 0 && (incoming.tx || []).length === 0)
+    ? prev.available
+    : Number(incoming.available ?? prev.available);
+  const safePlans = (Array.isArray(incoming.plans) && incoming.plans.length > 0) ? incoming.plans : prev.plans;
 
   state.users[email] = {
     ...prev,
@@ -197,6 +201,8 @@ app.post("/api/state/sync", (req, res) => {
     email,
     uid: prev.uid,
     refCode: prev.refCode,
+    available: safeAvailable,
+    plans: safePlans,
     kyc: kycFinal,
     lastIp: prev.lastIp,
     lastDevice: prev.lastDevice,
