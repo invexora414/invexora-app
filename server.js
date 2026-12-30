@@ -63,6 +63,9 @@ function ensureUser(email, name = "Member", req = null) {
       pending: 0,
       vaultBalance: 0,
       vaultItems: [],
+      totalDeposited: 0,
+      hasDeposited: false,
+      lastSpinAt: 0,
       kycRefundable: 0,
       kyc: "Not Verified",
       kycProof: "",
@@ -78,10 +81,14 @@ function ensureUser(email, name = "Member", req = null) {
       loginHistory: []
     };
   }
-  if (!Array.isArray(state.users[k].vaultItems)) state.users[k].vaultItems = [];
-  if (typeof state.users[k].vaultBalance !== "number") state.users[k].vaultBalance = 0;
-  if (!Array.isArray(state.users[k].otcTrades)) state.users[k].otcTrades = [];
-  return state.users[k];
+  const u = state.users[k];
+  if (!Array.isArray(u.vaultItems)) u.vaultItems = [];
+  if (typeof u.vaultBalance !== "number") u.vaultBalance = 0;
+  if (!Array.isArray(u.otcTrades)) u.otcTrades = [];
+  if (typeof u.totalDeposited !== "number") u.totalDeposited = 0;
+  if (typeof u.hasDeposited !== "boolean") u.hasDeposited = u.totalDeposited > 0;
+  if (typeof u.lastSpinAt !== "number") u.lastSpinAt = 0;
+  return u;
 }
 
 function pushNotif(type, email, amount, meta = "") {
@@ -216,6 +223,10 @@ app.post("/api/state/sync", (req, res) => {
     .sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0))
     .slice(0, 60);
 
+  const totalDeposited = Math.max(Number(prev.totalDeposited || 0), Number(incoming.totalDeposited || 0));
+  const hasDeposited = Boolean(prev.hasDeposited || totalDeposited > 0);
+  const lastSpinAt = Math.max(Number(prev.lastSpinAt || 0), Number(incoming.lastSpinAt || 0));
+
   state.users[email] = {
     ...prev,
     ...incoming,
@@ -227,6 +238,9 @@ app.post("/api/state/sync", (req, res) => {
     vaultBalance: safeVaultBalance,
     plans: safePlans,
     otcTrades: safeOtcTrades,
+    totalDeposited,
+    hasDeposited,
+    lastSpinAt,
     kyc: kycFinal,
     lastIp: prev.lastIp,
     lastDevice: prev.lastDevice,
@@ -318,9 +332,16 @@ app.post("/api/admin/mutate", (req, res) => {
       if (n.type === "DEPOSIT") {
         target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
         target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
+        target.totalDeposited = +(Number(target.totalDeposited || 0) + Number(n.amount || 0)).toFixed(2);
+        target.hasDeposited = true;
         target.tx.unshift({ label: `Deposit Approved (${n.meta || ""})`, amt: n.amount });
       } else if (n.type === "WITHDRAWAL") {
-        target.tx.unshift({ label: `Withdrawal Approved (${n.meta || ""})`, amt: -n.amount });
+        if (!target.hasDeposited && Number(target.totalDeposited || 0) <= 0) {
+          n.status = "Rejected";
+          target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
+        } else {
+          target.tx.unshift({ label: `Withdrawal Approved (${n.meta || ""})`, amt: -n.amount });
+        }
       } else if (n.type === "KYC") {
         const refund = Number(target.kycRefundable || 10);
         target.kyc = "Approved";
