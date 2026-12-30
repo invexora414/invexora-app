@@ -111,9 +111,9 @@
         </button>
 
         <button type="button" data-go="spin" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-sky-500/20 via-[#111815] to-[#0b100e] border-sky-400/35 space-y-2">
-          <div class="text-[11px] font-extrabold uppercase text-sky-300">Daily Reward • Free Spin</div>
+          <div class="text-[11px] font-extrabold uppercase text-sky-300">24h Limit • Micro Reward</div>
           <div class="text-xl font-black text-white">Daily Spin Wheel →</div>
-          <p class="text-xs text-slate-300">Spin daily and add bonus directly to balance.</p>
+          <p class="text-xs text-slate-300">Spin once every 24h for a small bonus ($0.01–$0.10).</p>
         </button>
       </div>
 
@@ -258,7 +258,7 @@
     <section id="view-spin" class="page hidden max-w-lg panel rounded-2xl p-6 text-center space-y-4">
       <div class="rounded-2xl bg-sky-500/10 border border-sky-400/30 px-4 py-3 text-left">
         <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">How to Spin</div>
-        <p class="text-xs text-slate-200 mt-0.5">Tap Spin Now once per round to land a random instant USDT bonus on your balance.</p>
+        <p class="text-xs text-slate-200 mt-0.5">1 free spin every 24 hours with small micro-rewards ($0.01–$0.10).</p>
       </div>
       <h2 class="text-xl font-extrabold">Daily Free Spin Wheel</h2>
       <div class="relative mx-auto w-72 h-72 flex items-center justify-center">
@@ -298,6 +298,7 @@
       </div>
       <div class="panel rounded-2xl p-6 space-y-3">
         <h2 class="text-lg font-extrabold text-amber-300">Withdraw USDT</h2>
+        <p id="wd-lock-note" class="text-xs text-rose-300">Withdraw requires at least one approved deposit on your account.</p>
         <input id="wd-amt" type="number" min="5" value="10" class="field mono" />
         <input id="wd-addr" class="field" placeholder="Binance UID / TRC20 Address" />
         <button type="button" id="wd-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Request Withdrawal</button>
@@ -362,7 +363,7 @@
         <table class="w-full text-left text-xs mono border-collapse">
           <thead>
             <tr class="border-b border-white/10 text-slate-400">
-              <th class="py-2 pr-3">User</th><th class="py-2 pr-3">Balance</th><th class="py-2 pr-3">Vault</th><th class="py-2 pr-3">KYC</th><th class="py-2 pr-3">Refs</th><th class="py-2 pr-3">Status</th><th class="py-2 pr-3">IP</th><th class="py-2 pr-3">Device</th><th class="py-2">Last Login</th>
+              <th class="py-2 pr-3">User</th><th class="py-2 pr-3">Balance</th><th class="py-2 pr-3">Vault</th><th class="py-2 pr-3">Deposited</th><th class="py-2 pr-3">KYC</th><th class="py-2 pr-3">Refs</th><th class="py-2 pr-3">Status</th><th class="py-2 pr-3">IP</th><th class="py-2 pr-3">Device</th><th class="py-2">Last Login</th>
             </tr>
           </thead>
           <tbody id="adm-users-tbody" class="divide-y divide-white/5"></tbody>
@@ -390,6 +391,7 @@
 
   <script>
     const KEY = "invexora_v8";
+    const SPIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
     const PLANS = [
       { id: "life500", name: "Lifetime VIP Plan", price: 500, isLifetime: true, lockDays: 60, commissionPct: 10, desc: "Lifetime access • 10% daily • 60-day vault lock" },
       { id: "p30_50", name: "Starter 30-Day", price: 50, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% daily • 30-day vault lock" },
@@ -416,15 +418,20 @@
         db.users[k] = {
           uid, refCode: "INVX-" + uid, name, email: k,
           available: 25, pending: 0, vaultBalance: 0, vaultItems: [],
+          totalDeposited: 0, hasDeposited: false, lastSpinAt: 0,
           kycRefundable: 0, kyc: "Not Verified", kycProof: "",
           status: "Active", referrals: 0, referredBy: "", plans: [], tx: [], otcTrades: [],
           lastIp: "local", lastDevice: navigator.platform || "Browser", lastLogin: new Date().toISOString(), loginHistory: []
         };
       }
-      if (!Array.isArray(db.users[k].vaultItems)) db.users[k].vaultItems = [];
-      if (typeof db.users[k].vaultBalance !== "number") db.users[k].vaultBalance = 0;
-      if (!Array.isArray(db.users[k].otcTrades)) db.users[k].otcTrades = [];
-      return db.users[k];
+      const usr = db.users[k];
+      if (!Array.isArray(usr.vaultItems)) usr.vaultItems = [];
+      if (typeof usr.vaultBalance !== "number") usr.vaultBalance = 0;
+      if (!Array.isArray(usr.otcTrades)) usr.otcTrades = [];
+      if (typeof usr.totalDeposited !== "number") usr.totalDeposited = 0;
+      if (typeof usr.hasDeposited !== "boolean") usr.hasDeposited = usr.totalDeposited > 0;
+      if (typeof usr.lastSpinAt !== "number") usr.lastSpinAt = 0;
+      return usr;
     }
     const u = () => ensureUser(db.activeEmail);
     const fmt = n => "$" + Number(n || 0).toFixed(2);
@@ -436,11 +443,8 @@
       let released = 0;
       const stillLocked = [];
       for (const item of usr.vaultItems || []) {
-        if (now >= item.unlockAt) {
-          released = +(released + Number(item.amount || 0)).toFixed(2);
-        } else {
-          stillLocked.push(item);
-        }
+        if (now >= item.unlockAt) released = +(released + Number(item.amount || 0)).toFixed(2);
+        else stillLocked.push(item);
       }
       if (released > 0) {
         usr.vaultItems = stillLocked;
@@ -466,6 +470,10 @@
               merged.vaultBalance = localU.vaultBalance;
               merged.vaultItems = localU.vaultItems;
             }
+            merged.lastSpinAt = Math.max(Number(localU.lastSpinAt || 0), Number(d.user.lastSpinAt || 0));
+            merged.totalDeposited = Math.max(Number(localU.totalDeposited || 0), Number(d.user.totalDeposited || 0));
+            merged.hasDeposited = Boolean(localU.hasDeposited || d.user.hasDeposited || merged.totalDeposited > 0);
+
             const srvOtc = Array.isArray(d.user.otcTrades) ? d.user.otcTrades : [];
             const locOtc = Array.isArray(localU.otcTrades) ? localU.otcTrades : [];
             const byId = new Map();
@@ -480,6 +488,7 @@
           }
           if (Array.isArray(d.support)) db.support = d.support;
           settleMatureVault();
+          settleExpiredOtc();
           saveLocal(); render();
         }
       } catch {}
@@ -508,9 +517,27 @@
       (document.getElementById("view-" + view) || document.getElementById("view-dashboard")).classList.remove("hidden");
       document.getElementById("drawer-wrap").classList.add("hidden");
       settleMatureVault();
+      settleExpiredOtc();
       if (view === "admin") loadAdmin();
       else pullServerUser();
       render();
+    }
+
+    function updateSpinUi() {
+      const usr = u(), now = Date.now(), rem = Math.max(0, SPIN_COOLDOWN_MS - (now - Number(usr.lastSpinAt || 0)));
+      const btn = document.getElementById("spin-btn"), out = document.getElementById("spin-out");
+      if (rem > 0) {
+        const h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000), s = Math.floor((rem % 60000) / 1000);
+        btn.disabled = true;
+        btn.className = "px-7 py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
+        btn.textContent = `Locked (${h}h ${m}m)`;
+        out.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+      } else {
+        btn.disabled = false;
+        btn.className = "px-7 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
+        btn.textContent = "Spin Now";
+        if (!wSpin) out.textContent = "READY";
+      }
     }
 
     function render() {
@@ -528,6 +555,21 @@
       document.getElementById("d-pend").textContent = fmt(usr.pending);
       document.getElementById("d-refs").textContent = String(usr.referrals);
       document.getElementById("d-tx").innerHTML = usr.tx.length ? usr.tx.slice(0, 8).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${x.label}</span><span class="mono">${fmt(x.amt)}</span></div>`).join("") : "No transactions yet.";
+
+      const canWd = Boolean(usr.hasDeposited || Number(usr.totalDeposited || 0) > 0);
+      const wdNote = document.getElementById("wd-lock-note");
+      const wdBtn = document.getElementById("wd-btn");
+      if (canWd) {
+        wdNote.className = "text-xs text-emerald-300";
+        wdNote.textContent = `Deposit verified (${fmt(usr.totalDeposited)}). Withdrawal unlocked.`;
+        wdBtn.disabled = false;
+        wdBtn.className = "w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
+      } else {
+        wdNote.className = "text-xs text-rose-300";
+        wdNote.textContent = "Locked: You must complete at least one approved deposit before withdrawing.";
+        wdBtn.disabled = true;
+        wdBtn.className = "w-full py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
+      }
 
       const kycBox = document.getElementById("kyc-status-box");
       if (usr.kyc === "Pending Review") kycBox.innerHTML = `<span class="text-amber-300 font-bold">Review Pending</span> — Proof: ${usr.kycProof || "-"}`;
@@ -590,6 +632,7 @@
         </div>
       `).join("") : "No support tickets yet.";
 
+      updateSpinUi();
       renderOtcLists();
     }
 
@@ -633,6 +676,7 @@
     };
     document.getElementById("wd-btn").onclick = () => {
       const usr = u(), amt = parseFloat(document.getElementById("wd-amt").value) || 0, addr = (document.getElementById("wd-addr").value || "").trim();
+      if (!usr.hasDeposited && Number(usr.totalDeposited || 0) <= 0) return toast("Deposit required before withdraw");
       if (amt < 5 || !addr || usr.available < amt) return toast("Check balance & address");
       usr.available = +(usr.available - amt).toFixed(2);
       pendingNotifs.push({ type: "WITHDRAWAL", amount: amt, meta: addr });
@@ -661,11 +705,11 @@
       toast("Sent to Support Center");
     };
 
-    // Spin Wheel
+    // Spin Wheel (24h limit + micro rewards)
     const SEGMENTS = [
-      { label: "$0.50", amt: 0.5, color: "#0f766e" }, { label: "$1.00", amt: 1.0, color: "#15803d" },
-      { label: "$2.00", amt: 2.0, color: "#b45309" }, { label: "$5.00", amt: 5.0, color: "#be123c" },
-      { label: "$0.25", amt: 0.25, color: "#0369a1" }, { label: "$3.00", amt: 3.0, color: "#6d28d9" }
+      { label: "$0.01", amt: 0.01, color: "#0f766e" }, { label: "$0.02", amt: 0.02, color: "#15803d" },
+      { label: "$0.03", amt: 0.03, color: "#b45309" }, { label: "$0.05", amt: 0.05, color: "#be123c" },
+      { label: "$0.08", amt: 0.08, color: "#0369a1" }, { label: "$0.10", amt: 0.10, color: "#6d28d9" }
     ];
     let wAngle = 0, wSpin = false;
     (function drawWheel() {
@@ -678,19 +722,24 @@
       });
     })();
     document.getElementById("spin-btn").onclick = () => {
-      if (wSpin) return; wSpin = true;
+      const usr = u(), now = Date.now();
+      if (wSpin) return;
+      if (now - Number(usr.lastSpinAt || 0) < SPIN_COOLDOWN_MS) { updateSpinUi(); return toast("1 spin per 24 hours"); }
+      wSpin = true;
+      usr.lastSpinAt = now;
+      saveLocal();
       const idx = Math.floor(Math.random() * SEGMENTS.length), seg = SEGMENTS[idx];
       wAngle += 360 * 5 + (360 - (idx * 60 + 30));
       document.getElementById("wheel-canvas").style.transform = `rotate(${wAngle}deg)`;
       setTimeout(() => {
-        const usr = u(); usr.available = +(usr.available + seg.amt).toFixed(2);
-        usr.tx.unshift({ label: `Spin Wheel (${seg.label})`, amt: seg.amt });
+        usr.available = +(Number(usr.available || 0) + seg.amt).toFixed(2);
+        usr.tx.unshift({ label: `Daily Spin (${seg.label})`, amt: seg.amt });
         document.getElementById("spin-out").textContent = `+${fmt(seg.amt)}`;
         wSpin = false; saveLocal(); syncServer(); render(); toast(`Won ${fmt(seg.amt)}`);
       }, 4250);
     };
 
-    // INVEXORA OTC Chart (Persistent Trades + History)
+    // INVEXORA OTC Chart (Timestamp-based expiresAt)
     let candles = Array.from({ length: 46 }, (_, i) => {
       const base = 0.603 + Math.sin(i * 0.25) * 0.0014;
       const c = base + (Math.random() - 0.5) * 0.0008;
@@ -704,13 +753,43 @@
       return usr.otcTrades;
     }
 
+    function settleExpiredOtc() {
+      const usr = u(), list = getOtcList(), now = Date.now();
+      let changed = false;
+      for (const t of list) {
+        if (t.status !== "OPEN") continue;
+        const expAt = Number(t.expiresAt || (new Date(t.createdAt || now).getTime() + Number(t.rem || 60) * 1000));
+        const left = Math.max(0, Math.ceil((expAt - now) / 1000));
+        t.rem = left;
+        if (now >= expAt) {
+          changed = true;
+          if (t.plannedWin) {
+            const ret = +(Number(t.amt || 0) * 1.94).toFixed(2);
+            t.status = "WIN";
+            t.pnl = ret;
+            usr.available = +(Number(usr.available || 0) + ret).toFixed(2);
+            usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret });
+          } else {
+            t.status = "LOSS";
+            t.pnl = 0;
+          }
+        }
+      }
+      if (changed) { saveLocal(); syncServer(); }
+      return changed;
+    }
+
     function renderOtcLists() {
-      const list = getOtcList();
+      const list = getOtcList(), now = Date.now();
       const active = list.filter(t => t.status === "OPEN");
       const closed = list.filter(t => t.status !== "OPEN");
 
       document.getElementById("otc-active-box").innerHTML = active.length
-        ? active.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.pair || "OTC"} ${t.dir} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${t.rem}s left</div>`).join("")
+        ? active.map(t => {
+            const expAt = Number(t.expiresAt || now);
+            const left = Math.max(0, Math.ceil((expAt - now) / 1000));
+            return `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${t.pair || "OTC"} ${t.dir} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${left}s left</div>`;
+          }).join("")
         : "";
 
       document.getElementById("otc-trades").innerHTML = closed.length
@@ -790,12 +869,14 @@
       const plotW = 960 - 140, entryX = 12 + (candles.length - 1) * (plotW / candles.length);
       otcTradeCount += 1;
       const plannedWin = (otcTradeCount % 5 === 0) || Math.random() < 0.14;
+      const now = Date.now();
       const list = getOtcList();
       list.unshift({
-        id: "OTC-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+        id: "OTC-" + now + "-" + Math.floor(Math.random() * 999),
         pair, dir, amt, entry, entryX,
-        rem: exp, plannedWin, status: "OPEN", pnl: 0,
-        createdAt: new Date().toISOString()
+        rem: exp, expiresAt: now + exp * 1000,
+        plannedWin, status: "OPEN", pnl: 0,
+        createdAt: new Date(now).toISOString()
       });
       usr.otcTrades = list.slice(0, 60);
       usr.tx.unshift({ label: `OTC ${dir} Opened`, amt: -amt });
@@ -808,10 +889,9 @@
     setInterval(() => {
       const last = candles[candles.length - 1];
       let next = last.c + (Math.random() - 0.5) * 0.00038;
-      const usr = u();
-      const list = getOtcList();
-      const openList = list.filter(t => t.status === "OPEN");
-      const urgent = openList.find(t => t.rem <= 4);
+      const now = Date.now();
+      const openList = getOtcList().filter(t => t.status === "OPEN");
+      const urgent = openList.find(t => Math.ceil((Number(t.expiresAt || now) - now) / 1000) <= 4);
       if (urgent) {
         next = urgent.plannedWin
           ? (urgent.dir === "CALL" ? Math.max(last.c, urgent.entry + 0.00035) : Math.min(last.c, urgent.entry - 0.00035))
@@ -824,26 +904,8 @@
         otcSec = 50; candles.push({ o: next, c: next, h: next + 0.0002, l: next - 0.0002 }); candles.shift();
         for (const t of openList) t.entryX = Math.max(12, t.entryX - (960 - 140) / candles.length);
       }
-      let changed = false;
-      for (const t of openList) {
-        t.rem -= 1;
-        changed = true;
-        if (t.rem <= 0) {
-          t.rem = 0;
-          if (t.plannedWin) {
-            const ret = +(t.amt * 1.94).toFixed(2);
-            t.status = "WIN";
-            t.pnl = ret;
-            usr.available = +(usr.available + ret).toFixed(2);
-            usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret });
-          } else {
-            t.status = "LOSS";
-            t.pnl = 0;
-          }
-          saveLocal(); syncServer(); render();
-        }
-      }
-      if (changed) saveLocal();
+      if (settleExpiredOtc()) render();
+      updateSpinUi();
       renderOtcLists();
       drawOtc();
     }, 1000);
@@ -904,7 +966,7 @@
       document.getElementById("adm-user-select").innerHTML = users.map(x => `<option value="${x.email}">${x.email} (${x.uid})</option>`).join("");
       document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 20).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${n.type}</strong> • ${n.email} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${n.meta || ""} • <span class="text-slate-400">${n.status}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${n.id}','${n.email}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${n.id}','${n.email}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
       document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 15).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${t.email} • ${t.subject}</span><span class="text-sky-300">${t.status}</span></div><div class="text-slate-300">${t.message}</div><div class="flex gap-2"><input id="rep-${t.id}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${t.reply || ""}" /><button onclick="admReply('${t.id}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
-      document.getElementById("adm-users-tbody").innerHTML = users.map(x => `<tr><td class="py-2 pr-3">${x.email} (${x.uid})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-sky-300">${fmt(x.vaultBalance)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${x.status || "Active"}</td><td class="py-2 pr-3">${x.lastIp || "-"}</td><td class="py-2 pr-3">${x.lastDevice || "-"}</td><td class="py-2">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td></tr>`).join("");
+      document.getElementById("adm-users-tbody").innerHTML = users.map(x => `<tr><td class="py-2 pr-3">${x.email} (${x.uid})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-sky-300">${fmt(x.vaultBalance)}</td><td class="py-2 pr-3 text-amber-300">${fmt(x.totalDeposited)}</td><td class="py-2 pr-3 text-amber-300">${x.kyc}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${x.status || "Active"}</td><td class="py-2 pr-3">${x.lastIp || "-"}</td><td class="py-2 pr-3">${x.lastDevice || "-"}</td><td class="py-2">${x.lastLogin ? new Date(x.lastLogin).toLocaleString() : "-"}</td></tr>`).join("");
     }
     window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email, action, notifId }) }); if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; saveLocal(); } } catch {} loadAdmin(); pullServerUser(); toast("Updated"); };
     window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "raktim" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); } catch {} loadAdmin(); toast("Reply saved"); };
@@ -928,6 +990,7 @@
 
     drawOtc();
     settleMatureVault();
+    settleExpiredOtc();
     pullServerUser();
     go(db.view || "dashboard");
   </script>
