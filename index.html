@@ -1,1167 +1,419 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>INVEXORA — Trading, Lifetime Plans &amp; Suite</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root { --bg:#070908; --panel:#0d1210; --card:#111815; --line:rgba(255,255,255,.10); --mint:#10b981; --mint-bright:#34d399; }
-    html,body { font-family:"Inter",system-ui,-apple-system,sans-serif; background:radial-gradient(circle at 50% -10%, rgba(16,185,129,.22), transparent 52%), var(--bg); color:#f3f7f5; overflow-x:hidden; }
-    .mono { font-family:"JetBrains Mono",monospace; font-variant-numeric:tabular-nums; }
-    .panel { background:var(--panel); border:1px solid var(--line); }
-    .card { background:var(--card); border:1px solid var(--line); transition:.18s ease; }
-    .card:hover { border-color:rgba(52,211,153,.45); transform:translateY(-1px); }
-    .field { width:100%; background:#080b0a; border:1px solid var(--line); border-radius:14px; padding:12px 14px; font-size:14px; color:#fff; outline:none; }
-    .field:focus { border-color:var(--mint-bright); box-shadow:0 0 0 3px rgba(16,185,129,.15); }
-    .backdrop { background:rgba(0,0,0,.82); backdrop-filter:blur(6px); }
-    #wheel-canvas { transition:transform 4.2s cubic-bezier(.14,.82,.18,1); }
-  </style>
-</head>
-<body class="min-h-screen antialiased">
-  <header class="sticky top-0 z-30 h-16 bg-[#070908]/90 border-b border-white/10 backdrop-blur">
-    <div class="max-w-6xl mx-auto h-full px-4 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <button type="button" id="menu-open-btn" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-white shrink-0">☰</button>
-        <button type="button" id="brand-home-btn" class="flex items-center gap-2 font-extrabold tracking-tight text-base text-white truncate">
-          <span class="w-8 h-8 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 flex items-center justify-center text-xs mono">IX</span>
-          <span>INVEXORA</span>
-        </button>
-      </div>
-      <div class="flex items-center gap-2 shrink-0">
-        <span id="sync-badge" class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full border border-white/10 bg-white/5 text-slate-300 text-[11px] mono">LOCKED</span>
-        <button type="button" id="top-auth-btn" class="px-4 py-2 rounded-full bg-emerald-500 hover:bg-emerald-400 text-[#04110b] text-xs font-extrabold">Sign in</button>
-        <button type="button" id="top-user-chip" class="hidden items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-bold">
-          <span id="top-user-bal" class="mono">$0.00</span>
-        </button>
-        <button type="button" id="top-avatar-btn" class="w-9 h-9 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-white flex items-center justify-center">?</button>
-      </div>
-    </div>
-  </header>
+const express = require("express");
+const fs = require("fs");
+const path = require("path");
 
-  <div id="drawer-wrap" class="hidden fixed inset-0 z-50 flex">
-    <div id="drawer-backdrop" class="backdrop flex-1"></div>
-    <aside class="w-80 max-w-[85vw] bg-[#090c0b] border-r border-white/10 h-full p-4 flex flex-col justify-between overflow-y-auto order-first">
-      <div class="space-y-4">
-        <div class="flex items-center justify-between">
-          <div class="font-extrabold">INVEXORA</div>
-          <button type="button" id="menu-close-btn" class="w-9 h-9 rounded-full border border-white/15 text-slate-300">✕</button>
-        </div>
-        <nav class="space-y-1 text-sm">
-          <button type="button" data-go="dashboard" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Dashboard</span><span class="text-xs text-emerald-400">HOME</span></button>
-          <button type="button" data-go="plans" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Plans (8% / 10% Vault)</span><span class="text-xs text-amber-300">VIP</span></button>
-          <button type="button" data-go="otc" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>INVEXORA OTC Chart</span><span class="text-xs text-emerald-400">PRO</span></button>
-          <button type="button" data-go="crash" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Aviator (Min $0.10)</span><span class="text-xs text-rose-400">LIVE</span></button>
-          <button type="button" data-go="spin" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Daily Spin Wheel</span><span class="text-xs text-amber-300">DAILY</span></button>
-          <button type="button" data-go="kyc" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>$10 KYC (Refundable)</span><span class="text-xs text-emerald-300">KYC</span></button>
-          <button type="button" data-go="wallet" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Deposit &amp; Withdraw</span><span class="text-xs text-slate-400">USDT</span></button>
-          <button type="button" data-go="affiliate" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Affiliate (Boost)</span><span class="text-xs text-emerald-300">REF</span></button>
-          <button type="button" data-go="support" class="nav-item w-full flex justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/5"><span>Support Center</span><span class="text-xs text-sky-300">HELP</span></button>
-          <button type="button" id="drawer-admin-btn" class="w-full flex justify-between px-3.5 py-2.5 rounded-xl text-amber-300 hover:bg-amber-500/10 font-semibold"><span>Admin Control</span><span id="admin-badge" class="text-xs">0</span></button>
-        </nav>
-      </div>
-      <button type="button" id="drawer-signout-btn" class="w-full py-2.5 rounded-xl text-sm font-semibold text-rose-400 hover:bg-rose-500/10">Sign out</button>
-    </aside>
-  </div>
+const app = express();
+app.set("trust proxy", true);
+app.use(express.json({ limit: "2mb" }));
 
-  <main class="max-w-6xl mx-auto px-4 py-7 space-y-7">
-    <section id="auth-gate" class="panel rounded-3xl p-6 sm:p-8 max-w-xl mx-auto space-y-4">
-      <div class="inline-flex items-center px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/30 text-emerald-300 text-xs font-bold">
-        Sign In Required
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-black">Welcome to INVEXORA</h1>
-      <p id="gate-ref-banner" class="hidden text-xs text-amber-300 bg-amber-500/10 border border-amber-400/30 rounded-xl px-3.5 py-2.5"></p>
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <input id="gate-name" class="field" placeholder="Full Name" />
-        <input id="gate-email" type="email" class="field" placeholder="your@email.com" />
-      </div>
-      <input id="gate-ref" class="field mono" placeholder="Referral Code (optional INVX-...)" />
-      <button type="button" id="gate-send-otp" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04110b] text-sm font-extrabold">Send OTP</button>
-      <div id="gate-otp-wrap" class="hidden space-y-2.5 pt-3 border-t border-white/10">
-        <input id="gate-otp" maxlength="6" class="field mono text-center" placeholder="Enter 6-digit OTP" />
-        <button type="button" id="gate-verify-otp" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] text-sm font-extrabold">Verify &amp; Login</button>
-      </div>
-    </section>
+const ADMIN_PASS = process.env.ADMIN_PASS || "raktim";
+const DB_FILE = path.join(__dirname, "db.json");
 
-    <div id="app-pages" class="hidden space-y-7">
-      <section id="view-dashboard" class="page space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 class="text-2xl sm:text-3xl font-black">INVEXORA Dashboard</h1>
-            <p id="dash-user-line" class="text-xs text-slate-400">Not signed in</p>
-          </div>
-          <div class="flex flex-wrap gap-2">
-            <button type="button" data-go="wallet" class="nav-item px-4 py-2 rounded-xl bg-emerald-500 text-[#04110b] text-xs font-extrabold">Deposit / Withdraw</button>
-            <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">$10 KYC</button>
-            <button type="button" data-go="support" class="nav-item px-4 py-2 rounded-xl bg-sky-400 text-[#05101a] text-xs font-extrabold">Support</button>
-          </div>
-        </div>
+let state = { users: {}, otps: {}, notifications: [], support: [] };
+if (fs.existsSync(DB_FILE)) {
+  try {
+    state = Object.assign(
+      { users: {}, otps: {}, notifications: [], support: [] },
+      JSON.parse(fs.readFileSync(DB_FILE, "utf8"))
+    );
+  } catch {}
+}
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Available</div><div id="d-avail" class="text-2xl font-extrabold text-emerald-400 mono mt-1">$0.00</div></div>
-          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Locked Vault</div><div id="d-vault" class="text-2xl font-extrabold text-sky-300 mono mt-1">$0.00</div></div>
-          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Pending</div><div id="d-pend" class="text-2xl font-extrabold text-amber-300 mono mt-1">$0.00</div></div>
-          <div class="panel rounded-2xl p-4"><div class="text-xs text-slate-400">Referrals</div><div id="d-refs" class="text-2xl font-extrabold text-white mono mt-1">0</div></div>
-        </div>
+function saveDb() {
+  fs.writeFileSync(DB_FILE, JSON.stringify(state, null, 2));
+}
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <button type="button" data-go="plans" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-amber-500/20 via-[#111815] to-[#0b100e] border-amber-400/35 space-y-2">
-            <div class="text-[11px] font-extrabold uppercase text-amber-300">8% (30d) • 10% ($500 / 60d) • Vault Lock</div>
-            <div class="text-xl font-black text-white">Investment Plans &amp; Reward Vault →</div>
-            <p class="text-xs text-slate-300">Claim daily rewards into your separate lock vault.</p>
-          </button>
+function getClientIp(req) {
+  const xf = req.headers["x-forwarded-for"];
+  if (typeof xf === "string" && xf.trim()) return xf.split(",")[0].trim();
+  const xr = req.headers["x-real-ip"];
+  if (typeof xr === "string" && xr.trim()) return xr.trim();
+  return (req.ip || req.socket?.remoteAddress || "unknown").replace("::ffff:", "");
+}
 
-          <button type="button" data-go="crash" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-rose-500/20 via-[#111815] to-[#0b100e] border-rose-400/35 space-y-2">
-            <div class="text-[11px] font-extrabold uppercase text-rose-300">Min Bet $0.10 • Live Feed</div>
-            <div class="text-xl font-black text-white">Aviator Crash Game →</div>
-            <p class="text-xs text-slate-300">Psychological curve, random spikes &amp; live feed.</p>
-          </button>
+function parseDevice(ua = "") {
+  const s = String(ua);
+  const os = /android/i.test(s) ? "Android"
+    : /iphone|ipad|ios/i.test(s) ? "iOS"
+    : /windows/i.test(s) ? "Windows"
+    : /mac os/i.test(s) ? "macOS"
+    : /linux/i.test(s) ? "Linux" : "Unknown OS";
+  const br = /edg/i.test(s) ? "Edge"
+    : /opr|opera/i.test(s) ? "Opera"
+    : /chrome/i.test(s) ? "Chrome"
+    : /firefox/i.test(s) ? "Firefox"
+    : /safari/i.test(s) ? "Safari" : "Browser";
+  return `${os} • ${br}`;
+}
 
-          <button type="button" data-go="otc" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-emerald-500/20 via-[#111815] to-[#0b100e] border-emerald-400/35 space-y-2">
-            <div class="text-[11px] font-extrabold uppercase text-emerald-300">Multi-Trade • Candle Lines • 94%</div>
-            <div class="text-xl font-black text-white">INVEXORA OTC Chart →</div>
-            <p class="text-xs text-slate-300">Open multiple Buy/Sell trades with green &amp; red entry lines.</p>
-          </button>
-
-          <button type="button" data-go="spin" class="nav-item card rounded-3xl p-6 text-left bg-gradient-to-br from-sky-500/20 via-[#111815] to-[#0b100e] border-sky-400/35 space-y-2">
-            <div class="text-[11px] font-extrabold uppercase text-sky-300">24h Limit • Micro Reward</div>
-            <div class="text-xl font-black text-white">Daily Spin Wheel →</div>
-            <p class="text-xs text-slate-300">Spin once every 24h for a small bonus ($0.01–$0.10).</p>
-          </button>
-        </div>
-
-        <div class="panel rounded-2xl p-5 space-y-2">
-          <div class="font-bold">Recent Ledger</div>
-          <div id="d-tx" class="text-sm text-slate-400 space-y-1.5">No transactions yet.</div>
-        </div>
-      </section>
-
-      <section id="view-plans" class="page hidden space-y-5">
-        <div class="panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h2 class="text-2xl font-extrabold">Lifetime &amp; 30-Day Plans (8% &amp; 10% Commission)</h2>
-            <p class="text-xs text-amber-300 mt-1">30-Day plans pay 8% daily (unlocked after 30 days). $500 Lifetime pays 10% daily (unlocked after 60 days).</p>
-          </div>
-          <button type="button" data-go="kyc" class="nav-item px-4 py-2 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Verify $10 KYC</button>
-        </div>
-        <div id="plans-cards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-7 panel rounded-2xl p-5 space-y-3">
-            <div class="font-bold text-emerald-300">My Active Plans (Daily Reward Claim)</div>
-            <div id="my-plans-box" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">No active plan yet.</div>
-          </div>
-
-          <div class="lg:col-span-5 panel rounded-2xl p-5 space-y-3 border-sky-400/30 bg-sky-500/5">
-            <div class="flex items-center justify-between">
-              <div class="font-bold text-sky-300">Locked Reward Vault Wallet</div>
-              <span id="vault-total-badge" class="text-lg font-black text-sky-300 mono">$0.00</span>
-            </div>
-            <p class="text-xs text-slate-300 leading-relaxed">
-              <strong>Vault Rules:</strong> Every daily reward you claim from an active plan is stored inside this separate Locked Reward Vault.
-              <strong>30-Day plans (8%)</strong> automatically credit to your Real Available Balance only after <strong>30 days</strong>.
-              The <strong>$500 Lifetime Plan (10%)</strong> automatically credits to your Real Available Balance only after <strong>60 days</strong>. Early transfer is locked.
-            </p>
-            <div id="vault-items-box" class="space-y-2 text-xs mono">No locked vault rewards yet.</div>
-          </div>
-        </div>
-      </section>
-
-      <section id="view-crash" class="page hidden panel rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="rounded-2xl bg-rose-500/10 border border-rose-400/30 px-4 py-3">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-rose-300">How to Play Aviator</div>
-          <p class="text-xs sm:text-sm text-slate-200 mt-0.5">Place your bet before takeoff — every round has unpredictable spikes and sudden drops, so cash out on instinct.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2">
-            <span class="text-xl font-black text-rose-500">Aviator</span>
-            <span id="crash-hist" class="flex flex-wrap gap-1 text-xs mono font-bold"></span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span id="crash-bal" class="text-sm font-bold text-emerald-400 mono">$0.00</span>
-            <span class="px-2.5 py-1 rounded-lg bg-white/10 text-[11px] mono">Min $0.10</span>
-          </div>
-        </div>
-        <div id="crash-top-ticker" class="flex gap-2 overflow-x-auto pb-1 text-xs mono"></div>
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div class="lg:col-span-4 rounded-2xl bg-[#080b0a] border border-white/10 p-3 space-y-2">
-            <div class="flex justify-between text-xs border-b border-white/10 pb-2">
-              <span class="font-bold">Live Players</span>
-              <span id="crash-stats-summary" class="text-emerald-300 mono"></span>
-            </div>
-            <div id="crash-live-list" class="space-y-1.5 max-h-72 overflow-y-auto text-xs mono"></div>
-          </div>
-          <div class="lg:col-span-8 space-y-3">
-            <div class="relative rounded-2xl bg-[#070a09] border border-white/10 overflow-hidden">
-              <canvas id="crash-canvas" width="760" height="310" class="w-full h-72 block"></canvas>
-              <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-                <div id="crash-mult" class="text-5xl sm:text-6xl font-black text-white mono">1.00x</div>
-                <div id="crash-phase" class="text-xs font-bold text-rose-300 mt-1">COOLDOWN</div>
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3 flex gap-2">
-                <input id="c-stake-1" type="number" min="0.10" step="0.10" value="0.50" class="field !w-28 mono" />
-                <button type="button" id="c-btn-1" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 1</button>
-              </div>
-              <div class="rounded-2xl bg-[#080b0a] border border-white/10 p-3 flex gap-2">
-                <input id="c-stake-2" type="number" min="0.10" step="0.10" value="1.00" class="field !w-28 mono" />
-                <button type="button" id="c-btn-2" class="flex-1 py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Bet 2</button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section id="view-otc" class="page hidden rounded-3xl overflow-hidden bg-[#131926] border border-white/10">
-        <div class="px-4 py-3 bg-emerald-500/10 border-b border-emerald-400/25">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">How to Trade INVEXORA OTC</div>
-          <p class="text-xs sm:text-sm text-slate-200 mt-0.5">Select timeframe and stake, execute multiple Buy or Sell entries, and watch live green/red lines on each candle.</p>
-        </div>
-
-        <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 bg-[#0f1420]">
-          <div class="flex items-center gap-2">
-            <select id="otc-pair" class="field !w-auto !py-2 !rounded-xl bg-[#1a2234] text-xs font-bold mono">
-              <option value="CAD/CHF (OTC)">CAD/CHF (OTC) • 94%</option>
-              <option value="EUR/USD (OTC)">EUR/USD (OTC) • 92%</option>
-              <option value="GBP/USD (OTC)">GBP/USD (OTC) • 90%</option>
-            </select>
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-bold mono">INVEXORA OTC</span>
-          </div>
-          <div class="text-xs mono text-slate-300">Payout: <strong id="otc-payout-txt" class="text-emerald-400">94%</strong></div>
-        </div>
-
-        <div class="relative">
-          <canvas id="otc-canvas" width="960" height="430" class="w-full h-[380px] sm:h-[430px] block"></canvas>
-        </div>
-
-        <div class="p-4 bg-[#121723] border-t border-white/10 space-y-3">
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Time</span><span id="otc-exp-label" class="mono">60s</span></div>
-              <select id="otc-exp" class="field !py-2.5 !rounded-xl bg-[#1b2232] mono text-sm font-bold">
-                <option value="60">00:60 (1m)</option>
-                <option value="180">03:00 (3m)</option>
-                <option value="300">05:00 (5m)</option>
-              </select>
-            </div>
-            <div>
-              <div class="flex justify-between text-[11px] text-slate-400 mb-1"><span>Investment</span><span id="otc-payout-amt" class="text-emerald-400 mono">$1.94</span></div>
-              <div class="flex items-center gap-1.5">
-                <button type="button" id="otc-minus" class="px-3 py-2.5 rounded-xl bg-[#1b2232] border border-white/10 font-bold">-</button>
-                <input id="otc-amt" type="number" min="1" value="1" class="field !py-2.5 !rounded-xl bg-[#1b2232] mono text-center font-bold" />
-                <button type="button" id="otc-plus" class="px-3 py-2.5 rounded-xl bg-[#1b2232] border border-white/10 font-bold">+</button>
-              </div>
-            </div>
-          </div>
-          <div class="grid grid-cols-2 gap-3">
-            <button type="button" id="otc-call-btn" class="py-3.5 rounded-xl bg-[#16a34a] hover:bg-[#22c55e] text-white font-extrabold text-sm">Buy ↑ (Green Line)</button>
-            <button type="button" id="otc-put-btn" class="py-3.5 rounded-xl bg-[#ef4444] hover:bg-[#f87171] text-white font-extrabold text-sm">Sell ↓ (Red Line)</button>
-          </div>
-          <div id="otc-active-box" class="text-xs mono text-sky-300 space-y-1"></div>
-          <div id="otc-trades" class="text-xs text-slate-400 space-y-1">No trades yet.</div>
-        </div>
-      </section>
-
-      <section id="view-spin" class="page hidden max-w-lg panel rounded-2xl p-6 text-center space-y-4">
-        <div class="rounded-2xl bg-sky-500/10 border border-sky-400/30 px-4 py-3 text-left">
-          <div class="text-xs font-extrabold uppercase tracking-wider text-sky-300">How to Spin</div>
-          <p class="text-xs text-slate-200 mt-0.5">1 free spin every 24 hours with small micro-rewards ($0.01–$0.10).</p>
-        </div>
-        <h2 class="text-xl font-extrabold">Daily Free Spin Wheel</h2>
-        <div class="relative mx-auto w-72 h-72 flex items-center justify-center">
-          <div class="absolute -top-2 z-10 text-2xl text-amber-300">▼</div>
-          <canvas id="wheel-canvas" width="288" height="288" class="rounded-full border-4 border-emerald-400/40"></canvas>
-        </div>
-        <div id="spin-out" class="text-2xl font-black text-amber-300 mono">READY</div>
-        <button type="button" id="spin-btn" class="px-7 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Spin Now</button>
-      </section>
-
-      <section id="view-kyc" class="page hidden max-w-xl panel rounded-2xl p-6 space-y-4">
-        <h2 class="text-xl font-extrabold">$10 KYC Verification</h2>
-        <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3.5 text-xs text-slate-200 space-y-1">
-          <div class="font-extrabold text-emerald-300 uppercase">Why $10 KYC?</div>
-          <p>This verification prevents fake/bot accounts, multi-account abuse, and referral farming. It is not a fee — once approved by admin, the full <strong>$10 is credited back to your balance</strong>.</p>
-        </div>
-        <div class="rounded-xl bg-amber-500/10 border border-amber-400/25 p-3.5 text-xs text-slate-200 space-y-1">
-          <div class="font-extrabold text-amber-300 uppercase">How to Pay via Binance</div>
-          <p>1. Open the <strong>Binance App</strong> and go to <strong>Pay</strong> (or <strong>Transfer / Send</strong>).</p>
-          <p>2. Enter Receiver <strong>UID: 1000095239</strong> and send <strong>$10 USDT</strong>.</p>
-          <p>3. Copy the payment <strong>TxID / Order ID</strong>.</p>
-          <p>4. Enter your name and TxID below, then tap <strong>Submit $10 KYC</strong>.</p>
-        </div>
-        <input id="kyc-name" class="field" placeholder="Full Name" />
-        <input id="kyc-ref" class="field" placeholder="Binance TxID / Order ID" />
-        <button type="button" id="kyc-submit-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Submit $10 KYC</button>
-        <div id="kyc-status-box" class="rounded-xl bg-[#080b0a] border border-white/10 p-3.5 text-xs mono text-slate-300">Status: Not Verified</div>
-      </section>
-
-      <section id="view-wallet" class="page hidden grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div class="panel rounded-2xl p-6 space-y-3">
-          <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-3 text-xs text-slate-200 space-y-1">
-            <div class="font-extrabold text-emerald-300 uppercase">How to Deposit USDT</div>
-            <p>1. Open Binance Pay / Transfer and send USDT (minimum $10) to <strong>UID: 1000095239</strong>.</p>
-            <p>2. Copy your exact TxID or Order ID after payment completes.</p>
-            <p>3. Enter the amount and reference below, then tap Submit Deposit. Admin approval credits your balance.</p>
-          </div>
-          <h2 class="text-lg font-extrabold text-emerald-300">Deposit (UID: 1000095239)</h2>
-          <input id="dep-amt" type="number" min="10" value="20" class="field mono" />
-          <input id="dep-ref" class="field" placeholder="Binance TxID / Order ID" />
-          <button type="button" id="dep-btn" class="w-full py-3 rounded-xl bg-emerald-500 text-[#04110b] font-extrabold text-sm">Submit Deposit</button>
-          <div id="dep-status-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-xs text-amber-200 mono"></div>
-        </div>
-        <div class="panel rounded-2xl p-6 space-y-3">
-          <h2 class="text-lg font-extrabold text-amber-300">Withdraw USDT</h2>
-          <p id="wd-lock-note" class="text-xs text-rose-300">Withdraw requires at least one approved deposit on your account.</p>
-          <input id="wd-amt" type="number" min="5" value="10" class="field mono" />
-          <input id="wd-addr" class="field" placeholder="Binance UID / TRC20 Address" />
-          <button type="button" id="wd-btn" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm">Request Withdrawal</button>
-          <div id="wd-status-box" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/30 p-3 text-xs text-amber-200 mono"></div>
-          <div class="pt-2 border-t border-white/10 space-y-1.5">
-            <div class="text-xs font-bold text-slate-300">Wallet History (Pending / Approved)</div>
-            <div id="wallet-history" class="text-xs mono text-slate-400 space-y-1">No wallet history yet.</div>
-          </div>
-        </div>
-      </section>
-
-      <section id="view-affiliate" class="page hidden panel rounded-2xl p-6 space-y-4">
-        <h2 class="text-xl font-extrabold">Affiliate (Referral Boost)</h2>
-        <div class="space-y-1.5">
-          <label class="text-xs text-slate-400">Your Referral Link</label>
-          <div class="flex gap-2">
-            <input id="aff-link-input" readonly class="field mono text-xs" />
-            <button type="button" id="aff-link-copy-btn" class="px-4 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-bold shrink-0">Copy Link</button>
-          </div>
-        </div>
-        <div class="space-y-1.5">
-          <label class="text-xs text-slate-400">Your Referral Code</label>
-          <div class="flex gap-2">
-            <input id="aff-input" readonly class="field mono" />
-            <button type="button" id="aff-copy-btn" class="px-4 rounded-xl bg-white/10 border border-white/15 text-sm font-bold shrink-0">Copy Code</button>
-          </div>
-        </div>
-        <div class="flex gap-2">
-          <input id="aff-apply" class="field mono" placeholder="Enter friend's INVX- code" />
-          <button type="button" id="aff-apply-btn" class="px-4 rounded-xl bg-amber-400 text-[#090a0c] text-sm font-extrabold shrink-0">Apply</button>
-        </div>
-        <div id="aff-stats" class="text-sm text-slate-300">Referrals: 0</div>
-      </section>
-
-      <section id="view-support" class="page hidden max-w-2xl panel rounded-2xl p-6 space-y-4">
-        <h2 class="text-xl font-extrabold text-sky-300">Support Center</h2>
-        <p class="text-xs text-slate-400">Describe your issue below. Admin will see it in Admin Control and reply here.</p>
-        <input id="sup-subject" class="field" placeholder="Subject (e.g. Deposit / KYC / Plan issue)" />
-        <textarea id="sup-msg" rows="4" class="field" placeholder="Write your message..."></textarea>
-        <button type="button" id="sup-send-btn" class="px-6 py-3 rounded-xl bg-sky-400 text-[#05101a] font-extrabold text-sm">Send Message</button>
-        <div id="sup-list" class="space-y-2.5 pt-3 border-t border-white/10 text-xs">No support tickets yet.</div>
-      </section>
-
-      <section id="view-admin" class="page hidden panel rounded-2xl p-6 space-y-6">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-xl font-black text-amber-300">Admin Control Center</h2>
-          <button type="button" id="adm-refresh-btn" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold">Refresh Server</button>
-        </div>
-        <div class="space-y-2">
-          <div class="text-sm font-bold text-emerald-300">Live Requests (Deposit / Withdrawal / KYC)</div>
-          <div id="adm-notifs" class="space-y-2 text-xs mono">No pending requests.</div>
-        </div>
-        <div class="space-y-2">
-          <div class="text-sm font-bold text-sky-300">Support Messages</div>
-          <div id="adm-support" class="space-y-2 text-xs">No support messages.</div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-4 gap-2.5">
-          <select id="adm-user-select" class="field text-xs mono"></select>
-          <input id="adm-bal" type="number" step="0.01" value="100" class="field mono" />
-          <button type="button" id="adm-set-bal" class="py-2.5 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Set Balance</button>
-          <button type="button" id="adm-ban-btn" class="py-2.5 rounded-xl bg-rose-600 text-white text-xs font-bold">Ban / Unban</button>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left text-xs mono border-collapse">
-            <thead>
-              <tr class="border-b border-white/10 text-slate-400">
-                <th class="py-2 pr-3">User</th><th class="py-2 pr-3">Balance</th><th class="py-2 pr-3">Vault</th><th class="py-2 pr-3">Deposited</th><th class="py-2 pr-3">KYC</th><th class="py-2 pr-3">Refs</th><th class="py-2 pr-3">Status</th><th class="py-2 pr-3">IP</th><th class="py-2 pr-3">Device</th><th class="py-2">Last Login</th>
-              </tr>
-            </thead>
-            <tbody id="adm-users-tbody" class="divide-y divide-white/5"></tbody>
-          </table>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <div id="auth-modal" class="hidden fixed inset-0 z-50 backdrop flex items-center justify-center p-4">
-    <div class="panel rounded-3xl p-6 w-full max-w-md space-y-3">
-      <div class="flex justify-between items-center"><h3 class="font-extrabold">Sign In / Register</h3><button type="button" id="auth-close-btn">✕</button></div>
-      <input id="auth-name" class="field" placeholder="Full Name" />
-      <input id="auth-email" type="email" class="field" placeholder="email@gmail.com" />
-      <input id="auth-ref" class="field mono" placeholder="Referral Code (optional INVX-...)" />
-      <button type="button" id="auth-send-otp" class="w-full py-3 rounded-xl bg-emerald-500 text-[#04110b] text-xs font-extrabold">Send OTP</button>
-      <div id="otp-wrap" class="hidden space-y-2 pt-2 border-t border-white/10">
-        <input id="auth-otp" maxlength="6" class="field mono text-center" placeholder="6-digit OTP" />
-        <button type="button" id="auth-verify-otp" class="w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] text-xs font-extrabold">Verify &amp; Login</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-[#04110b] text-sm font-extrabold"></div>
-
-  <script>
-    const KEY = "invexora_v10";
-    const SPIN_COOLDOWN_MS = 24 * 60 * 60 * 1000;
-    const PLANS = [
-      { id: "life500", name: "Lifetime VIP Plan", price: 500, isLifetime: true, lockDays: 60, commissionPct: 10, desc: "Lifetime access • 10% daily • 60-day vault lock" },
-      { id: "p30_50", name: "Starter 30-Day", price: 50, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% daily • 30-day vault lock" },
-      { id: "p30_100", name: "Growth 30-Day", price: 100, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% daily • 30-day vault lock" },
-      { id: "p30_250", name: "Pro 30-Day", price: 250, isLifetime: false, lockDays: 30, commissionPct: 8, desc: "30-day plan • 8% daily • 30-day vault lock" }
-    ];
-
-    function esc(s) {
-      return String(s ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    let db = { view: "dashboard", loggedIn: false, activeEmail: "", users: {}, notifications: [], support: [] };
-    try {
-      const saved = localStorage.getItem(KEY);
-      if (saved) {
-        const p = JSON.parse(saved);
-        db.view = p.view || "dashboard";
-        db.users = p.users || {};
-        db.notifications = p.notifications || [];
-        db.support = p.support || [];
-        if (p.loggedIn && p.activeEmail && p.activeEmail !== "guest@invexora.local") {
-          db.loggedIn = true;
-          db.activeEmail = String(p.activeEmail).toLowerCase();
-        }
-      }
-    } catch {}
-
-    const urlRef = new URLSearchParams(location.search).get("ref");
-    if (urlRef && /^INVX-/i.test(urlRef)) {
-      const clean = urlRef.toUpperCase();
-      document.getElementById("auth-ref").value = clean;
-      document.getElementById("gate-ref").value = clean;
-      document.getElementById("aff-apply").value = clean;
-      const b = document.getElementById("gate-ref-banner");
-      b.textContent = `Referral code detected: ${clean} — Sign in or register below.`;
-      b.classList.remove("hidden");
-    }
-
-    function isAuthed() {
-      return Boolean(db.loggedIn && db.activeEmail && db.activeEmail !== "guest@invexora.local");
-    }
-
-    function ensureUser(email, name = "Member") {
-      const k = String(email || "").toLowerCase().trim();
-      if (!k || k === "guest@invexora.local") return null;
-      if (!db.users[k]) {
-        const uid = "IX-" + Math.abs([...k].reduce((a, c) => ((a * 31) + c.charCodeAt(0)) | 0, 7)).toString().slice(0, 6);
-        db.users[k] = {
-          uid, refCode: "INVX-" + uid, name, email: k,
-          available: 0, pending: 0, vaultBalance: 0, vaultItems: [],
-          totalDeposited: 0, hasDeposited: false, lastSpinAt: 0,
-          kycRefundable: 0, kyc: "Not Verified", kycProof: "",
-          status: "Active", referrals: 0, referredBy: "", plans: [], tx: [], otcTrades: [],
-          lastIp: "local", lastDevice: navigator.platform || "Browser", lastLogin: new Date().toISOString(), loginHistory: []
-        };
-      }
-      const usr = db.users[k];
-      if (!Array.isArray(usr.vaultItems)) usr.vaultItems = [];
-      if (typeof usr.vaultBalance !== "number") usr.vaultBalance = 0;
-      if (!Array.isArray(usr.otcTrades)) usr.otcTrades = [];
-      if (typeof usr.totalDeposited !== "number") usr.totalDeposited = 0;
-      if (typeof usr.hasDeposited !== "boolean") usr.hasDeposited = usr.totalDeposited > 0;
-      if (typeof usr.lastSpinAt !== "number") usr.lastSpinAt = 0;
-      return usr;
-    }
-
-    const u = () => ensureUser(db.activeEmail);
-    const fmt = n => "$" + Number(n || 0).toFixed(2);
-    const toast = m => { const t = document.getElementById("toast"); t.textContent = m; t.classList.remove("hidden"); clearTimeout(toast.id); toast.id = setTimeout(() => t.classList.add("hidden"), 2600); };
-    const saveLocal = () => localStorage.setItem(KEY, JSON.stringify(db));
-
-    function settleMatureVault() {
-      const usr = u(); if (!usr) return;
-      const now = Date.now();
-      let released = 0;
-      const stillLocked = [];
-      for (const item of usr.vaultItems || []) {
-        if (now >= item.unlockAt) released = +(released + Number(item.amount || 0)).toFixed(2);
-        else stillLocked.push(item);
-      }
-      if (released > 0) {
-        usr.vaultItems = stillLocked;
-        usr.vaultBalance = +stillLocked.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
-        usr.available = +(Number(usr.available || 0) + released).toFixed(2);
-        usr.tx.unshift({ label: "Vault Matured → Real Balance", amt: released, status: "Approved" });
-        saveLocal(); syncServer();
-        toast(`Vault unlocked: +${fmt(released)} added to balance`);
-      }
-    }
-
-    let pendingNotifs = [];
-    async function pullServerUser() {
-      if (!isAuthed()) return;
-      try {
-        const r = await fetch("/api/state/user?email=" + encodeURIComponent(db.activeEmail));
-        if (!r.ok) return;
-        const d = await r.json();
-        if (d.user) {
-          const localU = ensureUser(db.activeEmail) || {};
-          const merged = { ...localU, ...d.user };
-          merged.lastSpinAt = Math.max(Number(localU.lastSpinAt || 0), Number(d.user.lastSpinAt || 0));
-          merged.totalDeposited = Math.max(Number(localU.totalDeposited || 0), Number(d.user.totalDeposited || 0));
-          merged.hasDeposited = Boolean(localU.hasDeposited || d.user.hasDeposited || merged.totalDeposited > 0);
-          db.users[db.activeEmail] = merged;
-        }
-        if (Array.isArray(d.support)) db.support = d.support;
-        settleMatureVault();
-        settleExpiredOtc();
-        saveLocal(); render();
-      } catch {}
-    }
-
-    async function syncServer() {
-      const usr = u(); if (!isAuthed() || !usr) return;
-      try {
-        const r = await fetch("/api/state/sync", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: db.activeEmail, user: usr, newNotifications: pendingNotifs })
-        });
-        if (r.ok) {
-          const d = await r.json();
-          if (d.user) db.users[db.activeEmail] = d.user;
-          pendingNotifs = [];
-          document.getElementById("sync-badge").textContent = "SERVER OK";
-          saveLocal(); render();
-        }
-      } catch { document.getElementById("sync-badge").textContent = "LOCAL"; }
-    }
-
-    function applyAuthGate() {
-      const authed = isAuthed() || db.view === "admin";
-      document.getElementById("auth-gate").classList.toggle("hidden", authed);
-      document.getElementById("app-pages").classList.toggle("hidden", !authed);
-    }
-
-    function go(view) {
-      if (view !== "admin" && !isAuthed()) {
-        db.view = "dashboard";
-        applyAuthGate();
-        return;
-      }
-      db.view = view; saveLocal();
-      applyAuthGate();
-      document.querySelectorAll(".page").forEach(p => p.classList.add("hidden"));
-      (document.getElementById("view-" + view) || document.getElementById("view-dashboard")).classList.remove("hidden");
-      document.getElementById("drawer-wrap").classList.add("hidden");
-      if (view === "admin") loadAdmin(false);
-      else { settleMatureVault(); settleExpiredOtc(); pullServerUser(); render(); }
-    }
-
-    function updateSpinUi() {
-      const usr = u(); if (!usr) return;
-      const rem = Math.max(0, SPIN_COOLDOWN_MS - (Date.now() - Number(usr.lastSpinAt || 0)));
-      const btn = document.getElementById("spin-btn"), out = document.getElementById("spin-out");
-      if (rem > 0) {
-        const h = Math.floor(rem / 3600000), m = Math.floor((rem % 3600000) / 60000), s = Math.floor((rem % 60000) / 1000);
-        btn.disabled = true; btn.className = "px-7 py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
-        btn.textContent = `Locked (${h}h ${m}m)`; out.textContent = `${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
-      } else {
-        btn.disabled = false; btn.className = "px-7 py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
-        btn.textContent = "Spin Now"; if (!wSpin) out.textContent = "READY";
-      }
-    }
-
-    function render() {
-      applyAuthGate();
-      const authed = isAuthed();
-      document.getElementById("top-auth-btn").classList.toggle("hidden", authed);
-      document.getElementById("top-user-chip").classList.toggle("hidden", !authed);
-      document.getElementById("top-user-chip").classList.toggle("flex", authed);
-      if (!authed) {
-        document.getElementById("top-avatar-btn").textContent = "?";
-        document.getElementById("sync-badge").textContent = "LOCKED";
-        return;
-      }
-      const usr = u(); if (!usr) return;
-      const ok = usr.kyc === "Approved";
-      document.getElementById("top-avatar-btn").textContent = (usr.name || usr.email).slice(0, 2).toUpperCase();
-      document.getElementById("top-user-bal").textContent = fmt(usr.available);
-      document.getElementById("crash-bal").textContent = fmt(usr.available);
-      document.getElementById("dash-user-line").textContent = `Signed in: ${usr.email} (${usr.uid})`;
-      document.getElementById("d-avail").textContent = fmt(usr.available);
-      document.getElementById("d-vault").textContent = fmt(usr.vaultBalance);
-      document.getElementById("d-pend").textContent = fmt(usr.pending);
-      document.getElementById("d-refs").textContent = String(usr.referrals);
-      document.getElementById("d-tx").innerHTML = usr.tx.length
-        ? usr.tx.slice(0, 10).map(x => `<div class="flex justify-between border-b border-white/10 pb-1"><span>${esc(x.label)}</span><span class="mono">${x.status ? esc(x.status) + " • " : ""}${fmt(x.amt)}</span></div>`).join("")
-        : "No transactions yet.";
-
-      const walletTx = (usr.tx || []).filter(x => /deposit|withdrawal|kyc/i.test(x.label || x.type || ""));
-      const wh = document.getElementById("wallet-history");
-      if (wh) {
-        wh.innerHTML = walletTx.length
-          ? walletTx.slice(0, 10).map(x => `<div class="flex justify-between py-1 border-b border-white/10"><span>${esc(x.label)}</span><span class="text-amber-300">${esc(x.status || "Pending")} • ${fmt(x.amt)}</span></div>`).join("")
-          : "No wallet history yet.";
-      }
-
-      const canWd = Boolean(usr.hasDeposited || Number(usr.totalDeposited || 0) > 0);
-      const wdNote = document.getElementById("wd-lock-note"), wdBtn = document.getElementById("wd-btn");
-      if (canWd) {
-        wdNote.className = "text-xs text-emerald-300"; wdNote.textContent = `Deposit verified (${fmt(usr.totalDeposited)}). Withdrawal unlocked.`;
-        wdBtn.disabled = false; wdBtn.className = "w-full py-3 rounded-xl bg-amber-400 text-[#090a0c] font-extrabold text-sm";
-      } else {
-        wdNote.className = "text-xs text-rose-300"; wdNote.textContent = "Locked: You must complete at least one approved deposit before withdrawing.";
-        wdBtn.disabled = true; wdBtn.className = "w-full py-3 rounded-xl bg-white/10 text-slate-400 font-extrabold text-sm cursor-not-allowed";
-      }
-
-      const kycBox = document.getElementById("kyc-status-box");
-      if (usr.kyc === "Pending Review") kycBox.innerHTML = `<span class="text-amber-300 font-bold">Pending</span> — Proof: ${esc(usr.kycProof || "-")}`;
-      else if (usr.kyc === "Approved") kycBox.innerHTML = `<span class="text-emerald-400 font-bold">Approved ✓</span> — $10 credited back to balance.`;
-      else kycBox.textContent = "Status: Not Verified";
-
-      const ownedIds = new Set((usr.plans || []).map(p => p.id));
-      document.getElementById("plans-cards").innerHTML = PLANS.map(p => {
-        const soldOut = ownedIds.has(p.id);
-        return `<div class="card rounded-2xl p-5 space-y-3 ${soldOut ? "border-rose-400/40" : ""}"><div class="flex justify-between items-center"><span class="font-bold">${esc(p.name)}</span><span class="text-[10px] px-2 py-0.5 rounded font-bold ${soldOut ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${soldOut ? "SOLD OUT" : p.isLifetime ? "60-DAY LOCK" : "30-DAY LOCK"}</span></div><div class="text-2xl font-black text-amber-300 mono">${fmt(p.price)}</div><div class="text-xs text-slate-400">${esc(p.desc)}</div><button type="button" ${soldOut ? "disabled" : ""} onclick="buyPlan('${p.id}')" class="w-full py-2.5 rounded-xl text-xs font-extrabold ${soldOut ? "bg-rose-500/20 text-rose-200 cursor-not-allowed" : ok ? "bg-emerald-500 text-[#04110b]" : "bg-white/10 border border-amber-400/40 text-amber-200"}">${soldOut ? "SOLD OUT (Owned)" : ok ? `Buy Plan (${p.commissionPct}%)` : "🔒 Verify $10 KYC to Buy"}</button></div>`;
-      }).join("");
-
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById("my-plans-box").innerHTML = (usr.plans || []).length ? usr.plans.map((p, idx) => {
-        const pct = p.isLifetime ? 10 : 8, lockDays = p.isLifetime ? 60 : 30, dailyReward = +(p.price * (pct / 100)).toFixed(2), claimedToday = p.lastClaimDate === today;
-        return `<div class="p-4 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${esc(p.name)}</span><span class="text-rose-300">SOLD OUT</span></div><div class="text-slate-400">Commission: <strong class="text-emerald-300">${pct}%</strong> • Lock: <strong class="text-sky-300">${lockDays}d</strong> • Daily: <strong class="text-amber-300">${fmt(dailyReward)}</strong></div><button type="button" ${claimedToday ? "disabled" : ""} onclick="claimPlanDaily(${idx},${dailyReward},${lockDays})" class="w-full py-2 rounded-lg text-xs font-extrabold ${claimedToday ? "bg-white/10 text-slate-400" : "bg-emerald-500 text-[#04110b]"}">${claimedToday ? "Claimed Today ✓" : "Claim to Vault"}</button></div>`;
-      }).join("") : "No active plan yet.";
-
-      document.getElementById("vault-total-badge").textContent = fmt(usr.vaultBalance);
-      const now = Date.now();
-      document.getElementById("vault-items-box").innerHTML = (usr.vaultItems || []).length ? usr.vaultItems.map(v => `<div class="flex justify-between items-center p-2.5 rounded-xl bg-[#080b0a] border border-white/10"><span>${esc(v.planName)}</span><span class="text-sky-300">${fmt(v.amount)} • ${Math.max(0, Math.ceil((v.unlockAt - now) / 86400000))}d left</span></div>`).join("") : "No locked vault rewards yet.";
-
-      document.getElementById("aff-link-input").value = `${location.origin}${location.pathname}?ref=${encodeURIComponent(usr.refCode)}`;
-      document.getElementById("aff-input").value = usr.refCode;
-      document.getElementById("aff-stats").textContent = `Referrals: ${usr.referrals} • Referral Boost Active`;
-
-      const myTickets = (db.support || []).filter(t => t.email === db.activeEmail);
-      document.getElementById("sup-list").innerHTML = myTickets.length ? myTickets.map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-1"><div class="flex justify-between font-bold"><span>${esc(t.subject)}</span><span class="text-sky-300">${esc(t.status)}</span></div><div class="text-slate-300">${esc(t.message)}</div>${t.reply ? `<div class="text-emerald-300 pt-1 border-t border-white/10">Admin Reply: ${esc(t.reply)}</div>` : ""}</div>`).join("") : "No support tickets yet.";
-
-      updateSpinUi();
-      renderOtcLists();
-    }
-
-    window.buyPlan = (id) => {
-      const usr = u(); if (!usr) return;
-      const p = PLANS.find(x => x.id === id);
-      if (usr.status === "Banned") return toast("Account banned");
-      if (usr.kyc !== "Approved") { toast("$10 KYC required"); return go("kyc"); }
-      if ((usr.plans || []).some(x => x.id === id)) return toast("Already SOLD OUT");
-      if (usr.available < p.price) return toast("Insufficient balance");
-      usr.available = +(usr.available - p.price).toFixed(2);
-      usr.plans.push({ id: p.id, name: p.name, price: p.price, isLifetime: p.isLifetime, lockDays: p.lockDays, commissionPct: p.commissionPct, lastClaimDate: "", totalClaimed: 0 });
-      usr.tx.unshift({ label: `Bought ${p.name} (SOLD OUT)`, amt: -p.price, status: "Approved" });
-      saveLocal(); syncServer(); render(); toast("Plan activated (SOLD OUT)");
+function ensureUser(email, name = "Member", req = null) {
+  const k = String(email || "").toLowerCase().trim();
+  if (!k || k === "guest@invexora.local") return null;
+  if (!state.users[k]) {
+    const uid = "IX-" + Math.abs([...k].reduce((a, c) => ((a * 31) + c.charCodeAt(0)) | 0, 7)).toString().slice(0, 6);
+    state.users[k] = {
+      uid, refCode: "INVX-" + uid, name: name || k.split("@")[0] || "Member", email: k,
+      available: 0, pending: 0, vaultBalance: 0, vaultItems: [],
+      totalDeposited: 0, hasDeposited: false, lastSpinAt: 0,
+      kycRefundable: 0, kyc: "Not Verified", kycProof: "",
+      status: "Active", referrals: 0, referredBy: "", plans: [], tx: [], otcTrades: [],
+      lastIp: req ? getClientIp(req) : "unknown",
+      lastDevice: req ? parseDevice(req.headers["user-agent"]) : "Unknown",
+      lastLogin: new Date().toISOString(), loginHistory: []
     };
+  }
+  const u = state.users[k];
+  if (!Array.isArray(u.vaultItems)) u.vaultItems = [];
+  if (typeof u.vaultBalance !== "number") u.vaultBalance = 0;
+  if (!Array.isArray(u.otcTrades)) u.otcTrades = [];
+  if (typeof u.totalDeposited !== "number") u.totalDeposited = 0;
+  if (typeof u.hasDeposited !== "boolean") u.hasDeposited = u.totalDeposited > 0;
+  if (typeof u.lastSpinAt !== "number") u.lastSpinAt = 0;
+  return u;
+}
 
-    window.claimPlanDaily = (idx, amt, lockDays) => {
-      const usr = u(); if (!usr) return;
-      const p = usr.plans[idx], today = new Date().toISOString().slice(0, 10);
-      if (!p || p.lastClaimDate === today) return toast("Already claimed today");
-      p.lastClaimDate = today; p.totalClaimed = +(Number(p.totalClaimed || 0) + amt).toFixed(2);
-      usr.vaultItems.push({ planName: p.name, amount: amt, unlockAt: Date.now() + Number(lockDays || 30) * 86400000 });
-      usr.vaultBalance = +usr.vaultItems.reduce((s, x) => s + Number(x.amount || 0), 0).toFixed(2);
-      usr.tx.unshift({ label: `Vault Claim (${lockDays}d lock): ${p.name}`, amt, status: "Locked" });
-      saveLocal(); syncServer(); render(); toast(`Added ${fmt(amt)} to Locked Vault (${lockDays}d)`);
-    };
+function pushNotif(type, email, amount, meta = "") {
+  const cleanEmail = String(email || "").toLowerCase().trim();
+  const amt = Number(amount || 0);
+  state.notifications.unshift({
+    id: "NTF-" + Date.now() + "-" + Math.floor(Math.random() * 999),
+    type,
+    email: cleanEmail,
+    amount: amt,
+    meta,
+    status: "Pending",
+    createdAt: new Date().toISOString()
+  });
+  state.notifications = state.notifications.slice(0, 300);
+}
 
-    async function submitWalletRequest(type, amount, meta, statusBoxId, successMsg) {
-      const usr = u(); if (!usr) return;
-      const box = document.getElementById(statusBoxId);
+async function sendViaBrevo(toEmail, code) {
+  const brevoKey = (process.env.BREVO_API_KEY || "").trim();
+  const sender = (process.env.SENDER_EMAIL || process.env.GMAIL_USER || "").trim();
+  if (!brevoKey || !sender) return { ok: false, error: "Brevo env missing" };
 
-      try {
-        const r = await fetch("/api/wallet/request", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: db.activeEmail, type, amount, meta })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) return toast(d.error || "Request failed");
+  const r = await fetch("https://api.brevo.com/v3/smtp/email", {
+    method: "POST",
+    headers: {
+      accept: "application/json",
+      "api-key": brevoKey,
+      "content-type": "application/json"
+    },
+    body: JSON.stringify({
+      sender: { name: "INVEXORA", email: sender },
+      to: [{ email: toEmail }],
+      subject: "Your INVEXORA OTP Code",
+      textContent: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+    })
+  });
 
-        if (d.user) db.users[db.activeEmail] = d.user;
-        if (Array.isArray(d.notifications)) db.notifications = d.notifications;
-        if (box) {
-          box.classList.remove("hidden");
-          box.innerHTML = `<div><strong>${esc(type)} Pending</strong> — $${Number(amount).toFixed(2)}</div><div class="text-slate-200 mt-0.5">Status: Pending • Ref: ${esc(meta)}</div>`;
-        }
-        saveLocal(); render(); toast(successMsg);
-      } catch {
-        const reqId = "REQ-" + Date.now();
-        const signedAmt = type === "WITHDRAWAL" ? -amount : amount;
-        if (type === "DEPOSIT") usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
-        else if (type === "WITHDRAWAL") {
-          usr.available = +(Number(usr.available || 0) - amount).toFixed(2);
-          usr.pending = +(Number(usr.pending || 0) + amount).toFixed(2);
-        } else if (type === "KYC") {
-          usr.kyc = "Pending Review"; usr.kycProof = meta; usr.kycRefundable = 10;
-          usr.pending = +(Number(usr.pending || 0) + 10).toFixed(2);
-        }
-        usr.tx.unshift({ id: reqId, type, status: "Pending", label: `${type} Pending (${meta})`, amt: signedAmt, at: new Date().toISOString() });
-        pendingNotifs.push({ type, amount, meta });
-        if (box) {
-          box.classList.remove("hidden");
-          box.innerHTML = `<div><strong>${esc(type)} Pending (Offline)</strong> — $${Number(amount).toFixed(2)}</div><div class="text-slate-200 mt-0.5">Status: Pending • Ref: ${esc(meta)}</div>`;
-        }
-        saveLocal(); render(); toast(successMsg);
-        syncServer();
+  if (r.ok) return { ok: true, provider: "brevo" };
+  const errText = await r.text();
+  console.error("[BREVO ERROR]", r.status, errText);
+  return { ok: false, error: `Brevo error (${r.status})` };
+}
+
+async function sendViaGmail(toEmail, code) {
+  const user = (process.env.GMAIL_USER || "").trim();
+  const pass = (process.env.GMAIL_APP_PASSWORD || "").replace(/\s+/g, "");
+  if (!user || !pass) return { ok: false, error: "Gmail env missing" };
+
+  const nodemailer = require("nodemailer");
+  const mailer = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass }
+  });
+  await mailer.sendMail({
+    from: `"INVEXORA" <${user}>`,
+    to: toEmail,
+    subject: "Your INVEXORA OTP Code",
+    text: `Your 6-digit OTP is ${code}. It expires in 5 minutes.`
+  });
+  return { ok: true, provider: "gmail" };
+}
+
+async function sendOtpEmail(toEmail, code) {
+  const prefer = (process.env.MAIL_PROVIDER || "auto").toLowerCase();
+
+  if (prefer === "gmail") {
+    const g = await sendViaGmail(toEmail, code);
+    if (g.ok) return { sent: true, provider: g.provider };
+    return { sent: false, error: g.error };
+  }
+
+  const b = await sendViaBrevo(toEmail, code);
+  if (b.ok) return { sent: true, provider: b.provider };
+
+  if (prefer === "brevo") {
+    return { sent: false, error: b.error };
+  }
+
+  try {
+    const g = await sendViaGmail(toEmail, code);
+    if (g.ok) return { sent: true, provider: g.provider };
+    return { sent: false, error: `${b.error}; ${g.error}` };
+  } catch (err) {
+    console.error("[GMAIL ERROR]", err.message);
+    return { sent: false, error: `${b.error}; Gmail: ${err.message}` };
+  }
+}
+
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, x-admin-pass");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
+if (fs.existsSync(path.join(__dirname, "index.html"))) {
+  app.get("/", (req, res) => res.sendFile(path.join(__dirname, "index.html")));
+}
+
+app.post("/api/auth/request-otp", async (req, res) => {
+  const email = String(req.body.email || "").toLowerCase().trim();
+  if (!email.includes("@")) return res.status(400).json({ error: "Valid email required" });
+
+  const code = String(Math.floor(100000 + Math.random() * 900000));
+  state.otps[email] = { code, expiresAt: Date.now() + 5 * 60 * 1000 };
+  saveDb();
+  console.log(`[OTP] ${email} => ${code}`);
+
+  try {
+    const result = await sendOtpEmail(email, code);
+    if (!result.sent) {
+      if (process.env.ALLOW_DEV_OTP === "true") {
+        return res.json({ ok: true, devMode: true, devOtp: code });
       }
+      return res.status(500).json({ error: result.error || "Email provider not configured" });
     }
+    console.log(`[OTP SENT] ${email} via ${result.provider}`);
+    res.json({ ok: true, provider: result.provider });
+  } catch (err) {
+    console.error("[OTP MAIL ERROR]", err.message);
+    res.status(500).json({ error: err.message || "Failed to send OTP email" });
+  }
+});
 
-    document.getElementById("kyc-submit-btn").onclick = () => {
-      const name = (document.getElementById("kyc-name").value || "").trim(), ref = (document.getElementById("kyc-ref").value || "").trim();
-      if (!name || !ref) return toast("Enter name & TxID");
-      submitWalletRequest("KYC", 10, `${name} | ${ref}`, "kyc-status-box", "KYC Pending");
+app.post("/api/auth/verify-otp", (req, res) => {
+  const email = String(req.body.email || "").toLowerCase().trim();
+  const code = String(req.body.code || "").trim();
+  const refCode = String(req.body.refCode || "").toUpperCase().trim();
+  if (!email || email === "guest@invexora.local") return res.status(400).json({ error: "Email required" });
+
+  const rec = state.otps[email];
+  const devBypass = process.env.ALLOW_DEV_OTP === "true" && /^\d{6}$/.test(code);
+  if (!devBypass && (!rec || rec.code !== code || Date.now() > rec.expiresAt)) {
+    return res.status(400).json({ error: "Invalid or expired OTP" });
+  }
+  delete state.otps[email];
+
+  const ip = getClientIp(req);
+  const device = parseDevice(req.headers["user-agent"]);
+  const u = ensureUser(email, req.body.name || email.split("@")[0], req);
+
+  if (refCode && !u.referredBy && refCode !== u.refCode) {
+    const referrer = Object.values(state.users).find(x => x.refCode === refCode && x.email !== email);
+    if (referrer) {
+      u.referredBy = refCode;
+      referrer.referrals = Number(referrer.referrals || 0) + 1;
+      referrer.available = +(Number(referrer.available || 0) + 2).toFixed(2);
+      referrer.tx.unshift({ label: `Referral Bonus from ${u.uid}`, amt: 2, status: "Approved" });
+    }
+  }
+
+  u.lastIp = ip;
+  u.lastDevice = device;
+  u.lastLogin = new Date().toISOString();
+  u.loginHistory.unshift({ ip, device, at: u.lastLogin });
+  u.loginHistory = u.loginHistory.slice(0, 40);
+  saveDb();
+
+  res.json({ ok: true, ip, device, user: u });
+});
+
+app.get("/api/state/user", (req, res) => {
+  const email = String(req.query.email || "").toLowerCase().trim();
+  if (!email || email === "guest@invexora.local" || !state.users[email]) {
+    return res.status(401).json({ error: "Authentication required" });
+  }
+  res.json({ user: state.users[email], support: state.support.filter(t => t.email === email) });
+});
+
+app.post("/api/state/sync", (req, res) => {
+  const email = String(req.body.email || "").toLowerCase().trim();
+  const incoming = req.body.user;
+  if (!email || email === "guest@invexora.local" || !state.users[email] || !incoming) {
+    return res.status(401).json({ error: "Authentication required" });
+  }
+  const prev = ensureUser(email, incoming.name, req);
+  if (Array.isArray(req.body.newNotifications)) {
+    for (const n of req.body.newNotifications) if (n && n.type) pushNotif(n.type, email, n.amount, n.meta);
+  }
+  const totalDeposited = Math.max(Number(prev.totalDeposited || 0), Number(incoming.totalDeposited || 0));
+  state.users[email] = {
+    ...prev, ...incoming, email, uid: prev.uid, refCode: prev.refCode,
+    totalDeposited, hasDeposited: Boolean(prev.hasDeposited || totalDeposited > 0),
+    lastSpinAt: Math.max(Number(prev.lastSpinAt || 0), Number(incoming.lastSpinAt || 0)),
+    lastIp: prev.lastIp, lastDevice: prev.lastDevice, lastLogin: prev.lastLogin, loginHistory: prev.loginHistory
+  };
+  saveDb();
+  res.json({ ok: true, user: state.users[email] });
+});
+
+app.post("/api/wallet/request", (req, res) => {
+  const email = String(req.body.email || "").toLowerCase().trim();
+  const type = String(req.body.type || "").toUpperCase().trim();
+  const amount = Number(req.body.amount || 0);
+  const meta = String(req.body.meta || "").trim();
+
+  if (!email || !state.users[email]) return res.status(401).json({ error: "Authentication required" });
+  if (!["DEPOSIT", "WITHDRAWAL", "KYC"].includes(type) || amount <= 0) {
+    return res.status(400).json({ error: "Invalid request" });
+  }
+
+  const target = state.users[email];
+  const reqId = "REQ-" + Date.now() + "-" + Math.floor(Math.random() * 999);
+
+  if (type === "DEPOSIT") {
+    target.pending = +(Number(target.pending || 0) + amount).toFixed(2);
+    target.tx.unshift({ id: reqId, type: "DEPOSIT", status: "Pending", label: `Deposit Pending (${meta || "No Ref"})`, amt: amount, at: new Date().toISOString() });
+  } else if (type === "WITHDRAWAL") {
+    if (!target.hasDeposited && Number(target.totalDeposited || 0) <= 0) {
+      return res.status(400).json({ error: "Deposit required before withdrawal" });
+    }
+    if (Number(target.available || 0) < amount) {
+      return res.status(400).json({ error: "Insufficient balance" });
+    }
+    target.available = +(Number(target.available || 0) - amount).toFixed(2);
+    target.pending = +(Number(target.pending || 0) + amount).toFixed(2);
+    target.tx.unshift({ id: reqId, type: "WITHDRAWAL", status: "Pending", label: `Withdrawal Pending (${meta || "No Addr"})`, amt: -amount, at: new Date().toISOString() });
+  } else if (type === "KYC") {
+    target.kyc = "Pending Review";
+    target.kycProof = meta;
+    target.kycRefundable = 10;
+    target.pending = +(Number(target.pending || 0) + 10).toFixed(2);
+    target.tx.unshift({ id: reqId, type: "KYC", status: "Pending", label: `KYC Pending (${meta})`, amt: 10, at: new Date().toISOString() });
+  }
+
+  const notif = { id: reqId, type, email, amount, meta, status: "Pending", createdAt: new Date().toISOString() };
+  state.notifications.unshift(notif);
+  state.notifications = state.notifications.slice(0, 300);
+  target.tx = target.tx.slice(0, 100);
+  saveDb();
+
+  res.json({ ok: true, notif, user: target, notifications: state.notifications });
+});
+
+app.post("/api/support", (req, res) => {
+  const email = String(req.body.email || "").toLowerCase().trim();
+  const subject = String(req.body.subject || "General Support").trim();
+  const message = String(req.body.message || "").trim();
+  if (!email || !message) return res.status(400).json({ error: "Email and message required" });
+  const ticket = { id: "SUP-" + Date.now().toString().slice(-6), email, subject, message, reply: "", status: "Open", createdAt: new Date().toISOString() };
+  state.support.unshift(ticket);
+  state.support = state.support.slice(0, 300);
+  saveDb();
+  res.json({ ok: true, ticket });
+});
+
+app.get("/api/admin/overview", (req, res) => {
+  if (req.headers["x-admin-pass"] !== ADMIN_PASS) return res.status(401).json({ error: "Unauthorized" });
+  res.json({ users: Object.values(state.users), notifications: state.notifications, support: state.support });
+});
+
+app.post("/api/admin/import-users", (req, res) => {
+  if (req.headers["x-admin-pass"] !== ADMIN_PASS) {
+    return res.status(401).json({ error: "Unauthorized" });
+  }
+  const incomingUsers = req.body?.users;
+  if (!incomingUsers || typeof incomingUsers !== "object") {
+    return res.status(400).json({ error: "Invalid users object" });
+  }
+
+  let imported = 0;
+  for (const [email, usr] of Object.entries(incomingUsers)) {
+    const k = String(email || "").toLowerCase().trim();
+    if (!k || k === "guest@invexora.local" || !usr) continue;
+    const existing = state.users[k] || {};
+    state.users[k] = {
+      ...existing,
+      ...usr,
+      email: k
     };
-    document.getElementById("dep-btn").onclick = () => {
-      const amt = parseFloat(document.getElementById("dep-amt").value) || 0, ref = (document.getElementById("dep-ref").value || "").trim();
-      if (amt < 10 || !ref) return toast("Min $10 & TxID");
-      submitWalletRequest("DEPOSIT", amt, ref, "dep-status-box", "Deposit Pending");
-    };
-    document.getElementById("wd-btn").onclick = () => {
-      const usr = u(); if (!usr) return;
-      const amt = parseFloat(document.getElementById("wd-amt").value) || 0, addr = (document.getElementById("wd-addr").value || "").trim();
-      if (!usr.hasDeposited && Number(usr.totalDeposited || 0) <= 0) return toast("Deposit required before withdraw");
-      if (amt < 5 || !addr || usr.available < amt) return toast("Check balance & address");
-      submitWalletRequest("WITHDRAWAL", amt, addr, "wd-status-box", "Withdrawal Pending");
-    };
-    document.getElementById("aff-link-copy-btn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("aff-link-input").value).catch(() => {}); toast("Referral link copied"); };
-    document.getElementById("aff-copy-btn").onclick = () => { navigator.clipboard?.writeText(document.getElementById("aff-input").value).catch(() => {}); toast("Referral code copied"); };
-    document.getElementById("aff-apply-btn").onclick = () => {
-      const usr = u(); if (!usr) return;
-      const code = (document.getElementById("aff-apply").value || "").trim().toUpperCase();
-      if (!code.startsWith("INVX-") || usr.referredBy || code === usr.refCode) return toast("Invalid/duplicate code");
-      usr.referredBy = code;
-      const refUser = Object.values(db.users).find(x => x.refCode === code);
-      if (refUser) { refUser.referrals += 1; refUser.available = +(refUser.available + 2).toFixed(2); }
-      saveLocal(); syncServer(); render(); toast("Applied");
-    };
+    imported += 1;
+  }
 
-    document.getElementById("sup-send-btn").onclick = async () => {
-      if (!isAuthed()) return;
-      const subject = (document.getElementById("sup-subject").value || "Support").trim();
-      const message = (document.getElementById("sup-msg").value || "").trim();
-      if (!message) return toast("Write a message");
-      try {
-        const r = await fetch("/api/support", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email: db.activeEmail, subject, message })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) return toast(d.error || "Support failed");
-        if (d.ticket) db.support = [d.ticket, ...(db.support || [])];
-      } catch {
-        const localTicket = { id: "SUP-" + Date.now().toString().slice(-5), email: db.activeEmail, subject, message, reply: "", status: "Open" };
-        db.support = [localTicket, ...(db.support || [])];
-      }
-      document.getElementById("sup-msg").value = "";
-      saveLocal(); render();
-      toast("Sent to Support Center");
-    };
-
-    const SEGMENTS = [
-      { label: "$0.01", amt: 0.01, color: "#0f766e" }, { label: "$0.02", amt: 0.02, color: "#15803d" },
-      { label: "$0.03", amt: 0.03, color: "#b45309" }, { label: "$0.05", amt: 0.05, color: "#be123c" },
-      { label: "$0.08", amt: 0.08, color: "#0369a1" }, { label: "$0.10", amt: 0.10, color: "#6d28d9" }
-    ];
-    let wAngle = 0, wSpin = false;
-    (function drawWheel() {
-      const c = document.getElementById("wheel-canvas"), ctx = c.getContext("2d"), step = (Math.PI * 2) / SEGMENTS.length;
-      SEGMENTS.forEach((s, i) => {
-        ctx.beginPath(); ctx.moveTo(144, 144); ctx.arc(144, 144, 138, i * step, (i + 1) * step);
-        ctx.fillStyle = s.color; ctx.fill();
-        ctx.save(); ctx.translate(144, 144); ctx.rotate(i * step + step / 2);
-        ctx.fillStyle = "#fff"; ctx.font = "bold 14px Inter, sans-serif"; ctx.fillText(s.label, 65, 5); ctx.restore();
-      });
-    })();
-    document.getElementById("spin-btn").onclick = () => {
-      const usr = u(); if (!usr || wSpin) return;
-      const now = Date.now();
-      if (now - Number(usr.lastSpinAt || 0) < SPIN_COOLDOWN_MS) { updateSpinUi(); return toast("1 spin per 24 hours"); }
-      wSpin = true; usr.lastSpinAt = now; saveLocal();
-      const idx = Math.floor(Math.random() * SEGMENTS.length), seg = SEGMENTS[idx];
-      wAngle += 360 * 5 + (360 - (idx * 60 + 30));
-      document.getElementById("wheel-canvas").style.transform = `rotate(${wAngle}deg)`;
-      setTimeout(() => {
-        usr.available = +(Number(usr.available || 0) + seg.amt).toFixed(2);
-        usr.tx.unshift({ label: `Daily Spin (${seg.label})`, amt: seg.amt, status: "Approved" });
-        document.getElementById("spin-out").textContent = `+${fmt(seg.amt)}`;
-        wSpin = false; saveLocal(); syncServer(); render(); toast(`Won ${fmt(seg.amt)}`);
-      }, 4250);
-    };
-
-    let candles = Array.from({ length: 46 }, (_, i) => {
-      const base = 0.603 + Math.sin(i * 0.25) * 0.0014;
-      const c = base + (Math.random() - 0.5) * 0.0008;
-      return { o: base, c, h: Math.max(base, c) + 0.0004, l: Math.min(base, c) - 0.0004 };
-    });
-    let otcSec = 50, otcTradeCount = 0;
-
-    function getOtcList() {
-      const usr = u(); if (!usr) return [];
-      if (!Array.isArray(usr.otcTrades)) usr.otcTrades = [];
-      return usr.otcTrades;
+  if (Array.isArray(req.body?.notifications) && req.body.notifications.length) {
+    const map = new Map((state.notifications || []).map(n => [n.id, n]));
+    for (const n of req.body.notifications) {
+      if (n && n.id && !map.has(n.id)) map.set(n.id, n);
     }
+    state.notifications = Array.from(map.values()).slice(0, 300);
+  }
 
-    function settleExpiredOtc() {
-      const usr = u(); if (!usr) return false;
-      const list = getOtcList(), now = Date.now();
-      let changed = false;
-      for (const t of list) {
-        if (t.status !== "OPEN") continue;
-        const expAt = Number(t.expiresAt || (new Date(t.createdAt || now).getTime() + Number(t.rem || 60) * 1000));
-        t.rem = Math.max(0, Math.ceil((expAt - now) / 1000));
-        if (now >= expAt) {
-          changed = true;
-          if (t.plannedWin) {
-            const ret = +(Number(t.amt || 0) * 1.94).toFixed(2);
-            t.status = "WIN"; t.pnl = ret;
-            usr.available = +(Number(usr.available || 0) + ret).toFixed(2);
-            usr.tx.unshift({ label: `OTC ${t.dir} WIN`, amt: ret, status: "Approved" });
-          } else { t.status = "LOSS"; t.pnl = 0; }
-        }
-      }
-      if (changed) { saveLocal(); syncServer(); }
-      return changed;
-    }
+  saveDb();
+  res.json({ ok: true, imported, totalUsers: Object.keys(state.users).length });
+});
 
-    function renderOtcLists() {
-      if (!isAuthed()) return;
-      const list = getOtcList(), now = Date.now();
-      const active = list.filter(t => t.status === "OPEN");
-      const closed = list.filter(t => t.status !== "OPEN");
-      document.getElementById("otc-active-box").innerHTML = active.map(t => `<div class="${t.dir === "CALL" ? "text-emerald-400" : "text-rose-400"}">${esc(t.pair || "OTC")} ${esc(t.dir)} $${Number(t.amt).toFixed(2)} • Entry ${Number(t.entry).toFixed(5)} • ${Math.max(0, Math.ceil((Number(t.expiresAt || now) - now) / 1000))}s left</div>`).join("");
-      document.getElementById("otc-trades").innerHTML = closed.length ? closed.slice(0, 20).map(t => `<div class="${t.status === "WIN" ? "text-emerald-400" : "text-rose-400"} mono">${t.pair ? esc(t.pair) + " • " : ""}${esc(t.dir)} $${Number(t.amt).toFixed(2)} @ ${Number(t.entry).toFixed(5)} → ${esc(t.status)} ${t.status === "WIN" ? `+$${Number(t.pnl).toFixed(2)}` : `-$${Number(t.amt).toFixed(2)}`}</div>`).join("") : "No trades yet.";
-    }
+app.post("/api/admin/mutate", (req, res) => {
+  if (req.headers["x-admin-pass"] !== ADMIN_PASS) return res.status(401).json({ error: "Unauthorized" });
+  const { email, action, balance, status, referrals, notifId, ticketId, reply } = req.body || {};
+  if (action === "reply_support" && ticketId) {
+    const t = state.support.find(x => x.id === ticketId);
+    if (t) { t.reply = String(reply || "").trim(); t.status = "Answered"; saveDb(); }
+    return res.json({ ok: true, support: state.support });
+  }
+  const target = state.users[String(email || "").toLowerCase().trim()];
+  if (!target) return res.status(404).json({ error: "Target user not found" });
 
-    function updatePayoutPreview() { const amt = parseFloat(document.getElementById("otc-amt").value) || 0; document.getElementById("otc-payout-amt").textContent = fmt(amt * 1.94); }
-    document.getElementById("otc-amt").oninput = updatePayoutPreview;
-    document.getElementById("otc-minus").onclick = () => { const el = document.getElementById("otc-amt"); el.value = Math.max(1, (parseFloat(el.value) || 1) - 1); updatePayoutPreview(); };
-    document.getElementById("otc-plus").onclick = () => { const el = document.getElementById("otc-amt"); el.value = (parseFloat(el.value) || 1) + 1; updatePayoutPreview(); };
-    document.getElementById("otc-exp").onchange = e => { document.getElementById("otc-exp-label").textContent = e.target.value + "s"; };
-    updatePayoutPreview();
-
-    function drawOtc() {
-      const c = document.getElementById("otc-canvas"), ctx = c.getContext("2d");
-      const activeTrades = getOtcList().filter(t => t.status === "OPEN");
-      ctx.fillStyle = "#161d2b"; ctx.fillRect(0, 0, c.width, c.height);
-      const vals = candles.flatMap(k => [k.h, k.l]).concat(activeTrades.map(t => t.entry));
-      const min = Math.min(...vals), max = Math.max(...vals) || 1;
-      const yOf = v => c.height - 46 - ((v - min) / (max - min || 1)) * (c.height - 95);
-      const plotW = c.width - 140, w = plotW / candles.length;
-      candles.forEach((k, i) => {
-        const x = 12 + i * w, up = k.c >= k.o;
-        ctx.strokeStyle = up ? "#22c55e" : "#ef4444"; ctx.fillStyle = up ? "#22c55e" : "#ef4444";
-        ctx.beginPath(); ctx.moveTo(x + w * 0.5, yOf(k.h)); ctx.lineTo(x + w * 0.5, yOf(k.l)); ctx.stroke();
-        ctx.fillRect(x + 2, Math.min(yOf(k.o), yOf(k.c)), Math.max(3, w - 5), Math.max(2, Math.abs(yOf(k.c) - yOf(k.o))));
-      });
-
-      activeTrades.forEach((t, idx) => {
-        const ty = yOf(t.entry);
-        const isCall = t.dir === "CALL";
-        const color = isCall ? "#22c55e" : "#ef4444";
-        const ex = Math.max(18, Math.min(c.width - 165, Number(t.entryX || (12 + plotW - 24))));
-        ctx.save();
-        ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.setLineDash([7, 4]);
-        ctx.beginPath(); ctx.moveTo(ex, ty); ctx.lineTo(c.width - 82, ty); ctx.stroke();
-        ctx.setLineDash([]);
-        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(ex, ty, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = isCall ? "#15803d" : "#b91c1c";
-        ctx.fillRect(c.width - 166, ty - 11, 82, 22);
-        ctx.fillStyle = "#fff"; ctx.font = "bold 10px JetBrains Mono";
-        ctx.fillText(`${isCall ? "▲ BUY" : "▼ SELL"} $${Number(t.amt).toFixed(0)}`, c.width - 160, ty + 4);
-        ctx.fillStyle = color;
-        ctx.fillText(`${isCall ? "▲" : "▼"} ${Number(t.entry).toFixed(5)}`, Math.max(12, ex - 22), ty + (idx % 2 === 0 ? -24 : 12));
-        ctx.restore();
-      });
-
-      const last = candles[candles.length - 1], ly = yOf(last.c);
-      ctx.fillStyle = "#2563eb"; ctx.fillRect(c.width - 78, ly - 13, 74, 26);
-      ctx.fillStyle = "#fff"; ctx.font = "bold 11px JetBrains Mono"; ctx.fillText(last.c.toFixed(5), c.width - 72, ly + 4);
-    }
-
-    function placeOtc(dir) {
-      const usr = u(); if (!usr) return;
-      const amt = parseFloat(document.getElementById("otc-amt").value) || 0;
-      const exp = parseInt(document.getElementById("otc-exp").value, 10) || 60;
-      const pair = document.getElementById("otc-pair").value || "CAD/CHF (OTC)";
-      if (amt <= 0 || usr.available < amt) return toast("Insufficient balance");
-      usr.available = +(usr.available - amt).toFixed(2);
-      const entry = candles[candles.length - 1].c, now = Date.now(), list = getOtcList();
-      otcTradeCount += 1;
-      list.unshift({ id: "OTC-" + now + "-" + Math.floor(Math.random() * 999), pair, dir, amt, entry, entryX: 12 + (candles.length - 1) * ((960 - 140) / candles.length), rem: exp, expiresAt: now + exp * 1000, plannedWin: (otcTradeCount % 5 === 0) || Math.random() < 0.14, status: "OPEN", pnl: 0, createdAt: new Date(now).toISOString() });
-      usr.otcTrades = list.slice(0, 60);
-      usr.tx.unshift({ label: `OTC ${dir} Opened`, amt: -amt, status: "Open" });
-      saveLocal(); syncServer(); render(); toast(`${dir} trade opened`);
-    }
-    document.getElementById("otc-call-btn").onclick = () => placeOtc("CALL");
-    document.getElementById("otc-put-btn").onclick = () => placeOtc("PUT");
-
-    setInterval(() => {
-      if (!isAuthed()) return;
-      const last = candles[candles.length - 1];
-      const next = +(last.c + (Math.random() - 0.5) * 0.00038).toFixed(5);
-      last.c = next; last.h = Math.max(last.h, next); last.l = Math.min(last.l, next);
-      otcSec -= 1;
-      if (otcSec <= 0) { otcSec = 50; candles.push({ o: next, c: next, h: next + 0.0002, l: next - 0.0002 }); candles.shift(); }
-      if (settleExpiredOtc()) render();
-      updateSpinUi(); renderOtcLists(); drawOtc();
-    }, 1000);
-
-    let cPhase = "CD", cCd = 10, cTick = 0, cMult = 1.0, cCrash = 2.5, cHist = [1.02, 4.8, 1.15, 2.3, 1.00];
-    let cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } };
-    const NAMES = ["ar***1", "ix***4", "tr***7", "mk***2", "nv***9", "rd***5", "al***8", "fx***3"];
-    let livePlayers = Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.5 + Math.random() * 20).toFixed(2), target: +(1.15 + Math.random() * 4).toFixed(2), status: "BET", outMult: null, pnl: 0 }));
-
-    function pickAviatorCrash() {
-      const hasUserBet = (cSlots[1].bet > 0 && !cSlots[1].out) || (cSlots[2].bet > 0 && !cSlots[2].out);
-      if (hasUserBet) {
-        if (Math.random() < 0.70) return +(1.05 + Math.random() * 0.40).toFixed(2);
-        return +(1.80 + Math.random() * 3.70).toFixed(2);
-      }
-      return +(1.10 + Math.random() * 6.00).toFixed(2);
-    }
-
-    function handleAviator(s) {
-      const usr = u(); if (!usr) return;
-      if (cPhase === "FLY" && cSlots[s].bet > 0 && !cSlots[s].out) { cSlots[s].out = true; const win = +(cSlots[s].bet * cMult).toFixed(2); usr.available = +(usr.available + win).toFixed(2); saveLocal(); syncServer(); render(); return toast(`Cash out ${fmt(win)}`); }
-      if (cPhase !== "CD" || cSlots[s].bet > 0) return toast("Bet in cooldown");
-      const stake = parseFloat(document.getElementById("c-stake-" + s).value) || 0;
-      if (stake < 0.10 || usr.available < stake) return toast("Min $0.10 & sufficient balance");
-      usr.available = +(usr.available - stake).toFixed(2); cSlots[s] = { bet: stake, out: false };
-      livePlayers.unshift({ user: usr.uid, bet: stake, target: 99, status: "YOU", outMult: null, pnl: -stake, isMe: true, slot: s });
-      saveLocal(); syncServer(); render();
-    }
-    document.getElementById("c-btn-1").onclick = () => handleAviator(1);
-    document.getElementById("c-btn-2").onclick = () => handleAviator(2);
-    const cCanvas = document.getElementById("crash-canvas"), cCtx = cCanvas.getContext("2d");
-    setInterval(() => {
-      if (!isAuthed()) return;
-      if (cPhase === "FLY") {
-        cMult = +(cMult + (0.03 + cMult * 0.009)).toFixed(2);
-        for (const p of livePlayers) {
-          if (!p.isMe && p.status === "BET" && cMult >= p.target) { p.status = "OUT"; p.outMult = p.target; }
-        }
-        if (cMult >= cCrash) {
-          cHist.unshift(cCrash); cHist = cHist.slice(0, 10);
-          for (const p of livePlayers) { if (p.status === "BET") p.status = "LOSS"; }
-          cPhase = "CD"; cCd = 10; cTick = 0; cSlots = { 1: { bet: 0, out: false }, 2: { bet: 0, out: false } };
-        }
-      } else {
-        cTick += 180;
-        if (cTick >= 1000) {
-          cTick = 0; cCd -= 1;
-          if (cCd <= 0) {
-            cCrash = pickAviatorCrash(); cMult = 1.00; cPhase = "FLY";
-            livePlayers = livePlayers.filter(x => x.isMe).concat(Array.from({ length: 8 }, () => ({ user: NAMES[Math.floor(Math.random() * NAMES.length)], bet: +(0.5 + Math.random() * 20).toFixed(2), target: +(1.15 + Math.random() * 4).toFixed(2), status: "BET", outMult: null, pnl: 0 })));
-          }
-        }
-      }
-
-      cCtx.fillStyle = "#070a09"; cCtx.fillRect(0, 0, cCanvas.width, cCanvas.height);
-      cCtx.strokeStyle = "rgba(255,255,255,0.06)"; cCtx.lineWidth = 1;
-      for (let x = 40; x < cCanvas.width; x += 80) { cCtx.beginPath(); cCtx.moveTo(x, 0); cCtx.lineTo(x, cCanvas.height); cCtx.stroke(); }
-      for (let y = 30; y < cCanvas.height; y += 55) { cCtx.beginPath(); cCtx.moveTo(0, y); cCtx.lineTo(cCanvas.width, y); cCtx.stroke(); }
-
-      const t = Math.min(1, (cMult - 1) / 4);
-      const px = 70 + t * (cCanvas.width - 140);
-      const py = cCanvas.height - 28 - Math.pow(t, 0.78) * (cCanvas.height - 105);
-
-      cCtx.strokeStyle = cPhase === "CD" ? "#64748b" : "#f43f5e"; cCtx.lineWidth = 4;
-      cCtx.beginPath(); cCtx.moveTo(40, cCanvas.height - 22); cCtx.quadraticCurveTo(px * 0.62, cCanvas.height - 22, px, py); cCtx.stroke();
-
-      cCtx.save();
-      cCtx.translate(px, py);
-      cCtx.rotate(cPhase === "FLY" ? -0.35 : 0);
-      cCtx.fillStyle = cPhase === "FLY" ? "#fb7185" : "#94a3b8";
-      cCtx.beginPath(); cCtx.moveTo(18, 0); cCtx.lineTo(-12, -8); cCtx.lineTo(-6, 0); cCtx.lineTo(-12, 8); cCtx.closePath(); cCtx.fill();
-      cCtx.restore();
-
-      [1, 2].forEach((s) => {
-        const btn = document.getElementById("c-btn-" + s);
-        const slot = cSlots[s];
-        if (cPhase === "FLY" && slot.bet > 0 && !slot.out) {
-          const liveWin = (slot.bet * cMult).toFixed(2);
-          const liveProfit = (slot.bet * cMult - slot.bet).toFixed(2);
-          btn.textContent = `Cash Out $${liveWin} (+$${liveProfit})`;
-        } else if (slot.bet > 0 && !slot.out) {
-          btn.textContent = `Bet Placed ($${slot.bet.toFixed(2)})`;
+  if (action === "set_balance") target.available = Math.max(0, Number(balance || 0));
+  else if (action === "toggle_ban") target.status = target.status === "Banned" ? "Active" : "Banned";
+  else if (action === "approve_notif" && notifId) {
+    const n = state.notifications.find(x => x.id === notifId);
+    if (n && n.status === "Pending") {
+      n.status = "Approved";
+      if (n.type === "DEPOSIT") {
+        target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
+        target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
+        target.totalDeposited = +(Number(target.totalDeposited || 0) + Number(n.amount || 0)).toFixed(2);
+        target.hasDeposited = true;
+        target.tx.unshift({ id: n.id, type: "DEPOSIT", status: "Approved", label: `Deposit Approved (${n.meta || ""})`, amt: n.amount, at: new Date().toISOString() });
+      } else if (n.type === "WITHDRAWAL") {
+        if (!target.hasDeposited && Number(target.totalDeposited || 0) <= 0) {
+          n.status = "Rejected";
+          target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
+          target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
         } else {
-          btn.textContent = `Bet ${s}`;
+          target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
+          target.tx.unshift({ id: n.id, type: "WITHDRAWAL", status: "Approved", label: `Withdrawal Approved (${n.meta || ""})`, amt: -n.amount, at: new Date().toISOString() });
         }
-      });
-
-      const totalBet = livePlayers.reduce((s, p) => s + Number(p.bet || 0), 0);
-      const outCount = livePlayers.filter(p => p.status === "OUT").length;
-      document.getElementById("crash-stats-summary").textContent = `${livePlayers.length} live • $${totalBet.toFixed(2)} • ${outCount} out`;
-      document.getElementById("crash-top-ticker").innerHTML = livePlayers.slice(0, 6).map(p => `<div class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 shrink-0">${esc(p.user)}: $${p.bet.toFixed(2)} → <span class="${p.status === "OUT" ? "text-emerald-400" : p.status === "LOSS" ? "text-rose-400" : "text-amber-300"}">${p.outMult ? p.outMult + "x" : esc(p.status)}</span></div>`).join("");
-      document.getElementById("crash-mult").textContent = cPhase === "CD" ? `${cCd}s` : cMult.toFixed(2) + "x";
-      document.getElementById("crash-phase").textContent = cPhase === "FLY" ? "FLYING" : `COOLDOWN ${cCd}s`;
-      document.getElementById("crash-hist").innerHTML = cHist.map(x => `<span class="px-2 py-0.5 rounded-full ${x <= 1.2 ? "bg-rose-500/20 text-rose-300" : "bg-emerald-500/15 text-emerald-300"}">${x.toFixed(2)}x</span>`).join("");
-      document.getElementById("crash-live-list").innerHTML = livePlayers.map(p => `<div class="flex justify-between px-2.5 py-1.5 rounded bg-[#111715]"><span>${esc(p.user)}</span><span>$${p.bet.toFixed(2)}</span><span>${p.outMult ? p.outMult + "x" : esc(p.status)}</span></div>`).join("");
-    }, 180);
-
-    async function loadAdmin(forcePrompt = false) {
-      const btn = document.getElementById("adm-refresh-btn");
-      const prevText = btn ? btn.textContent : "Refresh Server";
-      if (btn) btn.textContent = "Refreshing...";
-
-      if (forcePrompt || !window.__adminPass) {
-        const p = prompt("Admin password:");
-        if (!p) {
-          if (btn) btn.textContent = prevText;
-          return toast("Admin password required");
-        }
-        window.__adminPass = p;
+      } else if (n.type === "KYC") {
+        const refund = Number(target.kycRefundable || 10);
+        target.kyc = "Approved";
+        target.pending = Math.max(0, Number(target.pending || 0) - refund);
+        target.available = +(Number(target.available || 0) + refund).toFixed(2);
+        target.kycRefundable = 0;
+        target.tx.unshift({ id: n.id, type: "KYC", status: "Approved", label: "KYC Approved ($10 Credited Back)", amt: refund, at: new Date().toISOString() });
       }
-
-      let users = [];
-      let notifs = [];
-      let support = [];
-      let syncedFromServer = false;
-
-      try {
-        const r = await fetch("/api/admin/overview", { headers: { "x-admin-pass": window.__adminPass || "" } });
-        if (r.status === 401) {
-          window.__adminPass = "";
-          if (btn) btn.textContent = prevText;
-          toast("Wrong admin password");
-          return loadAdmin(true);
-        }
-        if (!r.ok) throw new Error("HTTP " + r.status);
-        const d = await r.json();
-        users = Array.isArray(d.users) ? d.users : [];
-        notifs = Array.isArray(d.notifications) ? d.notifications : [];
-        support = Array.isArray(d.support) ? d.support : [];
-        db.notifications = notifs;
-        db.support = support;
-        saveLocal();
-        syncedFromServer = true;
-      } catch (err) {
-        users = Object.values(db.users || {});
-        notifs = db.notifications || [];
-        support = db.support || [];
-        toast("Server sync failed: " + (err.message || "network"));
-      } finally {
-        if (btn) btn.textContent = prevText;
+    }
+  } else if (action === "reject_notif" && notifId) {
+    const n = state.notifications.find(x => x.id === notifId);
+    if (n && n.status === "Pending") {
+      n.status = "Rejected";
+      if (n.type === "DEPOSIT") target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
+      if (n.type === "WITHDRAWAL") {
+        target.pending = Math.max(0, Number(target.pending || 0) - n.amount);
+        target.available = +(Number(target.available || 0) + n.amount).toFixed(2);
       }
-
-      document.getElementById("admin-badge").textContent = String(notifs.filter(n => n.status === "Pending").length);
-      document.getElementById("adm-user-select").innerHTML = users.length
-        ? users.map(x => `<option value="${esc(x.email)}">${esc(x.email)} (${esc(x.uid)})</option>`).join("")
-        : `<option value="">No users</option>`;
-      document.getElementById("adm-notifs").innerHTML = notifs.length ? notifs.slice(0, 30).map(n => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 flex flex-wrap items-center justify-between gap-2"><div><strong class="text-amber-300">${esc(n.type)}</strong> • ${esc(n.email)} • <strong>$${Number(n.amount).toFixed(2)}</strong> • ${esc(n.meta || "")} • <span class="text-slate-400">${esc(n.status)}</span></div>${n.status === "Pending" ? `<div class="flex gap-1.5"><button onclick="admNotif('${esc(n.id)}','${esc(n.email)}','approve_notif')" class="px-3 py-1 rounded bg-emerald-500 text-[#04110b] font-bold">Approve</button><button onclick="admNotif('${esc(n.id)}','${esc(n.email)}','reject_notif')" class="px-3 py-1 rounded bg-rose-600 text-white font-bold">Reject</button></div>` : ""}</div>`).join("") : "No requests yet.";
-      document.getElementById("adm-support").innerHTML = support.length ? support.slice(0, 20).map(t => `<div class="p-3 rounded-xl bg-[#080b0a] border border-white/10 space-y-2"><div class="flex justify-between font-bold"><span>${esc(t.email)} • ${esc(t.subject)}</span><span class="text-sky-300">${esc(t.status)}</span></div><div class="text-slate-300">${esc(t.message)}</div><div class="flex gap-2"><input id="rep-${esc(t.id)}" class="field !py-1.5 text-xs" placeholder="Reply to user..." value="${esc(t.reply || "")}" /><button onclick="admReply('${esc(t.id)}')" class="px-3 py-1.5 rounded-xl bg-sky-400 text-[#05101a] font-bold text-xs">Reply</button></div></div>`).join("") : "No support messages.";
-      document.getElementById("adm-users-tbody").innerHTML = users.length
-        ? users.map(x => `<tr><td class="py-2 pr-3">${esc(x.email)} (${esc(x.uid)})</td><td class="py-2 pr-3 text-emerald-400">${fmt(x.available)}</td><td class="py-2 pr-3 text-sky-300">${fmt(x.vaultBalance)}</td><td class="py-2 pr-3 text-amber-300">${fmt(x.totalDeposited)}</td><td class="py-2 pr-3 text-amber-300">${esc(x.kyc)}</td><td class="py-2 pr-3">${x.referrals || 0}</td><td class="py-2 pr-3 ${x.status === "Banned" ? "text-rose-400" : "text-emerald-400"}">${esc(x.status || "Active")}</td><td class="py-2 pr-3">${esc(x.lastIp || "-")}</td><td class="py-2 pr-3">${esc(x.lastDevice || "-")}</td><td class="py-2">${x.lastLogin ? esc(new Date(x.lastLogin).toLocaleString()) : "-"}</td></tr>`).join("")
-        : `<tr><td colspan="10" class="py-3 text-slate-400">No users returned by server.</td></tr>`;
-      if (syncedFromServer) toast(`Synced (${users.length} users, ${notifs.length} req)`);
     }
+  }
 
-    window.admNotif = async (notifId, email, action) => { try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action, notifId }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } if (r.ok) { const d = await r.json(); if (d.user) db.users[email] = d.user; if (Array.isArray(d.notifications)) db.notifications = d.notifications; saveLocal(); } } catch {} loadAdmin(false); pullServerUser(); toast("Updated"); };
-    window.admReply = async (ticketId) => { const reply = document.getElementById("rep-" + ticketId)?.value || ""; try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email: db.activeEmail, action: "reply_support", ticketId, reply }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } } catch {} loadAdmin(false); toast("Reply saved"); };
-    document.getElementById("adm-refresh-btn").onclick = () => loadAdmin(false);
-    document.getElementById("adm-set-bal").onclick = async () => { const email = document.getElementById("adm-user-select").value; const bal = parseFloat(document.getElementById("adm-bal").value) || 0; const t = ensureUser(email); if (!t) return; t.available = bal; saveLocal(); try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "set_balance", balance: bal }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } } catch {} loadAdmin(false); pullServerUser(); toast("Balance updated"); };
-    document.getElementById("adm-ban-btn").onclick = async () => { const email = document.getElementById("adm-user-select").value; const t = ensureUser(email); if (!t) return; t.status = t.status === "Banned" ? "Active" : "Banned"; saveLocal(); try { const r = await fetch("/api/admin/mutate", { method: "POST", headers: { "Content-Type": "application/json", "x-admin-pass": window.__adminPass || "" }, body: JSON.stringify({ email, action: "toggle_ban" }) }); if (r.status === 401) { window.__adminPass = ""; return toast("Admin password required"); } } catch {} loadAdmin(false); pullServerUser(); toast("Ban updated"); };
+  if (status) target.status = status;
+  if (typeof referrals === "number") target.referrals = referrals;
+  saveDb();
+  res.json({ ok: true, user: target, notifications: state.notifications, support: state.support });
+});
 
-    async function sendOtp(email) {
-      if (!email.includes("@")) { toast("Valid email required"); return false; }
-      try {
-        const r = await fetch("/api/auth/request-otp", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok) { toast(d.error || "OTP failed"); return false; }
-        if (d.devMode && d.devOtp) {
-          toast("DEV OTP: " + d.devOtp);
-          const g = document.getElementById("gate-otp"); if (g) g.value = d.devOtp;
-          const m = document.getElementById("auth-otp"); if (m) m.value = d.devOtp;
-        }
-        return true;
-      } catch { toast("Server error"); return false; }
-    }
-
-    async function verifyOtp(email, name, refCode, code) {
-      if (!email || !code) return toast("Email & OTP required");
-      try {
-        const r = await fetch("/api/auth/verify-otp", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, name, code, refCode }) });
-        const d = await r.json();
-        if (!r.ok || !d.user) return toast(d.error || "Invalid OTP");
-        db.users[email] = d.user;
-        db.activeEmail = email;
-        db.loggedIn = true;
-        saveLocal();
-        document.getElementById("auth-modal").classList.add("hidden");
-        go("dashboard");
-        toast("Logged in");
-      } catch { toast("Verification failed"); }
-    }
-
-    document.getElementById("gate-send-otp").onclick = async () => {
-      const ok = await sendOtp((document.getElementById("gate-email").value || "").trim().toLowerCase());
-      if (ok) { document.getElementById("gate-otp-wrap").classList.remove("hidden"); toast("OTP sent"); }
-    };
-    document.getElementById("gate-verify-otp").onclick = () => verifyOtp(
-      (document.getElementById("gate-email").value || "").trim().toLowerCase(),
-      (document.getElementById("gate-name").value || "").trim(),
-      (document.getElementById("gate-ref").value || "").trim().toUpperCase(),
-      (document.getElementById("gate-otp").value || "").trim()
-    );
-
-    document.getElementById("top-auth-btn").onclick = () => document.getElementById("auth-modal").classList.remove("hidden");
-    document.getElementById("auth-close-btn").onclick = () => document.getElementById("auth-modal").classList.add("hidden");
-    document.getElementById("auth-send-otp").onclick = async () => {
-      const ok = await sendOtp((document.getElementById("auth-email").value || "").trim().toLowerCase());
-      if (ok) { document.getElementById("otp-wrap").classList.remove("hidden"); toast("OTP sent"); }
-    };
-    document.getElementById("auth-verify-otp").onclick = () => verifyOtp(
-      (document.getElementById("auth-email").value || "").trim().toLowerCase(),
-      (document.getElementById("auth-name").value || "").trim(),
-      (document.getElementById("auth-ref").value || "").trim().toUpperCase(),
-      (document.getElementById("auth-otp").value || "").trim()
-    );
-
-    function signOut() {
-      db.loggedIn = false;
-      db.activeEmail = "";
-      saveLocal();
-      applyAuthGate();
-      render();
-      toast("Signed out");
-    }
-
-    document.getElementById("menu-open-btn").onclick = () => document.getElementById("drawer-wrap").classList.remove("hidden");
-    document.getElementById("menu-close-btn").onclick = () => document.getElementById("drawer-wrap").classList.add("hidden");
-    document.getElementById("drawer-backdrop").onclick = () => document.getElementById("drawer-wrap").classList.add("hidden");
-    document.getElementById("brand-home-btn").onclick = () => go("dashboard");
-    document.querySelectorAll(".nav-item").forEach(b => b.onclick = () => go(b.dataset.go));
-    document.getElementById("drawer-signout-btn").onclick = signOut;
-    document.getElementById("drawer-admin-btn").onclick = () => {
-      go("admin");
-      loadAdmin(true);
-    };
-
-    drawOtc();
-    applyAuthGate();
-    if (isAuthed()) {
-      settleMatureVault();
-      settleExpiredOtc();
-      pullServerUser();
-      go(db.view || "dashboard");
-    }
-  </script>
-</body>
-</html>
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, () => console.log(`INVEXORA server running on :${PORT}`));
